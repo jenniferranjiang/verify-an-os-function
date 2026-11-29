@@ -1,6 +1,8 @@
 Require Import Coq.ZArith.ZArith Coq.Lists.List Coq.Strings.String.
 From SimpleC.SL Require Import Mem CNotation.
+From SimpleC.StrategyLib Require Import Mapping.
 Require Export CRTOS_Verify.lib.task.KTaskSuspend.
+Require Export CRTOS_Verify.lib.delay.KTaskSetDelayState.
 Import ListNotations KTaskCNotation.
 Local Open Scope Z_scope.
 Local Open Scope string_scope.
@@ -86,3 +88,74 @@ Definition linklist_suspend_step (sem task flag : Z)
 (** Obtain固定PRIO=1；本接口来自新写信号量场景规格，不冒充旧Msg/Event契约特化。 *)
 Definition linklist_suspend_prio (sem task : Z) (before after : VarGlobalState) : Prop :=
  linklist_suspend_step sem task 1 before 0 after.
+
+(** RUNNING 当前任务满足合法 flag 的挂起状态要求；角色限制单独由调用上下文提供。 *)
+Lemma linklist_suspend_running_admissible : forall task desc before,
+  before.(os_tasks).(task_desc_map) task = Some desc ->
+  task = before.(os_assign).(assignRunningTask) ->
+  desc.(tdSchedMember).(tsmStat) = TSK_RUNNING ->
+  ktask_not_os_service task before ->
+  linklist_suspend_admissible task 1 before.
+Proof.
+  intros task desc before Hdesc Htask Hstatus Hrole.
+  exists desc. split; [exact Hdesc|]. intros _. split; [exact Hrole|].
+  left. auto.
+Qed.
+
+(** 取消 delay 后其指针为 NULL 或在 inactive map 中；tick 不变，摘链保持时间窗口。 *)
+Lemma linklist_unset_delay_post : forall delay before after,
+  ktask_unset_delay_step delay before after ->
+  after.(os_tasks) = before.(os_tasks) /\
+  (delay = 0 \/ after.(os_delays).(delay_inactive_map) delay <> None) /\
+  (delay_list_window before.(os_tick) before.(os_delays).(delay_active_nodes) ->
+   delay_list_window after.(os_tick) after.(os_delays).(delay_active_nodes)).
+Proof.
+  intros delay before after Hstep.
+  destruct Hstep as [[Hz ->]|[[Hnz [info [Hinfo ->]]]|[Hnz [info [Hin Hu]]]]].
+  - auto.
+  - split; [reflexivity|]. split; [right; congruence|auto].
+  - destruct Hu as [Hnodes Hmap Hqueues Htasks Htick Hass Hz Hr Hi He Hm Hs His Hx].
+    split; [exact Htasks|]. split.
+    + right. rewrite Hmap, partial_mapping_update_eq. discriminate.
+    + unfold delay_list_window, tick_window. rewrite Htick.
+      rewrite !Forall_map. eapply remove_found_Forall. exact Hnodes.
+Qed.
+
+(** LinklistSuspend 的 RUNNING 场景后置：实际调用先挂起并取消 delay，再入等待链。
+    NULL/inactive 是调用的结果；窗口只需在调用前成立，摘链和入队保持它。 *)
+Lemma linklist_suspend_prio_running_post : forall sem task before after desc,
+  before.(os_tasks).(task_desc_map) task = Some desc ->
+  desc.(tdSchedMember).(tsmStat) = TSK_RUNNING ->
+  linklist_suspend_prio sem task before after ->
+  exists sd,
+    after.(os_tasks).(task_desc_map) task = Some sd /\
+    sd.(tdSchedMember).(tsmStat) = TSK_SUSPEND /\
+    (sd.(tdDelay) = 0 \/ after.(os_delays).(delay_inactive_map) sd.(tdDelay) <> None) /\
+    (delay_list_window before.(os_tick) before.(os_delays).(delay_active_nodes) ->
+     delay_list_window after.(os_tick) after.(os_delays).(delay_active_nodes)).
+Proof.
+  intros sem task before after desc Hlookup Hrunning Hstep.
+  destruct Hstep as [[Hbad _]|[_ [_ [suspended [ignored [Hs He]]]]]];
+    [exfalso; tauto|].
+  destruct Hs as [Hnz [[Hother [Hrc Hsame]]|[Hcurrent [d [Hd Hs]]]]].
+  - subst suspended.
+    destruct He as [s [d [nodes [_ [_ [Hd [Hstatus _]]]]]]].
+    rewrite Hlookup in Hd. inversion Hd; subst d.
+    rewrite Hrunning in Hstatus. discriminate.
+  - rewrite Hlookup in Hd. inversion Hd; subst d.
+    destruct Hs as [[_ [Hbad _]]|[Hrc [staged [Hstage Hunset]]]];
+      [contradiction|].
+    pose proof (linklist_unset_delay_post _ _ _ Hunset) as [Htasks [Hdelay Hwindow]].
+    destruct Hstage as [Hlookup' Hstatus Hremove Hmap Howned Hids Hptrs
+      Hrun Hprio Hdelays Htick Hz Hr Hi Hsem Hmutex Hdq Hevent His Hx].
+    destruct He as [s [d [nodes [Hin [Haddr [Hdesc_after [Hstatus' [Howned' [Hinsert ->]]]]]]]]].
+    cbn [os_tasks task_desc_map os_tick os_delays replace_sched_owned_tasks
+      semaphore_enqueue_state replace_semaphores].
+    exists (update_sched_member desc
+      (set_sched_member_status desc.(tdSchedMember) TSK_SUSPEND)).
+    split.
+    + rewrite Htasks, Hmap. unfold update_task_desc_map.
+      destruct (Z.eq_dec task task); [reflexivity|contradiction].
+    + split; [reflexivity|]. cbn [update_sched_member]. split; [exact Hdelay|].
+      intro Hw. apply Hwindow. rewrite Htick, Hdelays. exact Hw.
+Qed.

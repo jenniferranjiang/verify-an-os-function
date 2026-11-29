@@ -602,3 +602,27 @@
 
     证明需要引用剩余程序时，先考虑直接表达 continuation 或在证明内部用
     `let`、`set` 局部命名；反复使用或具名接口确实明显简化证明时，再提取正式定义。
+
+21. entry 只保留必要的入口运行条件；已有运行上下文能推出这些条件时，删除对应
+    `assertS`。内部调用能保证的条件不提前作为入口假设。
+
+    例如 `KSemaphoreObtain.v` 的 entry 条件应该删除
+    `forall desc suspended sd, ...`，只描述调用时的状态：
+
+    ```coq
+    Definition semaphore_obtain_entry (sg : StableGlobalState) (id ticks : Z)
+        (states : VarGlobalState -> Prop) : Prop :=
+      forall st, states st -> os_inv sg st |--
+        “ forall sem, In sem st.(os_semaphores) -> sem.(semaphore_id) = id ->
+          sem.(semaphore_value) = 0 -> ticks <> 0 ->
+          let task := st.(os_assign).(assignRunningTask) in
+          task <> 0 /\
+          (exists desc, st.(os_tasks).(task_desc_map) task = Some desc /\
+            desc.(tdSchedMember).(tsmStat) = TSK_RUNNING) /\
+          ktask_not_os_service task st /\
+          (0 < ticks ->
+            delay_list_window st.(os_tick) st.(os_delays).(delay_active_nodes)) ”.
+    ```
+
+    `LinklistSuspend` 对当前 RUNNING 任务调用 suspend，设置 SUSPEND 并取消 delay。
+    因此调用后就能保证 delay 为 0 或 inactive。

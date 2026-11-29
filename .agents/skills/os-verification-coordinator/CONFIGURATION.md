@@ -24,7 +24,7 @@ Agent 可以为当前验证环境增量修改 workspace 内的 `CONFIGURE`、Mak
 
 ## 可选项目设置
 
-需要自定义下列设置时，可使用 workspace 下的 `.agents/verify-os.config.json`，字段见[可选设置示例](config.example.json)。所有字段均可省略。JSON 中的相对路径以 workspace 根目录为基准，按字面解析。旧 JSON 中的工具和源码路径可作为查找线索；实际采用的位置按上节规则确定。
+需要自定义下列设置时，可使用 workspace 下的 `.agents/verify-os.config.json`，字段见[可选设置示例](config.example.json)。所有字段均可省略。JSON 中的相对路径以 workspace 根目录为基准，按字面解析。已有配置文件中的工具和源码路径可作为查找线索；工具路径按实际构建配置解析，源码路径优先读取 workspace 的 `CONFIGURE`，缺失时按上节规则查找并确认。
 
 | 配置项 | 约定 |
 |---|---|

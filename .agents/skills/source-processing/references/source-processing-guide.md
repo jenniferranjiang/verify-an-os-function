@@ -11,7 +11,7 @@
 
 目前，验证切片代码与原始源代码的差异如下：
 
-- 注释掉打印语句，例如调试代码 `KPrint`、`KPrintf`，以及 `hook` 函数；`KPrintf` 的声明与使用均省略。沿用原 TrustBase 中的调试宏删除规则，例如 `KDEBUG_NOT_IN_INTERRUPT`；核对实际宏行为及适用条件，不将其扩展为任意宏删除授权。
+- 注释掉打印语句，例如调试代码 `KPrint`、`KPrintf`，以及 `hook` 函数；`KPrintf` 的声明与使用均省略。
 
 - `NULL_PARAM_CHECK` 按当前源码和配置下的实际行为处理，不仅凭宏名选择规则：
 

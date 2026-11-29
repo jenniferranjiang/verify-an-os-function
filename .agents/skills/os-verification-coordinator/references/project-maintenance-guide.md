@@ -94,7 +94,7 @@ Controller 的 `--main-root` 与 MCP 调用的 `workspace` 均使用用户 works
 本节仅给出没有用户指定或项目约定时的默认方案，优先级遵循[文件组织以用户为准](#文件组织以用户为准)。默认结构为 `lib/common/`、`lib/<module>/` 和已有索引，模块名使用稳定小写名，例如event、mutex、semaphore、task、assign、delay。已有平铺或其他分层方式时直接沿用；以下目录分工和文件名模板也按实际约定对应，不强制新建common或模块子目录。
 
 - 模块目录保存state/operations、函数抽象program、专用lemmas和proof support；按职责拆分，不为凑名称创建空文件。
-- common保存通用基础、系统组合、统一critical/IRQ协议、共享predicate接口。沿用VRTOS分层时，模块共享Inv也放common；已有其他布局不搬迁。
+- common保存通用基础、系统组合、统一critical/IRQ协议、共享predicate接口。
 - 函数专用抽象、view、引理放 `K<Function>.v`，不再为该函数另建State/Inv文件。模块公共能力写回所属模块。
 - id、list等有独立概念的子系统使用自己的模块目录。
 - 逻辑路径沿用工程前缀，例如 `CRTOS_Verify.lib.event.EventState`；不加入本轮任务名。

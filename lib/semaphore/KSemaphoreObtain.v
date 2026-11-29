@@ -46,23 +46,21 @@ Definition semaphore_obtain_effect (id ticks : Z) (before : VarGlobalState)
              delayed.(os_tasks).(task_desc_map) task = Some dd /\
              ktask_wakeup_step task dd delayed after)))))))).
 
-(** 获取锁后可能实际阻塞的路径，必须有可挂起的当前任务；这是内存/调用
-    合法性条件，不限制非法ID、空计数、超时失败等返回路径。 *)
+(** 仅约束实际阻塞路径的入口运行环境。当前任务已登记、非空且为 RUNNING；
+    服务任务不能移交 IPC 等待链。有限等待沿用 set-delay 所需的当前时间窗口。
+    挂起后的 NULL/inactive delay 由 LinklistSuspend 的效果建立，不作为入口假设。 *)
 Definition semaphore_obtain_entry (sg : StableGlobalState) (id ticks : Z)
     (states : VarGlobalState -> Prop) : Prop :=
   forall st, states st -> os_inv sg st |--
     “ forall sem, In sem st.(os_semaphores) -> sem.(semaphore_id) = id ->
       sem.(semaphore_value) = 0 -> ticks <> 0 ->
-      (linklist_suspend_admissible st.(os_assign).(assignRunningTask) 1 st /\
-       forall desc suspended sd,
-         st.(os_tasks).(task_desc_map) st.(os_assign).(assignRunningTask) = Some desc ->
-         linklist_suspend_prio sem.(semaphore_addr) st.(os_assign).(assignRunningTask)
-           (semaphore_clear_status st.(os_assign).(assignRunningTask) desc st) suspended ->
-         suspended.(os_tasks).(task_desc_map) st.(os_assign).(assignRunningTask) = Some sd ->
-         0 < ticks ->
-         (sd.(tdDelay) = 0 \/
-          suspended.(os_delays).(delay_inactive_map) sd.(tdDelay) <> None) /\
-         delay_list_window suspended.(os_tick) suspended.(os_delays).(delay_active_nodes)) ”.
+      let task := st.(os_assign).(assignRunningTask) in
+      task <> 0 /\
+      (exists desc, st.(os_tasks).(task_desc_map) task = Some desc /\
+        desc.(tdSchedMember).(tsmStat) = TSK_RUNNING) /\
+      ktask_not_os_service task st /\
+      (0 < ticks ->
+        delay_list_window st.(os_tick) st.(os_delays).(delay_active_nodes)) ”.
 Definition abs_semaphore_obtain_locked (id ticks : Z) : program VarGlobalState (Z + Z) :=
   {| nrm := semaphore_obtain_effect id ticks; err := fun _ => False |}.
 

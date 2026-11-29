@@ -262,15 +262,12 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && -1 <= wait_time && wait_time < KTICK_HALF_RANGE &&
       task == 0 && sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
-      linklist_suspend_admissible(held.os_assign.assignRunningTask, 1, held) &&
-      (forall (entry_desc : TaskDescriptorAbs) (entry_suspended : VarGlobalState) (entry_sd : TaskDescriptorAbs),
-        (held.os_tasks.task_desc_map)(held.os_assign.assignRunningTask) == Some(entry_desc) =>
-        linklist_suspend_prio(original.semaphore_addr, held.os_assign.assignRunningTask,
-          semaphore_clear_status(held.os_assign.assignRunningTask, entry_desc, held), entry_suspended) =>
-        (entry_suspended.os_tasks.task_desc_map)(held.os_assign.assignRunningTask) == Some(entry_sd) =>
-        0 < wait_time =>
-          ((entry_sd.tdDelay == 0 || entry_suspended.os_delays.delay_inactive_map(entry_sd.tdDelay) != None) &&
-           delay_list_window(entry_suspended.os_tick, entry_suspended.os_delays.delay_active_nodes))) &&
+      held.os_assign.assignRunningTask != 0 &&
+      (exists (running_desc : TaskDescriptorAbs),
+        held.os_tasks.task_desc_map(held.os_assign.assignRunningTask) == Some(running_desc) &&
+        running_desc.tdSchedMember.tsmStat == TSK_RUNNING) &&
+      ktask_not_os_service(held.os_assign.assignRunningTask, held) &&
+      (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
       Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * os_inv(sg, held) */
     /*@ os_inv(sg, held) which implies
@@ -287,15 +284,9 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       task == held.os_assign.assignRunningTask && (held.os_tasks.task_desc_map)(task) == Some(desc) &&
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
-      linklist_suspend_admissible(held.os_assign.assignRunningTask, 1, held) &&
-      (forall (entry_desc : TaskDescriptorAbs) (entry_suspended : VarGlobalState) (entry_sd : TaskDescriptorAbs),
-        (held.os_tasks.task_desc_map)(held.os_assign.assignRunningTask) == Some(entry_desc) =>
-        linklist_suspend_prio(original.semaphore_addr, held.os_assign.assignRunningTask,
-          semaphore_clear_status(held.os_assign.assignRunningTask, entry_desc, held), entry_suspended) =>
-        (entry_suspended.os_tasks.task_desc_map)(held.os_assign.assignRunningTask) == Some(entry_sd) =>
-        0 < wait_time =>
-          ((entry_sd.tdDelay == 0 || entry_suspended.os_delays.delay_inactive_map(entry_sd.tdDelay) != None) &&
-           delay_list_window(entry_suspended.os_tick, entry_suspended.os_delays.delay_active_nodes))) &&
+      task != 0 && desc.tdSchedMember.tsmStat == TSK_RUNNING &&
+      ktask_not_os_service(task, held) &&
+      (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
       Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * store_int(&task->exstatus, desc.tdExstatus) *
       wand(store_int(&task->exstatus, 0), os_inv(sg, semaphore_clear_status(task, desc, held))) */
@@ -307,15 +298,9 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       task == held.os_assign.assignRunningTask && (held.os_tasks.task_desc_map)(task) == Some(desc) &&
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
-      linklist_suspend_admissible(held.os_assign.assignRunningTask, 1, held) &&
-      (forall (entry_desc : TaskDescriptorAbs) (entry_suspended : VarGlobalState) (entry_sd : TaskDescriptorAbs),
-        (held.os_tasks.task_desc_map)(held.os_assign.assignRunningTask) == Some(entry_desc) =>
-        linklist_suspend_prio(original.semaphore_addr, held.os_assign.assignRunningTask,
-          semaphore_clear_status(held.os_assign.assignRunningTask, entry_desc, held), entry_suspended) =>
-        (entry_suspended.os_tasks.task_desc_map)(held.os_assign.assignRunningTask) == Some(entry_sd) =>
-        0 < wait_time =>
-          ((entry_sd.tdDelay == 0 || entry_suspended.os_delays.delay_inactive_map(entry_sd.tdDelay) != None) &&
-           delay_list_window(entry_suspended.os_tick, entry_suspended.os_delays.delay_active_nodes))) &&
+      task != 0 && desc.tdSchedMember.tsmStat == TSK_RUNNING &&
+      ktask_not_os_service(task, held) &&
+      (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
       Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       semaphore_pending_nodes(sem, semaphore_clear_status(task, desc, held), map(sched_link_node, original.semaphore_pending_addrs)) &&
       linklist_suspend_admissible(task, 1, semaphore_clear_status(task, desc, held)) &&
@@ -331,9 +316,8 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
       linklist_suspend_prio(sem, task, semaphore_clear_status(task, desc, held), suspended) &&
       (suspended.os_tasks.task_desc_map)(task) == Some(sd) && sd.tdSchedMember.tsmStat == TSK_SUSPEND &&
-      (0 < wait_time =>
-        ((sd.tdDelay == 0 || suspended.os_delays.delay_inactive_map(sd.tdDelay) != None) &&
-         delay_list_window(suspended.os_tick, suspended.os_delays.delay_active_nodes))) &&
+      (sd.tdDelay == 0 || suspended.os_delays.delay_inactive_map(sd.tdDelay) != None) &&
+      (0 < wait_time => delay_list_window(suspended.os_tick, suspended.os_delays.delay_active_nodes)) &&
       Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * os_inv(sg, suspended) */
     /*@ Given suspended sd */
