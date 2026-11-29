@@ -16,4 +16,13 @@
 建立上述全称条件，或尚未给出该条件在正常调用上的可满足性、非真空性依据，而阻塞审阅。
 不得要求仅为消除这一审阅问题而修改现有 rely/Lock 契约，或把对象 witness 加回公开接口。
 
-例子：使用assertS描述入临界区时观察到的global state满足的条件，由于Rely=True, 所以是全称量化的，类似（forall observed, (states observed /\ os_inv sg observed) ==> satisfied-condition(args, observed)）；
+使用边界：允许使用 `assertS` 不表示可以把证明需要的所有假设都放进 entry。
+entry 只保留必要的入口运行条件；如果这些也能由已有运行上下文推出，就连这处
+`assertS` 一起去掉。已有 predicate、不变量和运行上下文能推出的事实，以及函数内部
+设置状态、调用 suspend 等操作应建立的条件，应通过推导或 callee 的效果获得，不能
+改成调用者对所有后继状态承担的假设。缺少相应引理或上下文表达时，应补齐其依据和
+证明义务，不用扩大 `assertS` 掩盖缺口，也不将待证事实当作已证结论。
+
+这里对候选临界区观察 `observed` 的全称量化，与预先要求所有内部执行后态满足条件
+不同；上述白名单不授权后一种做法。具体例子见
+[Predicate 设计经验第 21 条](predicate-experience.md)。
