@@ -25,7 +25,7 @@ Definition abs_mutex_create_locked (sg : StableGlobalState)
 Definition abs_mutex_create (sg : StableGlobalState)
     : program (VarGlobalState -> Prop) Z :=
   choice (MonadErr.ret (-5))
-    (os_atomic_cmd (abs_mutex_create_locked sg)).
+    (task_atomic_cmd (abs_mutex_create_locked sg)).
 
 Check @safeExec.
 Check LastSeen.

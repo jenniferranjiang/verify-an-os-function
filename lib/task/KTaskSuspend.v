@@ -1,3 +1,4 @@
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 Require Import Coq.ZArith.ZArith Coq.Lists.List Coq.Strings.String.
 From SimpleC.SL Require Import Mem CNotation.
 Require Export CRTOS_Verify.lib.task.KTaskWakeup.
@@ -76,16 +77,16 @@ Definition ktask_suspend_step (task : addr) (before : VarGlobalState)
     (result : Z) (after : VarGlobalState) : Prop :=
   task <> 0 /\
   ((task <> before.(os_assign).(assignRunningTask) /\
-    result = -1 /\ after = before)
+    result = -KERROR /\ after = before)
    \/
    (task = before.(os_assign).(assignRunningTask) /\
     exists desc,
       before.(os_tasks).(task_desc_map) task = Some desc /\
       ((desc.(tdSchedMember).(tsmStat) <> TSK_READY /\
         desc.(tdSchedMember).(tsmStat) <> TSK_RUNNING /\
-        result = -1 /\ after = before)
+        result = -KERROR /\ after = before)
        \/
-       (result = 0 /\ exists staged,
+       (result = KOK /\ exists staged,
           ktask_suspend_sched_step task desc before staged /\
           ktask_unset_delay_step desc.(tdDelay) staged after)))).
 

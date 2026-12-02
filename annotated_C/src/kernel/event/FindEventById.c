@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "event_delete_types.h"
 #include "event_delete_logic.h"
 
@@ -9,7 +10,7 @@ x_base CriticalAreaLock(void)
       OutsideCritical(sg, st1)
     Ensure
       exists st_lock,
-        Crtos_RTrans(st1, st_lock) &&
+        Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) &&
         InsideCritical(sg, st_lock) *
         os_inv(sg, st_lock)
  */;
@@ -27,6 +28,7 @@ x_base CriticalAreaLock(void)
             OutsideCritical(sg, before)
     Ensure exists current,
       event_delete_gap(id, p, empty, before, current) &&
+      current_task_running(current) &&
       InsideCritical(sg, current) * os_inv(sg, current)
  */;
 
@@ -47,11 +49,11 @@ struct IdNode *IdGetObj(struct IdManager *manager, uint16 id)
 /*@ With (sm: StableIdmanager) (m: VarIdmanager)
     Require 0 <= id && id < 65536 && store_idmanager(sm, m, manager)
     Ensure (manager == 0 &&
-            __return == 0 &&
+            __return == NULL_PTR &&
             store_idmanager(sm, m, manager))
            ||
            (manager != 0 &&
-            __return == 0 &&
+            __return == NULL_PTR &&
             idmanager_query(m, id) == false &&
             store_idmanager(sm, m, manager))
            ||

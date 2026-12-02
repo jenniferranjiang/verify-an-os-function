@@ -1,3 +1,4 @@
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 (** VRTOS bc601a1 的调用关系同步到共享库；保留 CRTOS 的 LittleEndian
     和 list SemaphoreState 表示。semaphore_remove_waiter_step 使用 Forall2
     保留管理顺序、地址、ID 和 value，仅移除各等待序列中的目标任务。 *)
@@ -272,7 +273,7 @@ Definition resume_all_task_map
     match T task with
     | Some desc =>
         if in_dec Z.eq_dec task waiting
-        then Some (set_task_desc_ready (set_task_desc_exstatus desc (-1)))
+        then Some (set_task_desc_ready (set_task_desc_exstatus desc (-KERROR)))
         else Some desc
     | None => None
     end.

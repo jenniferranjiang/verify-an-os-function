@@ -117,9 +117,10 @@ Proof.
     try reflexivity; try discriminate; try tauto; exfalso; apply H; discriminate.
 Qed.
 
+(** 缓存任务在下一次任务 Lock 的允许观察中已发布；IRQ 观察不得套用此检查。 *)
 Definition observed_ktask_published (sg : StableGlobalState) (task : Z)
     (states : VarGlobalState -> Prop) : Prop :=
-  forall observed, states observed ->
+  forall observed, states observed -> current_task_running observed ->
     os_inv sg observed |-- “ observed.(os_tasks).(task_desc_map) task <> None ”.
 
 (** 创建接口共用的 frame 与恢复义务；KEventCreate 继续导出这些定义。 *)

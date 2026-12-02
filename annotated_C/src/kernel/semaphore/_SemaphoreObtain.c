@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "m_semaphore.h"
 #include "semaphore_runtime_logic.h"
 /* Existing global vocabulary for lock-local ownership views. */
@@ -21,7 +22,9 @@
  (semaphore_set_value : Z -> Z -> SemaphoreState -> SemaphoreState)
  (replace_semaphores : SemaphoreState -> VarGlobalState -> VarGlobalState)
  (semaphore_wait_ticks : Z -> Z)
- (semaphore_obtain_after_assign : StableGlobalState -> Z -> program (VarGlobalState -> Prop) Z)
+ (semaphore_status_entry : StableGlobalState -> Z -> (VarGlobalState -> Prop) -> Prop)
+ (semaphore_read_status : Z -> program VarGlobalState Z)
+ (task_atomic_cmd : {A} -> program VarGlobalState A -> program (VarGlobalState -> Prop) A)
  (semaphore_clear_status : Z -> TaskDescriptorAbs -> VarGlobalState -> VarGlobalState)
  (wand : Assertion -> Assertion -> Assertion)
  (sepcon : Assertion -> Assertion -> Assertion)
@@ -63,7 +66,7 @@ x_base CriticalAreaLock(void)
       OutsideCritical(sg, st1)
     Ensure
       exists st_lock,
-        Crtos_RTrans(st1, st_lock) &&
+        Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) &&
         InsideCritical(sg, st_lock) *
         os_inv(sg, st_lock)
  */;
@@ -84,11 +87,11 @@ struct IdNode *IdGetObj(struct IdManager *manager, uint16 id)
     With (sm: StableIdmanager) (m: VarIdmanager)
     Require 0 <= id && id < 65536 && store_idmanager(sm, m, manager)
     Ensure (manager == 0 &&
-            __return == 0 &&
+            __return == NULL_PTR &&
             store_idmanager(sm, m, manager))
            ||
            (manager != 0 &&
-            __return == 0 &&
+            __return == NULL_PTR &&
             idmanager_query(m, id) == false &&
             store_idmanager(sm, m, manager))
            ||
@@ -129,7 +132,7 @@ x_err_t LinklistSuspend(DoubleLinklistType *list, struct TaskDescriptor *task, u
  Require list == semaphore_pending_head(sem) && flag == 1 &&
    semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) &&
    linklist_suspend_admissible(task, flag, before) && os_inv(sg, before)
- Ensure __return == 0 && exists after,
+ Ensure __return == KOK && exists after,
    linklist_suspend_prio(sem, task, before, after) && os_inv(sg, after)
 */;
 /* Reused for_null_inactive from VRTOS KTaskSetDelay: only the pure null-or-inactive
@@ -151,7 +154,7 @@ x_err_t KTaskSetDelay(KTaskDescriptorType task, x_ticks_t ticks)
  */
 /*@ tick_out_of_bound
     Require ticks >= KTICK_HALF_RANGE && emp
-    Ensure __return == -10 && emp
+    Ensure __return == -INVALID && emp
  */;
 x_err_t KTaskWakeup(int32 id)
 /*@ wakeup_by_id_ic
@@ -160,9 +163,9 @@ x_err_t KTaskWakeup(int32 id)
     Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState),
       task != 0 && get_task_with_idnode_success(sg, before, id, task) &&
       before.os_tasks.task_desc_map(task) == Some(desc) &&
-      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -1 && after == before)
+      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before)
        ||
-       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == 0 &&
+       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK &&
         ktask_wakeup_step(task, desc, before, after))) && os_inv(sg, after)
  */
 
@@ -192,17 +195,17 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
     else if (msec == -1) wait_time = -1;
     else wait_time = CalculateTickFromTimeMs((uint32)msec);
     /*@ Assert id == id@pre && msec == msec@pre &&
-      0 <= id && id <= 65535 && -1 <= msec &&
-      wait_time == semaphore_wait_ticks(msec) && -1 <= wait_time && wait_time < KTICK_HALF_RANGE &&
+      0 <= id && id <= 65535 && KWAIT_FOREVER <= msec &&
+      wait_time == semaphore_wait_ticks(msec) && KWAIT_FOREVER <= wait_time && wait_time < KTICK_HALF_RANGE &&
       lock == 0 && task == 0 && sem == 0 && idnode == 0 &&
       safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) && OutsideCritical(sg, before) */
     lock = CriticalAreaLock();
     /*@ Assert exists (held : VarGlobalState) saved,
       id == id@pre && msec == msec@pre &&
-      0 <= id && id <= 65535 && -1 <= msec &&
-      wait_time == semaphore_wait_ticks(msec) && -1 <= wait_time && wait_time < KTICK_HALF_RANGE &&
+      0 <= id && id <= 65535 && KWAIT_FOREVER <= msec &&
+      wait_time == semaphore_wait_ticks(msec) && KWAIT_FOREVER <= wait_time && wait_time < KTICK_HALF_RANGE &&
       lock == saved && task == 0 && sem == 0 && idnode == 0 &&
-      Crtos_RTrans(before, held) &&
+      Crtos_RTrans(before, held) && current_task_running(held) &&
       safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * os_inv(sg, held) */
     /*@ Given held saved */
@@ -211,20 +214,20 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       wand(store_idmanager(sg.os_semaphore_stable.semaphore_manager_stable, semaphore_manager(held.os_semaphores), &k_sem_id_manager), os_inv(sg, held)) */
     idnode = IdGetObj(&k_sem_id_manager, id);
     if (idnode == NONE) {
-        /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
+        /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
           wait_time == semaphore_wait_ticks(msec) && task == 0 && sem == 0 && idnode == 0 &&
-          safeExec(LastSeen(held), return(-1), X) && Crtos_GTrans(held, held) &&
+          safeExec(LastSeen(held), return(-KERROR), X) && Crtos_GTrans(held, held) &&
           InsideCritical(sg, held) * os_inv(sg, held) */
         CriticalAreaUnLock(lock); return -1;
     }
     /*@ Assert exists (original : SemaphoreAbs),
-      id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
-      wait_time == semaphore_wait_ticks(msec) && -1 <= wait_time && wait_time < KTICK_HALF_RANGE &&
+      id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
+      wait_time == semaphore_wait_ticks(msec) && KWAIT_FOREVER <= wait_time && wait_time < KTICK_HALF_RANGE &&
       0 <= id && id <= 65535 && task == 0 && sem == 0 &&
       In(original, held.os_semaphores) && original.semaphore_id == id &&
       original.semaphore_addr != 0 && 0 <= original.semaphore_value && original.semaphore_value <= 65535 &&
       idnode == field_addr(original.semaphore_addr, struct Semaphore, id) &&
-      Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
+      Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * os_inv(sg, held) */
     /*@ Given original */
     sem = CONTAINER_OF_SEMAPHORE_ID(idnode);
@@ -239,10 +242,10 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
     /*@ store_ushort(&sem->value, original.semaphore_value) which implies sem->value == original.semaphore_value */
     if (sem->value > 0) {
         sem->value--;
-        /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
+        /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
           wait_time == semaphore_wait_ticks(msec) && task == 0 && sem == original.semaphore_addr &&
           idnode == field_addr(sem, struct Semaphore, id) &&
-          safeExec(LastSeen(replace_semaphores(semaphore_set_value(sem, original.semaphore_value-1, held.os_semaphores), held)), return(0), X) &&
+          safeExec(LastSeen(replace_semaphores(semaphore_set_value(sem, original.semaphore_value-1, held.os_semaphores), held)), return(KOK), X) &&
           Crtos_GTrans(held, replace_semaphores(semaphore_set_value(sem, original.semaphore_value-1, held.os_semaphores), held)) &&
           InsideCritical(sg, held) * os_inv(sg, replace_semaphores(semaphore_set_value(sem, original.semaphore_value-1, held.os_semaphores), held)) */
         CriticalAreaUnLock(lock);
@@ -251,15 +254,15 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
     /*@ sem == original.semaphore_addr && (sem->value == 0) * wand(store_ushort(&sem->value, 0), os_inv(sg, held))
       which implies sem == original.semaphore_addr && os_inv(sg, held) */
     if (wait_time == 0) {
-        /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
+        /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
           wait_time == 0 && task == 0 && sem == original.semaphore_addr &&
           idnode == field_addr(sem, struct Semaphore, id) &&
           safeExec(LastSeen(held), return(-2), X) && Crtos_GTrans(held, held) &&
           InsideCritical(sg, held) * os_inv(sg, held) */
         CriticalAreaUnLock(lock); return -2;
     }
-    /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
-      wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && -1 <= wait_time && wait_time < KTICK_HALF_RANGE &&
+    /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
+      wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && KWAIT_FOREVER <= wait_time && wait_time < KTICK_HALF_RANGE &&
       task == 0 && sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
       held.os_assign.assignRunningTask != 0 &&
@@ -268,7 +271,7 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
         running_desc.tdSchedMember.tsmStat == TSK_RUNNING) &&
       ktask_not_os_service(held.os_assign.assignRunningTask, held) &&
       (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
-      Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
+      Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * os_inv(sg, held) */
     /*@ os_inv(sg, held) which implies
       store_ptr(&(Assign.os_running_task), held.os_assign.assignRunningTask) *
@@ -279,29 +282,29 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       wand(store_ptr(&(Assign.os_running_task), task), os_inv(sg, held))
       which implies task == held.os_assign.assignRunningTask && os_inv(sg, held) */
     /*@ Assert exists (desc : TaskDescriptorAbs),
-      id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
-      wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && -1 <= wait_time && wait_time < KTICK_HALF_RANGE &&
+      id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
+      wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && KWAIT_FOREVER <= wait_time && wait_time < KTICK_HALF_RANGE &&
       task == held.os_assign.assignRunningTask && (held.os_tasks.task_desc_map)(task) == Some(desc) &&
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
       task != 0 && desc.tdSchedMember.tsmStat == TSK_RUNNING &&
       ktask_not_os_service(task, held) &&
       (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
-      Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
+      Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * store_int(&task->exstatus, desc.tdExstatus) *
       wand(store_int(&task->exstatus, 0), os_inv(sg, semaphore_clear_status(task, desc, held))) */
     /*@ Given desc */
     /*@ store_int(&task->exstatus, desc.tdExstatus) which implies task->exstatus == desc.tdExstatus */
     task->exstatus = 0;
-    /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
-      wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && -1 <= wait_time && wait_time < KTICK_HALF_RANGE &&
+    /*@ Assert id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
+      wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && KWAIT_FOREVER <= wait_time && wait_time < KTICK_HALF_RANGE &&
       task == held.os_assign.assignRunningTask && (held.os_tasks.task_desc_map)(task) == Some(desc) &&
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
       task != 0 && desc.tdSchedMember.tsmStat == TSK_RUNNING &&
       ktask_not_os_service(task, held) &&
       (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
-      Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
+      Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       semaphore_pending_nodes(sem, semaphore_clear_status(task, desc, held), map(sched_link_node, original.semaphore_pending_addrs)) &&
       linklist_suspend_admissible(task, 1, semaphore_clear_status(task, desc, held)) &&
       InsideCritical(sg, held) * os_inv(sg, semaphore_clear_status(task, desc, held)) */
@@ -309,8 +312,8 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       /*@ where (semaphore_prio_ic) sg = sg, before = semaphore_clear_status(task, desc, held),
           sem = sem, waiting = original.semaphore_pending_addrs */;
     /*@ Assert exists (suspended : VarGlobalState) (sd : TaskDescriptorAbs),
-      id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
-      wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && -1 <= wait_time && wait_time < KTICK_HALF_RANGE &&
+      id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
+      wait_time == semaphore_wait_ticks(msec) && wait_time != 0 && KWAIT_FOREVER <= wait_time && wait_time < KTICK_HALF_RANGE &&
       task == held.os_assign.assignRunningTask && task != 0 && (held.os_tasks.task_desc_map)(task) == Some(desc) &&
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
@@ -318,14 +321,14 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       (suspended.os_tasks.task_desc_map)(task) == Some(sd) && sd.tdSchedMember.tsmStat == TSK_SUSPEND &&
       (sd.tdDelay == 0 || suspended.os_delays.delay_inactive_map(sd.tdDelay) != None) &&
       (0 < wait_time => delay_list_window(suspended.os_tick, suspended.os_delays.delay_active_nodes)) &&
-      Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
+      Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * os_inv(sg, suspended) */
     /*@ Given suspended sd */
     if (wait_time > 0) {
         /* The residual resource is fixed across the imported local Delay API.
          * Its restoration entailment is an actual generated VC, not a lemma assumption. */
         /*@ Assert exists (delay_frame : Assertion),
-          id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
+          id == id@pre && msec == msec@pre && 0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
           wait_time == semaphore_wait_ticks(msec) && 0 < wait_time && wait_time < KTICK_HALF_RANGE &&
           task == held.os_assign.assignRunningTask && task != 0 && (held.os_tasks.task_desc_map)(task) == Some(desc) &&
           sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
@@ -338,21 +341,21 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
             ktask_set_delay_step(task, sd, wait_time, dp, suspended, rc, delayed) =>
             derivable1(sepcon(store_ptr(&task->task_dync_sched_member.delay, dp),
               sepcon(delay_inv(sg, delayed), sepcon(tick_inv(sg, delayed), delay_frame))), os_inv(sg, delayed))) &&
-          Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
+          Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
           InsideCritical(sg, held) * store_ptr(&task->task_dync_sched_member.delay, sd.tdDelay) *
           delay_inv(sg, suspended) * tick_inv(sg, suspended) * andp(coq_prop(os_global_context(sg)), delay_frame) */
         /*@ Given delay_frame */
         if (KTaskSetDelay(task, wait_time) /*@ where (for_null_inactive) sg = sg, st_before = suspended, desc = sd */ != 0) {
             /*@ Assert id == id@pre && msec == msec@pre &&
-              0 <= id && id <= 65535 && -1 <= msec && lock == saved &&
+              0 <= id && id <= 65535 && KWAIT_FOREVER <= msec && lock == saved &&
               wait_time == semaphore_wait_ticks(msec) && 0 < wait_time && wait_time < KTICK_HALF_RANGE &&
               task == held.os_assign.assignRunningTask && task != 0 && (held.os_tasks.task_desc_map)(task) == Some(desc) &&
               sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
               In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
               linklist_suspend_prio(sem, task, semaphore_clear_status(task, desc, held), suspended) &&
               (suspended.os_tasks.task_desc_map)(task) == Some(sd) && sd.tdSchedMember.tsmStat == TSK_SUSPEND &&
-              ktask_set_delay_step(task, sd, wait_time, 0, suspended, -5, suspended) &&
-              Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
+              ktask_set_delay_step(task, sd, wait_time, 0, suspended, -NOMEMORY, suspended) &&
+              Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
               InsideCritical(sg, held) * os_inv(sg, suspended) */
             /*@ task == held.os_assign.assignRunningTask &&
                 (suspended.os_tasks.task_desc_map)(task) == Some(sd) && os_inv(sg, suspended)
@@ -372,7 +375,7 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
               id == id@pre && msec == msec@pre && lock == saved &&
               wait_time == semaphore_wait_ticks(msec) && task == held.os_assign.assignRunningTask &&
               sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) && wakeup_id == rollback_id &&
-              safeExec(LastSeen(after_wakeup), return(-5), X) && Crtos_GTrans(held, after_wakeup) &&
+              safeExec(LastSeen(after_wakeup), return(-NOMEMORY), X) && Crtos_GTrans(held, after_wakeup) &&
               InsideCritical(sg, held) * os_inv(sg, after_wakeup) */
             /*@ Given after_wakeup */
             CriticalAreaUnLock(lock);
@@ -385,7 +388,8 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
       safeExec(LastSeen(prepared), abs_ktask_assign, Y) &&
       (forall (st : VarGlobalState), safeExec(LastSeen(st), return(tt), Y) =>
-        safeExec(LastSeen(st), semaphore_obtain_after_assign(sg, task), X)) &&
+        (semaphore_status_entry(sg, task, Crtos_RTrans(st)) &&
+        safeExec(LastSeen(st), task_atomic_cmd(semaphore_read_status(task)), X))) &&
       Crtos_GTrans(held, prepared) && InsideCritical(sg, held) * os_inv(sg, prepared) */
     /*@ Given prepared Y */
     CriticalAreaUnLock(lock);
@@ -395,15 +399,17 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       id == id@pre && msec == msec@pre && lock == saved &&
       wait_time == semaphore_wait_ticks(msec) && task == held.os_assign.assignRunningTask &&
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
-      safeExec(LastSeen(scheduled), semaphore_obtain_after_assign(sg, task), X) && OutsideCritical(sg, scheduled) */
+      (semaphore_status_entry(sg, task, Crtos_RTrans(scheduled)) &&
+        safeExec(LastSeen(scheduled), task_atomic_cmd(semaphore_read_status(task)), X)) && OutsideCritical(sg, scheduled) */
     /*@ Given scheduled */
     lock = CriticalAreaLock();
     /*@ Assert exists (observed : VarGlobalState) (status_desc : TaskDescriptorAbs) saved_status,
       id == id@pre && msec == msec@pre && lock == saved_status &&
       wait_time == semaphore_wait_ticks(msec) && task == held.os_assign.assignRunningTask &&
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
-      Crtos_RTrans(scheduled, observed) &&
-      safeExec(LastSeen(scheduled), semaphore_obtain_after_assign(sg, task), X) &&
+      Crtos_RTrans(scheduled, observed) && current_task_running(observed) &&
+      (semaphore_status_entry(sg, task, Crtos_RTrans(scheduled)) &&
+        safeExec(LastSeen(scheduled), task_atomic_cmd(semaphore_read_status(task)), X)) &&
       (observed.os_tasks.task_desc_map)(task) == Some(status_desc) &&
       InsideCritical(sg, observed) * store_int(&task->exstatus, status_desc.tdExstatus) *
       wand(store_int(&task->exstatus, status_desc.tdExstatus), os_inv(sg, observed)) */

@@ -1,3 +1,5 @@
+From AUXLib Require Export ListLib.
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 Require Import Coq.ZArith.ZArith Coq.Lists.List Coq.Strings.String.
 From SimpleC.SL Require Import Mem CNotation.
 Require Export CRTOS_Verify.lib.semaphore.SemaphoreState.
@@ -28,11 +30,12 @@ Record DataqueueState := {
 Definition dataqueue_initial : DataqueueState :=
   {| dataqueue_map := fun _ => None |}.
 
-(** 队列的逻辑内容和长度只取决于有效元素，不再遍历物理数组。 *)
+(** 队列逻辑内容只取决于有效元素。dataqueue_count 仅保留为旧手工证明的兼容别名；
+    当前 predicate/program 直接使用公共 Zlength。 *)
 Definition dataqueue_contents (q : DataQueueAbs) : list DataqueueElem :=
   q.(dq_slots).
 Definition dataqueue_count (q : DataQueueAbs) : Z :=
-  Z.of_nat (List.length q.(dq_slots)).
+  Zlength q.(dq_slots).
 
 (** C 的 front/rear 与有效元素长度之间的表示关系。环形数组保留一个空槽，
     因此有效容量为 max_len-1；n=1 时只能表示空队列。 *)
@@ -42,7 +45,7 @@ Definition dataqueue_ring_shape (q : DataQueueAbs) : Prop :=
   0 < q.(dq_max_len) /\
   0 <= q.(dq_front) < q.(dq_max_len) /\
   0 <= q.(dq_rear) < q.(dq_max_len) /\
-  dataqueue_count q = dataqueue_ring_count q.
+  Zlength q.(dq_slots) = dataqueue_ring_count q.
 
 (** ready 连接逻辑队列、物理索引和已创建的两个信号量。
     semaphore 计数不等于队列长度：Obtain、槽更新、Abandon 是不同临界阶段。 *)
@@ -70,8 +73,8 @@ Definition dataqueue_same_configuration (old current : DataQueueAbs) : Prop :=
 Definition dataqueue_retired (q : DataQueueAbs) : DataQueueAbs :=
   {| dq_base := 0; dq_max_len := q.(dq_max_len);
      dq_front := q.(dq_front); dq_rear := q.(dq_rear);
-     dq_sem_blank := if Z.leb 0 q.(dq_sem_blank) then -1 else q.(dq_sem_blank);
-     dq_sem_data := if Z.leb 0 q.(dq_sem_data) then -1 else q.(dq_sem_data);
+     dq_sem_blank := if Z.leb 0 q.(dq_sem_blank) then UNREGISTERED_ID else q.(dq_sem_blank);
+     dq_sem_data := if Z.leb 0 q.(dq_sem_data) then UNREGISTERED_ID else q.(dq_sem_data);
      dq_slots := nil |}.
 
 (** 发布和撤回逻辑集合；结构本体从不由 DeInit 释放。 *)
@@ -129,5 +132,5 @@ Lemma dataqueue_push_count : forall q e,
   dataqueue_count (dataqueue_push q e) = dataqueue_count q + 1.
 Proof.
   intros q e. unfold dataqueue_count, dataqueue_push; simpl.
-  rewrite app_length, Nat2Z.inj_add. reflexivity.
+  rewrite Zlength_app. reflexivity.
 Qed.

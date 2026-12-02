@@ -27,12 +27,22 @@ void x_free(void *p)
     Ensure emp
 */;
 
+/* Source: semaphore/KSemaphoreDeleteic.c; the general contract accepts
+ * nonempty pending lists and preserves the required reference condition. */
 void KSemaphoreDelete(int32 id)
-/*@ dataqueue_cleanup_ic
+/*@ general_ic
     With (sg : StableGlobalState) (before : VarGlobalState)
-    Require semaphore_delete_quiescent(id, before) && os_inv(sg, before)
+    Require semaphore_delete_unreferenced(id, before) && os_inv(sg, before)
     Ensure exists after,
-      semaphore_delete_ic_effect(id, before, after) && os_inv(sg, after)
+      semaphore_delete_general_ic_effect(id, before, after) && os_inv(sg, after)
+*/;
+
+void KSemaphoreDelete(int32 id)
+/*@ dataqueue_ic <= general_ic
+    With (sg : StableGlobalState) (before : VarGlobalState)
+    Require semaphore_delete_unreferenced(id, before) && os_inv(sg, before)
+    Ensure exists after,
+      semaphore_delete_general_ic_effect(id, before, after) && os_inv(sg, after)
 */;
 
 void DeInitDataqueue(DataQueueType *p_queue)
@@ -59,8 +69,8 @@ void DeInitDataqueue(DataQueueType *p_queue)
       p_queue == p_queue@pre && lock == saved &&
       Crtos_RTrans(before, observed) &&
       safeExec(LastSeen(before), abs_deinit_dataqueue(sg, p_queue, q, refs), X) &&
-      semaphore_delete_quiescent(q.dq_sem_blank, observed) &&
-      semaphore_delete_quiescent(q.dq_sem_data, observed) &&
+      semaphore_delete_unreferenced(q.dq_sem_blank, observed) &&
+      semaphore_delete_unreferenced(q.dq_sem_data, observed) &&
       InsideCritical(sg, observed) * os_inv(sg, observed) * store_dataqueue(p_queue, q) */
     /*@ Given saved */
     /*@ store_dataqueue(p_queue, q)
@@ -79,7 +89,7 @@ void DeInitDataqueue(DataQueueType *p_queue)
 
     /* Approved trial-only bug fix; original: if (p_queue->sem_blank) */
     if (p_queue->sem_blank >= 0) {
-        KSemaphoreDelete(p_queue->sem_blank) /*@ where (dataqueue_cleanup_ic) sg = sg, before = observed */;
+        KSemaphoreDelete(p_queue->sem_blank) /*@ where (dataqueue_ic) sg = sg, before = observed */;
         /*@ Given after */
         /* Original buggy reset: p_queue->sem_blank = NONE; */
         p_queue->sem_blank = -1;
@@ -89,9 +99,9 @@ void DeInitDataqueue(DataQueueType *p_queue)
       p_queue == p_queue@pre && lock == saved && p_queue != 0 && addr_aligned(p_queue, 4) &&
       Crtos_RTrans(before, observed) &&
       safeExec(LastSeen(before), abs_deinit_dataqueue(sg, p_queue, q, refs), X) &&
-      ((0 <= q.dq_sem_blank && semaphore_delete_ic_effect(q.dq_sem_blank, observed, middle)) ||
+      ((0 <= q.dq_sem_blank && semaphore_delete_general_ic_effect(q.dq_sem_blank, observed, middle)) ||
        (q.dq_sem_blank < 0 && middle == observed)) &&
-      semaphore_delete_quiescent(q.dq_sem_data, middle) &&
+      semaphore_delete_unreferenced(q.dq_sem_data, middle) &&
       p_queue->front == q.dq_front && p_queue->rear == q.dq_rear &&
       p_queue->max_len == q.dq_max_len && p_queue->base == 0 &&
       p_queue->sem_blank == (dataqueue_retired(q)).dq_sem_blank &&
@@ -102,7 +112,7 @@ void DeInitDataqueue(DataQueueType *p_queue)
 
     /* Approved trial-only bug fix; original: if (p_queue->sem_data) */
     if (p_queue->sem_data >= 0) {
-        KSemaphoreDelete(p_queue->sem_data) /*@ where (dataqueue_cleanup_ic) sg = sg, before = middle */;
+        KSemaphoreDelete(p_queue->sem_data) /*@ where (dataqueue_ic) sg = sg, before = middle */;
         /*@ Given after */
         /* Original buggy reset: p_queue->sem_data = NONE; */
         p_queue->sem_data = -1;

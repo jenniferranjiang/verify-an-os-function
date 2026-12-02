@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "event_delete_types.h"
 #include "event_delete_logic.h"
 
@@ -12,7 +13,7 @@ x_base CriticalAreaLock(void)
       OutsideCritical(sg, st1)
     Ensure
       exists st_lock,
-        Crtos_RTrans(st1, st_lock) &&
+        Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) &&
         InsideCritical(sg, st_lock) *
         os_inv(sg, st_lock)
  */;
@@ -30,6 +31,7 @@ x_base CriticalAreaLock(void)
             OutsideCritical(sg, before)
     Ensure exists current,
       event_delete_gap(id, p, empty, before, current) &&
+      current_task_running(current) &&
       InsideCritical(sg, current) * os_inv(sg, current)
  */;
 
@@ -65,9 +67,9 @@ x_err_t KTaskWakeup(int32 id)
     Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState),
       task != 0 && get_task_with_idnode_success(sg, before, id, task) &&
       before.os_tasks.task_desc_map(task) == Some(desc) &&
-      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -1 && after == before)
+      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before)
        ||
-       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == 0 &&
+       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK &&
         ktask_wakeup_step(task, desc, before, after))) && os_inv(sg, after)
  */;
 
@@ -79,9 +81,9 @@ x_err_t KTaskWakeup(int32 id)
     Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState),
       task != 0 && get_task_with_idnode_success(sg, before, id, task) &&
       before.os_tasks.task_desc_map(task) == Some(desc) && desc.tdDelay == 0 &&
-      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -1 && after == before)
+      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before)
        ||
-       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == 0 &&
+       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK &&
           ktask_wakeup_detached_null_step(task, desc, before, after))) &&
       os_inv(sg, after)
  */;
@@ -94,7 +96,7 @@ x_err_t KTaskWakeup(int32 id)
       semaphore_pending_nodes(sem, before, cons(sched_link_node(task), rest)) &&
       os_inv(sg, before)
     Ensure exists (desc : TaskDescriptorAbs) (after : VarGlobalState),
-      __return == 0 && task != 0 &&
+      __return == KOK && task != 0 &&
       before.os_tasks.task_desc_map(task) == Some(desc) &&
       desc.tdSchedMember.tsmStat == TSK_SUSPEND &&
       wakeup_semaphore_head(sem, task, desc, before, after) &&
@@ -108,7 +110,7 @@ x_err_t LinklistResumeAll(DoubleLinklistType *list)
       event_delete_guard(id, p, false, before) &&
       safeExec(LastSeen(before), abs_event_resume_all(id, p), X) &&
       OutsideCritical(sg, before)
-    Ensure __return == 0 && exists after,
+    Ensure __return == KOK && exists after,
       event_delete_guard(id, p, true, after) &&
       safeExec(LastSeen(after), return(tt), X) && OutsideCritical(sg, after)
  */

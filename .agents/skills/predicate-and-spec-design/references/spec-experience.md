@@ -301,3 +301,24 @@ Ensure
 此调整只适用于不引用被量化变量的判断；若返回值判断依赖量化的结果或后态，
 保留其必要作用域，例如 `exists allocated, __return == allocated && ...`。
 保持真实返回路径、效果、frame 和原有资源，不为套用示例增加或删除分支。
+
+
+9. 多出口临界区函数可以用具名 action 表达锁内结果，顶层 monad 直接决定
+解锁后返回或调度，见 [Predicate 经验第 20 条](predicate-experience.md)。
+公开 C spec 仍用整体 abstract program 与同一个 continuation `X` 连接，不必
+为每种 action 新增 C helper 或额外入口参数。
+
+SemaphoreObtain 调度后的注解不必依赖 `semaphore_obtain_after_assign` 包装。
+在当前 `LastSeen(st)` 表示与 `Crtos_RTrans(st)` 外延相等的观察集合、且
+`semaphore_status_entry` 对集合外延相等保持不变时，可将
+`safeExec(LastSeen(st), assertS(entry) ;; read, X)` 展开为：
+
+```c
+semaphore_status_entry(sg, task, Crtos_RTrans(st)) &&
+safeExec(LastSeen(st), task_atomic_cmd(semaphore_read_status(task)), X)
+```
+
+这里检查的是后续加锁可能观察到的状态，不是只检查 `st` 中任务存在。
+使用前证明展开等价（本例为 `semaphore_obtain_status_continuation`），不能仅删除
+assertS，也不能把调度前的 descriptor 当成调度后的 descriptor。此例依赖当前
+LastSeen 的定义，不是任意 safeExec 初态谓词都能采用的通用拆分规则。

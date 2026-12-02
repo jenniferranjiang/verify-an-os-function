@@ -20,23 +20,34 @@ Definition semaphore_resume_head_effect (p : Z) (before after : VarGlobalState) 
     before.(os_tasks).(task_desc_map) task = Some desc /\
     wakeup_semaphore_head p task desc before after.
 
-(** 一次锁内release：不存在返回-ERROR；有等待者时直接交付许可并唤醒首任务；
-    无等待者时计数饱和返回-EFULL，否则加一。bool只决定锁外调度。 *)
+(** 锁内按 ID 查询；None 精确表示未登记，查询本身保持状态。 *)
+Definition semaphore_lookup (id : Z) : program VarGlobalState (option SemaphoreAbs) :=
+  get (fun before result => match result with
+    | None => forall sem, In sem before.(os_semaphores) -> sem.(semaphore_id) <> id
+    | Some sem => In sem before.(os_semaphores) /\ sem.(semaphore_id) = id
+    end).
+
+(** 查询、交付等待者或递增计数在同一个临界区内；bool 仅决定锁外调度。
+    条件直接使用命题，计数饱和与未找到分支不改变状态。 *)
+Definition abs_semaphore_abandon_locked (id : Z) : program VarGlobalState (Z * bool) :=
+  found <- semaphore_lookup id ;;
+  match found with
+  | None => ret (-KERROR, false)
+  | Some sem =>
+      IF (sem.(semaphore_pending_addrs) <> nil)
+        (update (semaphore_resume_head_effect sem.(semaphore_addr)) ;;
+         ret (KOK, true))
+        (IF (sem.(semaphore_value) = 65535)
+          (ret (-KFULL, false))
+          (update' (fun before => replace_semaphores
+             (semaphore_set_value sem.(semaphore_addr) (sem.(semaphore_value)+1)
+               before.(os_semaphores)) before) ;;
+           ret (KOK, false)))
+  end.
+
 Definition semaphore_abandon_effect (id : Z) (before : VarGlobalState)
     (result : Z * bool) (after : VarGlobalState) : Prop :=
-  ((forall sem, In sem before.(os_semaphores) -> sem.(semaphore_id) <> id) /\
-    result = (-KERROR,false) /\ after = before) \/
-  exists sem, In sem before.(os_semaphores) /\ sem.(semaphore_id) = id /\
-    ((sem.(semaphore_pending_addrs) <> nil /\ result = (KOK,true) /\
-       semaphore_resume_head_effect sem.(semaphore_addr) before after) \/
-     (sem.(semaphore_pending_addrs) = nil /\
-       ((sem.(semaphore_value) = 65535 /\ result = (-KFULL,false) /\ after = before) \/
-        (sem.(semaphore_value) <> 65535 /\ result = (KOK,false) /\
-         after = replace_semaphores
-           (semaphore_set_value sem.(semaphore_addr) (sem.(semaphore_value)+1)
-             before.(os_semaphores)) before)))).
-Definition abs_semaphore_abandon_locked (id : Z) : program VarGlobalState (Z * bool) :=
-  {| nrm := semaphore_abandon_effect id; err := fun _ => False |}.
+  (abs_semaphore_abandon_locked id).(nrm) before result after.
 
 (** 非法ID在加锁前拒绝；成功唤醒才调用既有调度模型，其他出口不调度。 *)
 Definition abs_semaphore_abandon (sg : StableGlobalState) (id : Z)

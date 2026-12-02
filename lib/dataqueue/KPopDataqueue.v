@@ -36,9 +36,8 @@ Definition abs_dataqueue_pop_ring (p : addr)
             (dataqueue_publish p (dataqueue_pop q) before.(os_dataqueues)) before));
      err := fun _ => False |}.
 
-(** ring临界区结束后的继续执行：使用该次读取的blank ID调用Abandon，
-    忽略其返回码，再按已读取的槽结果返回Empty或Item。命名原内联子程序，
-    供调用注解连接同一safeExec后续；不增加临界区或状态变化。 *)
+(** 现有手工证明多处引用的 continuation 接口；保留以避免悬空引用。
+    公开程序仍直接写出执行顺序；本接口不增加原子边界或入口条件。 *)
 Definition dataqueue_pop_after_ring (sg : StableGlobalState)
     (r : Z * option DataqueueElem)
     : program (VarGlobalState -> Prop) DataqueuePopResult :=
@@ -51,12 +50,13 @@ Definition dataqueue_pop_after_obtain (sg : StableGlobalState) (p status : Z)
     : program (VarGlobalState -> Prop) DataqueuePopResult :=
   IF (status = KOK)
     (assertS (dataqueue_peak_entry sg p) ;;
-     r <- os_atomic_cmd (abs_dataqueue_pop_ring p) ;;
-     dataqueue_pop_after_ring sg r)
+     r <- task_atomic_cmd (abs_dataqueue_pop_ring p) ;;
+     abs_semaphore_abandon sg (fst r) ;;
+     match snd r with None => ret DqPopEmpty | Some e => ret (DqPopItem e) end)
     (ret DqPopFailed).
 
-(** 首次短临界区取得data ID后的继续执行：原样传递timeout给Obtain，
-    再按其返回值分支。缓存ID仍不提供跨解锁的对象世代稳定保证。 *)
+(** 现有手工证明多处引用的 continuation 接口；保留以避免悬空引用。
+    公开程序仍直接写出执行顺序；本接口不增加原子边界或入口条件。 *)
 Definition dataqueue_pop_after_id (sg : StableGlobalState)
     (p timeout obtain_id : Z)
     : program (VarGlobalState -> Prop) DataqueuePopResult :=
@@ -70,8 +70,14 @@ Definition dataqueue_pop_after_id (sg : StableGlobalState)
 Definition abs_pop_dataqueue (sg : StableGlobalState) (p timeout : Z)
     : program (VarGlobalState -> Prop) DataqueuePopResult :=
   assertS (dataqueue_peak_entry sg p) ;;
-  obtain_id <- os_atomic_cmd (abs_dataqueue_pop_id p) ;;
-  dataqueue_pop_after_id sg p timeout obtain_id.
+  obtain_id <- task_atomic_cmd (abs_dataqueue_pop_id p) ;;
+  status <- abs_semaphore_obtain sg obtain_id timeout ;;
+  IF (status = KOK)
+    (assertS (dataqueue_peak_entry sg p) ;;
+     r <- task_atomic_cmd (abs_dataqueue_pop_ring p) ;;
+     abs_semaphore_abandon sg (fst r) ;;
+     match snd r with None => ret DqPopEmpty | Some e => ret (DqPopItem e) end)
+    (ret DqPopFailed).
 
 (** 仅陈述后续实现所需的ready保持义务，不增加信任假设。 *)
 Definition dataqueue_pop_ready_obligation : Prop := forall q,

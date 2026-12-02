@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "mutex_delete_types.h"
 #include "mutex_delete_logic.h"
 
@@ -7,7 +8,7 @@ x_base CriticalAreaLock(void)
     With (sg : StableGlobalState) (before : VarGlobalState)
     Require OutsideCritical(sg, before)
     Ensure exists current,
-      Crtos_RTrans(before, current) &&
+      Crtos_RTrans(before, current) && current_task_running(current) &&
       InsideCritical(sg, current) * os_inv(sg, current)
  */;
 void CriticalAreaUnLock(x_base lock)
@@ -36,9 +37,9 @@ x_err_t KTaskWakeup(int32 id)
     Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState),
       task != 0 && get_task_with_idnode_success(sg, before, id, task) &&
       before.os_tasks.task_desc_map(task) == Some(desc) &&
-      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -1 && after == before)
+      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before)
        ||
-       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == 0 &&
+       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK &&
         ktask_wakeup_step(task, desc, before, after))) && os_inv(sg, after)
  */;
 
@@ -50,7 +51,7 @@ x_err_t LinklistResumeAll(DoubleLinklistType *list)
     Require list == mutex_pending_head(p) &&
       safeExec(LastSeen(before), abs_linklist_resume_all(sg, p), X) &&
       OutsideCritical(sg, before)
-    Ensure __return == 0 && exists after,
+    Ensure __return == KOK && exists after,
       safeExec(LastSeen(after), return(__return), X) &&
       OutsideCritical(sg, after)
  */

@@ -26,7 +26,7 @@ x_base CriticalAreaLock(void)
 /*@ With (sg : StableGlobalState) (before : VarGlobalState)
     Require OutsideCritical(sg, before)
     Ensure exists observed,
-      Crtos_RTrans(before, observed) &&
+      Crtos_RTrans(before, observed) && current_task_running(observed) &&
       InsideCritical(sg, observed) * os_inv(sg, observed)
 */;
 void CriticalAreaUnLock(x_base lock)
@@ -102,7 +102,7 @@ x_err_t PopDataqueue(DataQueueType *p_queue, const void **StartAddr, x_size_t *s
     /*@ Assert exists (seen_id : VarGlobalState) (q_id : DataQueueAbs) saved_id,
       p_queue == p_queue@pre && StartAddr == StartAddr@pre && size == size@pre &&
       timeout == timeout@pre && lock == saved_id &&
-      Crtos_RTrans(before, seen_id) &&
+      Crtos_RTrans(before, seen_id) && current_task_running(seen_id) &&
       safeExec(LastSeen(before), abs_pop_dataqueue(sg, p_queue, timeout), X) &&
       (seen_id.os_dataqueues.dataqueue_map)(p_queue) == Some(q_id) &&
       dataqueue_ready(q_id) &&
@@ -137,7 +137,7 @@ x_err_t PopDataqueue(DataQueueType *p_queue, const void **StartAddr, x_size_t *s
     /*@ Assert exists (after_get : VarGlobalState),
       p_queue == p_queue@pre && StartAddr == StartAddr@pre && size == size@pre &&
       timeout == timeout@pre && lock == saved_id && obtain_id == q_id.dq_sem_data &&
-      safeExec(LastSeen(after_get), dataqueue_pop_after_obtain(sg, p_queue, 0), X) &&
+      safeExec(LastSeen(after_get), dataqueue_pop_after_obtain(sg, p_queue, KOK), X) &&
       OutsideCritical(sg, after_get) * peak_data_slot(StartAddr, old_data) *
       peak_length_slot(size, old_length) * undef_data_at(&abandon_id) */
     /*@ Given after_get */
@@ -145,8 +145,8 @@ x_err_t PopDataqueue(DataQueueType *p_queue, const void **StartAddr, x_size_t *s
     /*@ Assert exists (seen_ring : VarGlobalState) (q : DataQueueAbs) saved_ring,
       p_queue == p_queue@pre && StartAddr == StartAddr@pre && size == size@pre &&
       timeout == timeout@pre && lock == saved_ring && obtain_id == q_id.dq_sem_data &&
-      Crtos_RTrans(after_get, seen_ring) &&
-      safeExec(LastSeen(after_get), dataqueue_pop_after_obtain(sg, p_queue, 0), X) &&
+      Crtos_RTrans(after_get, seen_ring) && current_task_running(seen_ring) &&
+      safeExec(LastSeen(after_get), dataqueue_pop_after_obtain(sg, p_queue, KOK), X) &&
       (seen_ring.os_dataqueues.dataqueue_map)(p_queue) == Some(q) &&
       dataqueue_ready(q) && 0 < q.dq_max_len && q.dq_max_len <= 65535 &&
       0 <= q.dq_front && q.dq_front < q.dq_max_len &&

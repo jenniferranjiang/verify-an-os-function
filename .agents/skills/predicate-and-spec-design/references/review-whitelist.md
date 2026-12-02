@@ -6,6 +6,9 @@
 
 ## 001：assertS 描述临界区观察条件
 
+对应[证明的妥协 PC-001](../../os-verification-coordinator/SKILL.md#pc-001宽松-rely-下的-asserts-观察条件)。
+本文件维护审阅例外，集中记录维护其建模含义及结论限制。
+
 适用范围：非 SMP OS 验证沿用 `Rely=True` 的共享 critical protocol，抽象程序使用原生
 `assertS` 检查随后进入临界区可能观察到的 global state 应满足的条件，并由 `safeExec`
 承担该 checked 条件。条件形如对候选观察集合中的每个 `observed`，要求
@@ -25,4 +28,10 @@ entry 只保留必要的入口运行条件；如果这些也能由已有运行�
 
 这里对候选临界区观察 `observed` 的全称量化，与预先要求所有内部执行后态满足条件
 不同；上述白名单不授权后一种做法。具体例子见
-[Predicate 设计经验第 21 条](predicate-experience.md)。
+[证明的妥协：assertS 条件与示例](../../os-verification-coordinator/SKILL.md#asserts-条件的来源时点与示例)。
+
+补充（2026-12-01）：用户明确授权的任务入口 Lock 加强见
+[证明的妥协 PC-002](../../os-verification-coordinator/SKILL.md#pc-002任务执行入口的-running-保证)，
+优先于上述“不要求修改 Lock”的默认约定；它属于可信契约，不由本白名单自动授权。
+assertS 还须覆盖正确时点：_MsgQueueRecv 的 task published 在进入临界区时即应
+成立，不能仅在 while 分支或 exstatus 访问处要求。参见上述“证明的妥协”中的条件与示例。

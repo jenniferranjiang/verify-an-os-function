@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 /*@ Import Coq Require Import CRTOS_Verify.lib.common.AllocationAddress */
 /*@ Extern Coq (valid_malloc_addr : Z -> Z -> Prop) */
 /* Source: /home/xinra/crtoslatest/Ubiquitous/XiZi_IIoT_Macro/kernel/thread/data_queue.c; SHA-256 a8b12c43c3f2061df08320f50daaabda7ada033e40670c2d37ea2d8ef774f601.
@@ -10,7 +11,7 @@ x_base CriticalAreaLock(void)
 /*@ With (sg : StableGlobalState) (before : VarGlobalState)
     Require OutsideCritical(sg, before)
     Ensure exists observed,
-      Crtos_RTrans(before, observed) &&
+      Crtos_RTrans(before, observed) && current_task_running(observed) &&
       InsideCritical(sg, observed) * os_inv(sg, observed)
 */;
 void CriticalAreaUnLock(x_base lock)
@@ -34,14 +35,26 @@ void *memset(void *s, int c, size_t n)
     Ensure __return == s && CharArray::full(s, n, repeat_Z(c, n))
 */;
 
+/* Source: semaphore/KSemaphoreCreateic.c; general os_inv contract.
+ * The module name selects this interface; it adds no caller-only condition. */
 int32 KSemaphoreCreate(uint16 val)
-/*@ dataqueue_ic
+/*@ general_ic
     With (sg : StableGlobalState) (before : VarGlobalState)
     Require os_inv(sg, before)
-    Ensure exists after,
-      ((__return == -5) || (0 <= __return && __return < 128)) &&
-      semaphore_create_ic_effect(sg, val, before, __return, after) &&
-      os_inv(sg, after)
+    Ensure ((__return == -NOMEMORY) || (0 <= __return && __return < 128)) &&
+      (exists after,
+        semaphore_create_ic_effect(sg, val, before, __return, after) &&
+      os_inv(sg, after))
+*/;
+
+int32 KSemaphoreCreate(uint16 val)
+/*@ dataqueue_ic <= general_ic
+    With (sg : StableGlobalState) (before : VarGlobalState)
+    Require os_inv(sg, before)
+    Ensure ((__return == -NOMEMORY) || (0 <= __return && __return < 128)) &&
+      (exists after,
+        semaphore_create_ic_effect(sg, val, before, __return, after) &&
+      os_inv(sg, after))
 */;
 
 void DeInitDataqueue(DataQueueType *p_queue)
@@ -63,23 +76,24 @@ x_err_t InitDataqueue(DataQueueType *p_queue, uint16 NodeNumber)
     Require safeExec(LastSeen(before), abs_init_dataqueue(sg, p_queue, NodeNumber), X) &&
       DataqueueStorage(p_queue) * OutsideCritical(sg, before)
     Ensure
-      (exists after q,
-        __return == 0 && (after.os_dataqueues.dataqueue_map)(p_queue) == Some(q) &&
+      (__return == KOK &&
+        (exists after q,
+          (after.os_dataqueues.dataqueue_map)(p_queue) == Some(q) &&
          q.dq_max_len == NodeNumber &&
         q.dq_slots == nil && q.dq_front == 0 && q.dq_rear == 0 && q.dq_base != 0 &&
         0 <= q.dq_sem_blank && 0 <= q.dq_sem_data &&
         q.dq_sem_blank != q.dq_sem_data &&
-        safeExec(LastSeen(after), return(0), X) && OutsideCritical(sg, after))
+        safeExec(LastSeen(after), return(KOK), X) && OutsideCritical(sg, after)))
       ||
-      (exists after q,
-        __return == -1 &&
-        q.dq_max_len == NodeNumber && q.dq_slots == nil && q.dq_front == 0 && q.dq_rear == 0 &&
+      (__return == -KERROR &&
+        (exists after q,
+          q.dq_max_len == NodeNumber && q.dq_slots == nil && q.dq_front == 0 && q.dq_rear == 0 &&
         q.dq_base == 0 &&
-        ((q.dq_sem_blank == -1 && q.dq_sem_data == -1) ||
-         (q.dq_sem_blank == -5 && q.dq_sem_data == -1) ||
-         (q.dq_sem_blank == -1 && q.dq_sem_data == -5)) &&
-        safeExec(LastSeen(after), return(-1), X) &&
-        store_dataqueue(p_queue, q) * OutsideCritical(sg, after))
+        ((q.dq_sem_blank == UNREGISTERED_ID && q.dq_sem_data == UNREGISTERED_ID) ||
+         (q.dq_sem_blank == -NOMEMORY && q.dq_sem_data == UNREGISTERED_ID) ||
+         (q.dq_sem_blank == UNREGISTERED_ID && q.dq_sem_data == -NOMEMORY)) &&
+        safeExec(LastSeen(after), return(-KERROR), X) &&
+        store_dataqueue(p_queue, q) * OutsideCritical(sg, after)))
 */
 {
     x_base lock = 0;
@@ -118,13 +132,13 @@ x_err_t InitDataqueue(DataQueueType *p_queue, uint16 NodeNumber)
 
         // The semaphore is initialized to len-1, because the full condition of the loop queue is real + 1 = = front,
         // a vacancy is always wasted
-        p_queue->sem_blank = KSemaphoreCreate( p_queue->max_len - 1);
+        p_queue->sem_blank = KSemaphoreCreate( p_queue->max_len - 1) /*@ where (dataqueue_ic) */;
         /* Original buggy check: if (!p_queue->sem_blank) */
         if (p_queue->sem_blank < 0) {
             break;
         }
 
-        p_queue->sem_data = KSemaphoreCreate( 0);
+        p_queue->sem_data = KSemaphoreCreate( 0) /*@ where (dataqueue_ic) */;
         /* Original buggy check: if (!p_queue->sem_data) */
         if (p_queue->sem_data < 0) {
             break;
@@ -136,7 +150,7 @@ x_err_t InitDataqueue(DataQueueType *p_queue, uint16 NodeNumber)
           q.dq_max_len == NodeNumber && q.dq_slots == nil && q.dq_front == 0 && q.dq_rear == 0 &&
           q.dq_base != 0 && 0 <= q.dq_sem_blank && 0 <= q.dq_sem_data &&
           q.dq_sem_blank != q.dq_sem_data &&
-          safeExec(LastSeen(after), return(0), X) && Crtos_GTrans(observed, after) &&
+          safeExec(LastSeen(after), return(KOK), X) && Crtos_GTrans(observed, after) &&
           InsideCritical(sg, observed) * os_inv(sg, after) */
         /*@ Given after q saved */
         CriticalAreaUnLock(lock) /*@ where sg = sg, held = observed, after = after */;
@@ -147,13 +161,13 @@ x_err_t InitDataqueue(DataQueueType *p_queue, uint16 NodeNumber)
       lock == saved && p_queue == p_queue@pre && NodeNumber == NodeNumber@pre &&
        q.dq_max_len == NodeNumber &&
       q.dq_slots == nil && q.dq_front == 0 && q.dq_rear == 0 &&
-      ((q.dq_sem_blank == -1 && q.dq_sem_data == -1) ||
-       (q.dq_sem_blank == -5 && q.dq_sem_data == -1) ||
-       (0 <= q.dq_sem_blank && q.dq_sem_data == -5)) &&
+      ((q.dq_sem_blank == UNREGISTERED_ID && q.dq_sem_data == UNREGISTERED_ID) ||
+       (q.dq_sem_blank == -NOMEMORY && q.dq_sem_data == UNREGISTERED_ID) ||
+       (0 <= q.dq_sem_blank && q.dq_sem_data == -NOMEMORY)) &&
       safeExec(LastSeen(after), abs_deinit_dataqueue(sg, p_queue, q, refs), Y) &&
       (forall (final : VarGlobalState),
         safeExec(LastSeen(final), return(tt), Y) =>
-        safeExec(LastSeen(final), return(-1), X)) &&
+        safeExec(LastSeen(final), return(-KERROR), X)) &&
       Crtos_GTrans(held, after) &&
       InsideCritical(sg, held) * os_inv(sg, after) * store_dataqueue(p_queue, q) */
     /*@ Given held after q refs Y saved */

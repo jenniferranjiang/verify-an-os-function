@@ -127,6 +127,7 @@
   (OutsideCritical : StableGlobalState -> VarGlobalState -> Assertion)
   (InsideCritical : StableGlobalState -> VarGlobalState -> Assertion)
   (Crtos_RTrans : VarGlobalState -> VarGlobalState -> Prop)
+  (current_task_running : VarGlobalState -> Prop)
   (Crtos_GTrans : VarGlobalState -> VarGlobalState -> Prop)
   (os_inv : StableGlobalState -> VarGlobalState -> Assertion)
   (SemaphoreRaw : addr -> Assertion)
@@ -144,4 +145,8 @@
 /*@ Printing Strategy Name program := MonadErr.M */
 /*@ Printing Coq Name safeExec := monadesafe_lib.safeExec */
 /*@ Printing Coq Name return := MonadErr.ret */
+/*@ Extern Coq
+  (semaphore_delete_unreferenced : Z -> VarGlobalState -> Prop)
+  (semaphore_delete_general_ic_effect : Z -> VarGlobalState -> VarGlobalState -> Prop)
+*/
 #endif

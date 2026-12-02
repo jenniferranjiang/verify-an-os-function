@@ -328,6 +328,12 @@ revision 已经 `review-passed`，将其标记为 `invalidated`，固定新 revi
 
 ## 4. 临界区内外 Spec 的判断与证明方法
 
+### 4.0 General spec 先于模块 instance
+
+从被调用函数自身行为出发设计尽量弱的前提，不把当前 caller 恰好满足的强条件作为通用要求。能保证 `os_inv` 且还没有 general spec 时，先建立基于 `os_inv` 的 spec，额外条件尽量弱；后置仍须准确描述函数效果，不能只保证 `os_inv`。
+
+例如，semaphore delete 的通用 spec 应描述它支持的删除行为，不能因为 dataqueue 的某个调用场景没有等待者，就把“无等待者”作为通用前提。确实为安全执行或保持不变量所必需的条件仍应保留。
+
 ### 4.1 先判断当前调用上下文
 
 普通 kernel 对外函数默认只验证临界区外（OC）入口和出口；只有当前验证目标明确要求该函数在已持锁状态下执行，或者当前调用点有实际的 Lock/Unlock 控制流证据时，才采用临界区内（IC）spec。不能仅根据函数名、所在目录或它访问共享内存就推断调用上下文。
@@ -358,62 +364,15 @@ caller 验证通过也不代表 callee 函数体已获证明。
 
 ### 4.3 判断是否需要 high-level 与 low-level Spec
 
-这里的 high-level/low-level 是相对于 spec 推导关系而言的。Low-level spec 是作为推导依据的
-通用契约，其函数体证明状态单独记录；high-level spec 是当前 caller 或模块使用的具名接口，并通过
-`high_level_spec <= low_level_spec` 从前者推导。例如 `msgqueue_recv_ic <= pendlist_ic` 和
-`msgqueue_recv_oc <= outside_critical` 中，右侧是保留的 low-level spec，左侧是新增的模块
-high-level spec。
+这里 low-level 指作为推导依据的 general spec，high-level 指从它派生的模块/instance spec。已有 general spec 能直接使用时就复用；需要表达具体模块对象时，新增具名 spec，以 `high_level_spec <= low_level_spec` 标明推导关系，并证明前提、后置和资源的对应关系。
 
-调用次数不是增加 high-level spec 的依据。多个调用点使用相同临界区协议、抽象对象和资源表示时，
-应复用同一 spec。只有当前 caller 的模块对象需要把通用 callee 的参数、资源或效果具体化时，才
-保留已有 low-level spec 并新增模块 high-level spec。例如通用等待链函数以 `PendlistTarget` 描述
-效果，而当前 caller 持有 event、semaphore、mutex 或 msgqueue 的具体对象及其 pending 字段，就
-需要 high-level spec 明确具体字段地址、抽象 target、调用前资源和调用后的模块资源重组。
+例如，不同 IPC 对象都有 pendlist，都调用 `LinklistSuspend`、`LinklistResume`。先给出针对通用 pendlist 的 spec，再实例化为 semaphore、event、msgqueue 等模块的 spec，复用共同的操作与效果定义，但是不按每个 caller 重新设计一套强前提。
 
-新增 high-level spec 时，先查找同一 low-level spec、同一 IC/OC 上下文下已有的相似模块 spec，
-复用其 `With/Require/Ensure` 结构以及已有 abstract program、effect、predicate 和 lemma，只具体化
-当前模块的对象、字段地址和 target。例如消息队列接收等待链使用 `PendMsgRecv(mq)` 实例化通用
-`target`：
+不同实例 spec 之间不必互相蕴含，可以共同从 general spec 派生。无法从已有 spec 推导的契约，单独承担证明义务，不能仅标记 `<=` 就视为成立。spec 推导证明与函数体证明分别记录。
 
-- IC high-level spec 继续使用 `pendlist_nodes`、`linklist_resume_all_step` 等通用 predicate/effect，
-  把其中的 `target` 实例化为 `PendMsgRecv(mq)`；
-- OC high-level spec 继续使用 `safeExec`、`abs_linklist_resume_all` 和 `OutsideCritical`，写成
-  `abs_linklist_resume_all(sg, PendMsgRecv(mq))`；
-- 只因模块名称不同，不另建一套重复的 abstract program、effect 或 predicate。只有现有抽象确实
-  无法表达当前模块行为时，才返回 predicate 设计补充缺失接口。
+OC/IC 版本、多 spec 的文件划分和存放位置统一遵循[工程组织与维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#ocic-版本与多-spec-的文件边界)及其中的[新增场景特化](../../os-verification-coordinator/references/project-maintenance-guide.md#新增场景特化)，此处不重复。
 
-以下情况通常不需要新增 high-level spec：
-
-- 函数只操作局部变量或 caller-owned memory，不涉及临界区协议和共享模块状态；
-- caller 已经能够直接使用 low-level spec，并能用现有 predicate/lemma 建立和恢复所需资源；
-- 只是同一上下文中增加了更多调用次数，没有新的抽象 target 或 ownership 表示。
-
-只新增当前调用上下文实际需要的 high-level 接口：当前仅有 IC 调用时不必同时新增 OC high-level
-spec，反之亦然；当前闭包两种调用都有时才分别处理。已有适用的 low-level spec 时，即使其
-实现证明未完成或不能直接移植，也仍按导入契约处理，记录来源证明状态及特化推导义务，不自动
-建立callee文件或安排函数体证明。只有确实缺少适用契约或需要无法从原契约推导的新语义时，才
-按真实C行为新写spec；不能把high-level推导或设计审阅通过说成函数体已证明。
-
-### 4.4 在全局文件中增量增加模块特化
-
-先查当前工程解析后的 annotated C 目录，分别确认已有 IC 或 OC low-level spec 的语义适用性与证明状态；不以证明状态决定是否复制函数体。
-新增模块 high-level spec 的存放位置按 callee 是否属于本轮实现验证目标区分，遵循
-[工程组织与维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#新增场景特化)：
-
-- 复用已有 spec 的依赖函数：将原 low-level spec 与新增的具名 high-level spec 一起写在 caller
-  定义前，记录来源文件、revision 和推导义务。不因新增特化而建立 callee 文件、复制函数体或
-  重新生成其实现 VC；多个 caller 使用同名特化时，保持来源版本与 contract 一致。
-- 本轮需要实现验证的函数：在其全局canonical文件中增量增加特化，保留已有函数体、
-  low-level spec、必要 imports 和其他具名 specs。新建切片默认一函数一文件，已有目标按用户或项目的文件组织原位增补。
-  Caller 定义前声明的完整 callee spec 须与该 canonical 文件中的同名 spec 一致。
-
-两种情况都不得删掉或弱化原有 contract。新增 high-level spec 应以
-`high_level_spec <= low_level_spec` 标注推导来源，并检查参数对应、调用点前提、前后态效果、
-ownership 与 frame 的推导；新增特化不能直接视为已由原证明覆盖，须完成相应推导证明。
-
-设计、审阅与implement均直接维护全局annotated C，按[工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#canonical-与-caller-一致性)同步canonical与caller声明。特化在对应声明或定义处增量补充，保留已有其他契约。
-
-### 4.5 临界区调用链中的五个位置
+### 4.4 临界区调用链中的五个位置
 
 对于涉及进出临界区的调用链，可以按下面五个位置理解各函数的 spec。不使用临界区的函数只采用适用的状态与抽象操作表达。
 
@@ -430,7 +389,7 @@ ownership 与 frame 的推导；新增特化不能直接视为已由原证明覆
 contract 丢掉未修改模块的保持或 caller-owned 资源。下面以查询接口示意外层写法，正式定义和
 返回码仍以目标项目为准。
 
-#### 4.5.1 外层函数开始执行
+#### 4.4.1 外层函数开始执行
 
 这是外层函数 spec 的 `Require`：
 
@@ -451,7 +410,7 @@ Require
 
 如果该函数没有 atomic command，只保留它实际需要的 `OutsideCritical` 和 caller-owned 资源。
 
-#### 4.5.2 调用 Lock 函数
+#### 4.4.2 调用 Lock 函数
 
 Lock 是一个独立 C 函数，有自己的 spec：
 
@@ -467,9 +426,9 @@ Ensure
     OS_inv(sg, st_lock)
 ```
 
-#### 4.5.3 在临界区内更新
+#### 4.4.3 在临界区内更新
 
-临界区内函数入口能提供、出口能恢复 `os_inv` 时，可以在 `Require/Ensure` 中使用它；否则用局部
+临界区内函数入口能提供、出口能恢复 `os_inv` 且没有 general spec 时，先建立基于它的 general spec；否则按实际行为复用已有 general spec 或用局部
 predicate 描述相应资源和状态变化。例如，若 `os_inv` 要求 READY 任务位于 ready 队列，先摘链、
 再改为 RUNNING 的中间步骤就可能暂时不满足该一致性条件，应使用能描述摘链后资源的局部 view。
 
@@ -483,7 +442,7 @@ predicate 描述相应资源和状态变化。例如，若 `os_inv` 要求 READY
 就把接口写成逐个摘链、逐步转移的递归或 `Inductive` 关系。例如唤醒整条 pending，应描述等待链
 清空、任务状态改变、延时取消、就绪队列更新及其余状态保持。
 
-#### 4.5.4 调用 Unlock 函数
+#### 4.4.4 调用 Unlock 函数
 
 Unlock 也是一个独立 C 函数，有自己的 spec：
 
@@ -500,7 +459,7 @@ Ensure
 
 恢复中断只恢复进入临界区前保存的中断开关状态，不会把 task、scheduler 等共享状态从 `new` 改回 `old`。
 
-#### 4.5.5 外层函数返回
+#### 4.4.5 外层函数返回
 
 这是外层函数 spec 的 `Ensure`：
 
@@ -569,6 +528,8 @@ Ensure
    将每个切片与当前配置下对应的原始 C 函数核对，包括函数体、实际生效的宏和调用目标，以及用到的类型、字段布局和全局对象声明。只比较函数体文本不足以确认一致性；普通等价转换说明为何不改变行为，按《源代码处理》采用的抽象转换说明规则依据、适用条件和结论限制。审阅记录注明原源码、配置和切片版本，保留足以比较后续变化的依据。QCP 检查提交给它的 C，不能替代切片与原源码的核对。
 
 2. 检查 spec 的两部分。
+
+   先检查 general spec 是否缺失、是否被 caller 特例替代；逐项核对 os_inv 外前提的必要性，检查是否排除了真实支持的失败、非空等待链等路径。确认弱前提仍有准确且有用的 Ensure。模块 spec 的共同 general 来源、推导义务及独立契约的证明义务分别记录；OC/IC 双版本须分文件，每个版本内允许多 spec。
 
    - 内存与 ownership：`Require` 拥有 C 执行所需的全部内存，并给出足够的地址和下标条件；`Ensure`
      描述实际写入后的内存，原样返还未修改的资源。函数使用 lock、IRQ 或 shared invariant 时，按项目

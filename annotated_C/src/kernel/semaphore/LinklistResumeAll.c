@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "m_semaphore.h"
 #include "semaphore_delete_logic.h"
 
@@ -30,9 +31,9 @@ x_err_t KTaskWakeup(int32 id)
     Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState),
       task != 0 && get_task_with_idnode_success(sg, before, id, task) &&
       before.os_tasks.task_desc_map(task) == Some(desc) &&
-      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -1 && after == before)
+      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before)
        ||
-       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == 0 &&
+       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK &&
         ktask_wakeup_step(task, desc, before, after))) && os_inv(sg, after)
  */
 /*@ detached_sched_null_delay <= wakeup_by_id_ic
@@ -42,9 +43,9 @@ x_err_t KTaskWakeup(int32 id)
     Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState),
       task != 0 && get_task_with_idnode_success(sg, before, id, task) &&
       before.os_tasks.task_desc_map(task) == Some(desc) && desc.tdDelay == 0 &&
-      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -1 && after == before)
+      ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before)
        ||
-       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == 0 &&
+       (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK &&
           ktask_wakeup_detached_null_step(task, desc, before, after))) &&
       os_inv(sg, after)
  */
@@ -55,7 +56,7 @@ x_err_t KTaskWakeup(int32 id)
       semaphore_pending_nodes(sem, before, cons(sched_link_node(task), rest)) &&
       os_inv(sg, before)
     Ensure exists (desc : TaskDescriptorAbs) (after : VarGlobalState),
-      __return == 0 && task != 0 &&
+      __return == KOK && task != 0 &&
       before.os_tasks.task_desc_map(task) == Some(desc) &&
       desc.tdSchedMember.tsmStat == TSK_SUSPEND &&
       wakeup_semaphore_head(sem, task, desc, before, after) &&
@@ -137,24 +138,24 @@ x_err_t LinklistResumeAll(DoubleLinklistType *list)
                 which implies exists marked,
                 current.os_tasks.task_desc_map(target) == Some(desc) &&
                 marked == replace_task_desc_map(
-                  update_task_desc_map(target, set_task_desc_exstatus(desc, -1), current.os_tasks.task_desc_map), current) &&
-                store(field_addr(target, struct TaskDescriptor, exstatus), int, desc.tdExstatus) * resume_exstatus_restore(sg, marked, target, -1)
+                  update_task_desc_map(target, set_task_desc_exstatus(desc, -KERROR), current.os_tasks.task_desc_map), current) &&
+                store(field_addr(target, struct TaskDescriptor, exstatus), int, desc.tdExstatus) * resume_exstatus_restore(sg, marked, target, -KERROR)
              */
             /*@ Given marked */
             task->exstatus = -ERROR;
-            /*@ store(field_addr(target, struct TaskDescriptor, exstatus), int, -1) * resume_exstatus_restore(sg, marked, target, -1)
+            /*@ store(field_addr(target, struct TaskDescriptor, exstatus), int, -KERROR) * resume_exstatus_restore(sg, marked, target, -KERROR)
                 which implies os_inv(sg, marked)
              */
             /*@ remaining == cons(target, rest) &&
                 semaphore_pending_nodes(sem, current, cons(sched_link_node(target), map(sched_link_node, rest))) &&
                 marked == replace_task_desc_map(
-                  update_task_desc_map(target, set_task_desc_exstatus(desc, -1), current.os_tasks.task_desc_map), current) &&
+                  update_task_desc_map(target, set_task_desc_exstatus(desc, -KERROR), current.os_tasks.task_desc_map), current) &&
                 os_inv(sg, marked)
                 which implies exists task_id,
                 remaining == cons(target, rest) &&
                 semaphore_pending_nodes(sem, current, cons(sched_link_node(target), map(sched_link_node, rest))) &&
                 marked == replace_task_desc_map(
-                  update_task_desc_map(target, set_task_desc_exstatus(desc, -1), current.os_tasks.task_desc_map), current) &&
+                  update_task_desc_map(target, set_task_desc_exstatus(desc, -KERROR), current.os_tasks.task_desc_map), current) &&
                 0 <= task_id && task_id < 65536 &&
                 get_task_with_idnode_success(sg, marked, task_id, target) &&
                 semaphore_pending_nodes(sem, marked, cons(sched_link_node(target), map(sched_link_node, rest))) &&

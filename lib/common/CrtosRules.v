@@ -133,7 +133,7 @@ Proof.
 Qed.
 
 (**
-  [task_atomic_cmd cmd] 对应 LOS_Verify/Los_Rules_lib.v 的 [atomic_cmd]：
+  [os_atomic_cmd cmd] 对应 LOS_Verify/Los_Rules_lib.v 的 [atomic_cmd]：
   把单个 [VarGlobalState] 上的原子关系提升为状态集合上的抽象程序。
   从前态集合选取实际加锁观察 [before]，执行 [cmd.(nrm)] 得到返回值和 [after]，
   解锁后的隐藏状态集合固定为 [Crtos_RTrans after]。
@@ -159,9 +159,48 @@ Definition os_atomic_cmd {A : Type}
        exists before, states_before before /\ cmd.(MonadErr.err) before |}.
 
 
-(** Compatibility name used by restored task specifications. *)
-Definition task_atomic_cmd {A : Type} := @os_atomic_cmd A.
+(** PC-002：任务执行入口的可信调度保证；仅约束取得锁时的观察。
+    published 是 descriptor map 成员关系，空间权限仍由 os_inv 提供。
+    不放入 os_inv：挂起可在锁内把当前任务改为 SUSPEND。 *)
+Definition current_task_running (st : VarGlobalState) : Prop :=
+  let task := st.(os_assign).(assignRunningTask) in
+  task <> 0 /\ exists desc,
+    st.(os_tasks).(task_desc_map) task = Some desc /\
+    desc.(tdSchedMember).(tsmStat) = TSK_RUNNING.
 
+(** 任务 Lock 对应的观察提升。nrm 与 err 使用同一入口筛选，解锁后的
+    集合仍是原 Crtos_RTrans，不约束操作后的任务状态。通用 os_atomic_cmd
+    保留给没有 PC-002 保证的 IRQ 边界；二者不再是别名。 *)
+Definition task_atomic_cmd {A : Type} (cmd : program VarGlobalState A)
+    : program (VarGlobalState -> Prop) A :=
+  {| MonadErr.nrm := fun states_before result states_after =>
+       exists before after,
+         states_before before /\ current_task_running before /\
+         cmd.(MonadErr.nrm) before result after /\
+         states_after == Crtos_RTrans after;
+     MonadErr.err := fun states_before =>
+       exists before, states_before before /\ current_task_running before /\
+         cmd.(MonadErr.err) before |}.
+
+Lemma task_atomic_cmd_intro {A} (cmd : program VarGlobalState A)
+    states before result after :
+  states before -> current_task_running before ->
+  cmd.(MonadErr.nrm) before result after ->
+  (task_atomic_cmd cmd).(MonadErr.nrm) states result (Crtos_RTrans after).
+Proof.
+  intros Hseen Hrun Hcmd. exists before, after.
+  split; [exact Hseen|]. split; [exact Hrun|]. split; [exact Hcmd|reflexivity].
+Qed.
+
+Lemma task_atomic_cmd_error {A} (cmd : program VarGlobalState A) states :
+  (task_atomic_cmd cmd).(MonadErr.err) states <->
+  exists before, states before /\ current_task_running before /\ cmd.(MonadErr.err) before.
+Proof. reflexivity. Qed.
+
+Lemma current_task_running_published st :
+  current_task_running st ->
+  st.(os_tasks).(task_desc_map) st.(os_assign).(assignRunningTask) <> None.
+Proof. intros [_ [desc [Hmap _]]] Hnone. rewrite Hmap in Hnone. discriminate. Qed.
 
 (** 真实非SMP临界区计数单元；Disable交出0，Lock改1，Unlock归0再Enable归还。
     Outside/Inside 采用同一 QCP phase token，仅描述协议阶段及资源交接。

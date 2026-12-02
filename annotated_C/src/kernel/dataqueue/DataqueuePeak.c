@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 /* Source: /home/xinra/crtoslatest/Ubiquitous/XiZi_IIoT_Macro/kernel/thread/data_queue.c; SHA-256 a8b12c43c3f2061df08320f50daaabda7ada033e40670c2d37ea2d8ef774f601.
  * Rule-authorized shared-access adaptation; reviewed map-based spec.
  */
@@ -15,7 +16,7 @@ x_base CriticalAreaLock(void)
 /*@ With (sg : StableGlobalState) (before : VarGlobalState)
     Require OutsideCritical(sg, before)
     Ensure exists observed,
-      Crtos_RTrans(before, observed) &&
+      Crtos_RTrans(before, observed) && current_task_running(observed) &&
       InsideCritical(sg, observed) * os_inv(sg, observed)
 */;
 void CriticalAreaUnLock(x_base lock)
@@ -33,16 +34,18 @@ x_err_t DataqueuePeak(DataQueueType *p_queue, const void **StartAddr, x_size_t *
       OutsideCritical(sg, before) *
       peak_data_slot(StartAddr, old_data) * peak_length_slot(size, old_length)
     Ensure
-      (exists after,
-        __return == -1 && safeExec(LastSeen(after), return(None), X) &&
+      (__return == -KERROR &&
+        (exists after,
+          safeExec(LastSeen(after), return(None), X) &&
         OutsideCritical(sg, after) *
-        peak_data_slot(StartAddr, old_data) * peak_length_slot(size, old_length))
+        peak_data_slot(StartAddr, old_data) * peak_length_slot(size, old_length)))
       ||
-      (exists after (e : DataqueueElem),
-        __return == 0 && safeExec(LastSeen(after), return(Some(e)), X) &&
+      (__return == KOK &&
+        (exists after (e : DataqueueElem),
+          safeExec(LastSeen(after), return(Some(e)), X) &&
         OutsideCritical(sg, after) *
         peak_data_slot(StartAddr, Some(e.dq_data)) *
-        peak_length_slot(size, Some(e.dq_length)))
+        peak_length_slot(size, Some(e.dq_length))))
 */
 {
     x_base lock = 0;
@@ -58,7 +61,7 @@ x_err_t DataqueuePeak(DataQueueType *p_queue, const void **StartAddr, x_size_t *
     /*@ Given observed */
     /*@ Assert exists (q : DataQueueAbs) saved,
       p_queue == p_queue@pre && StartAddr == StartAddr@pre && size == size@pre && lock == saved &&
-      Crtos_RTrans(before, observed) &&
+      Crtos_RTrans(before, observed) && current_task_running(observed) &&
       safeExec(LastSeen(before), abs_dataqueue_peak(sg, p_queue), X) &&
       (observed.os_dataqueues.dataqueue_map)(p_queue) == Some(q) &&
       dataqueue_ready(q) &&

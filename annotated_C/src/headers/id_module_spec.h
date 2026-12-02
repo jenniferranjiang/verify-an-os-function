@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #ifndef CRTOS_ID_MODULE_SPEC_H
 #define CRTOS_ID_MODULE_SPEC_H
 
@@ -26,7 +27,7 @@ int AllocId(struct IdManager *manager)
             store_idmanager_allocated_unlinked(sm, m, manager, __return))
            ||
            (idmanager_first_free_id(sm, m) == None &&
-            __return == -1 &&
+            __return == -KERROR &&
             store_idmanager(sm, m, manager))
 */;
 
@@ -90,7 +91,7 @@ int IdInsertObj(struct IdManager *manager, struct IdNode *idnode)
 /*@ With (sm: StableIdmanager) (m: VarIdmanager)
     Require store_idmanager(sm, m, manager) *
             store_idnode_insert_ready(idnode)
-    Ensure (__return == -1 &&
+    Ensure (__return == -KERROR &&
             store_idmanager(sm, m, manager) *
             store_idnode_insert_ready(idnode))
            ||

@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "m_semaphore.h"
 #include "semaphore_runtime_logic.h"
 /*@ Import Coq Import SimpleC.CoreLang.CTypes.SimpleCtypeNotations */
@@ -30,7 +31,7 @@ x_err_t KTaskWakeup(int32 id)
       semaphore_pending_nodes(sem, before, cons(sched_link_node(task), rest)) &&
       os_inv(sg, before)
     Ensure exists (desc : TaskDescriptorAbs) (after : VarGlobalState),
-      __return == 0 && task != 0 &&
+      __return == KOK && task != 0 &&
       before.os_tasks.task_desc_map(task) == Some(desc) &&
       desc.tdSchedMember.tsmStat == TSK_SUSPEND &&
       wakeup_semaphore_head(sem, task, desc, before, after) &&
@@ -43,7 +44,7 @@ x_err_t LinklistResume(DoubleLinklistType *list)
     With (sg : StableGlobalState) (before : VarGlobalState) (sem : Z) (waiting : list Z)
     Require list == semaphore_pending_head(sem) && waiting != nil &&
       semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) && os_inv(sg, before)
-    Ensure __return == 0 && exists after, semaphore_resume_head_effect(sem, before, after) && os_inv(sg, after)
+    Ensure __return == KOK && exists after, semaphore_resume_head_effect(sem, before, after) && os_inv(sg, after)
  */
 {
     struct TaskDescriptor *task = NONE;

@@ -1,3 +1,4 @@
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 Require Import Coq.ZArith.ZArith Coq.Lists.List Coq.Strings.String.
 From SimpleC.SL Require Import Mem SeparationLogic MapLib.
 Require Import Logic.LogicGenerator.demo932.Interface.
@@ -25,7 +26,7 @@ Definition semaphore_resume_one (p task : addr) (tail : list addr)
     sem.(semaphore_pending_addrs) = task :: tail /\
     before.(os_tasks).(task_desc_map) task = Some desc /\
     desc.(tdSchedMember).(tsmStat) = TSK_SUSPEND /\
-    let failed := set_task_desc_exstatus desc (-1) in
+    let failed := set_task_desc_exstatus desc (-KERROR) in
     let marked := replace_task_desc_map
       (update_task_desc_map task failed before.(os_tasks).(task_desc_map)) before in
     wakeup_semaphore_head p task failed marked after.
@@ -143,7 +144,7 @@ Definition semaphore_resume_all_effect_steps_obligation : Prop :=
 (** 只对通过SemIdInvalid范围检查的输入约束实际会找到的对象；
     负ID、超过65535的ID和lookup失败均保留真实早返回路径。
     Init 回滚尚未发布 queue，且新 semaphore 无等待者，满足此场景。
-    非空等待队列的一般删除不由本轮 IC 规格覆盖。 *)
+    这是旧清理特化；非空等待链由下方 general IC 接口覆盖。 *)
 Definition semaphore_delete_quiescent (id : Z) (st : VarGlobalState) : Prop :=
   0 <= id <= 65535 ->
   (forall s, In s st.(os_semaphores) ->
@@ -195,3 +196,120 @@ Definition resume_all_frame_obligation : Prop := forall p waiting before after,
   Crtos_C_Rules.derivable1
     (dataqueue_inv before.(os_semaphores) before.(os_dataqueues))
     (dataqueue_inv after.(os_semaphores) after.(os_dataqueues)).
+
+(** 通用 IC 删除只排除仍被已发布 dataqueue 引用的命中对象；
+    不要求 pending 为空。不存在的 ID 和范围错误均保留早返回路径。 *)
+Definition semaphore_delete_unreferenced (id : Z) (st : VarGlobalState) : Prop :=
+  0 <= id <= 65535 ->
+  forall s, In s st.(os_semaphores) ->
+    s.(semaphore_id) = semaphore_query_id id ->
+    forall p q, st.(os_dataqueues).(dataqueue_map) p = Some q ->
+      q.(dq_sem_blank) <> semaphore_query_id id /\
+      q.(dq_sem_data) <> semaphore_query_id id.
+
+(** 通用锁内整体效果：找到对象时先处理完整 pending，再注销该对象。
+    复用 OC 的 semaphore_resume_all_effect，保留任务、delay、ready 的变化。
+    本关系描述持锁下的状态更新。IC 切片按既有源码处理规则，将调度的
+    空临界区模型与嵌套 Lock/Unlock 一并消去；不引入锁外 rely 变化，
+    也不声称真实调度器没有行为。 *)
+Definition semaphore_delete_general_ic_effect (id : Z)
+    (before after : VarGlobalState) : Prop :=
+  ((id < 0 \/ 65535 < id) /\ after = before) \/
+  (0 <= id <= 65535 /\
+    (((forall s, In s before.(os_semaphores) ->
+          s.(semaphore_id) <> semaphore_query_id id) /\ after = before) \/
+     (exists s drained, In s before.(os_semaphores) /\
+       s.(semaphore_id) = semaphore_query_id id /\
+       semaphore_resume_all_effect s.(semaphore_addr)
+         s.(semaphore_pending_addrs) before drained /\
+       after = replace_semaphores
+         (semaphore_unpublish s.(semaphore_addr) drained.(os_semaphores)) drained))).
+
+(** 旧清理前提是通用前提的特例，不能反向作为 general 的调用限制。 *)
+Lemma semaphore_delete_quiescent_unreferenced : forall id st,
+  semaphore_delete_quiescent id st -> semaphore_delete_unreferenced id st.
+Proof.
+  intros id st H Hrange s Hin Hid p q Hq.
+  exact (proj2 (H Hrange) p q Hq).
+Qed.
+
+(** 空等待链清理效果导出完整删除效果；旧接口保留供尚未迁移的证明使用。 *)
+Lemma semaphore_delete_quiescent_effect_general : forall id before after,
+  semaphore_delete_ic_effect id before after ->
+  semaphore_delete_general_ic_effect id before after.
+Proof.
+  intros id before after [Hinvalid | [Hrange [Hmiss | Hhit]]].
+  - left; exact Hinvalid.
+  - right; split; [exact Hrange | left; exact Hmiss].
+  - destruct Hhit as [s [Hin [Hid [Hnil Hafter]]]].
+    right; split; [exact Hrange | right].
+    exists s, before; repeat split; try assumption.
+    unfold semaphore_resume_all_effect; rewrite Hnil; reflexivity.
+Qed.
+
+(** 批量唤醒保持 dataqueue 分量，且不引入新的信号量 ID。 *)
+Lemma semaphore_resume_all_dataqueue_id_frame : forall p waiting before after,
+  semaphore_resume_all_effect p waiting before after ->
+  after.(os_dataqueues) = before.(os_dataqueues) /\
+  (forall s, In s after.(os_semaphores) ->
+    exists old, In old before.(os_semaphores) /\
+      old.(semaphore_id) = s.(semaphore_id)).
+Proof.
+  intros p waiting before after H.
+  destruct waiting as [|task tail].
+  - simpl in H; subst after; split; [reflexivity|].
+    intros s Hin; exists s; auto.
+  - simpl in H.
+    destruct H as [_ [_ [ready [_ Hafter]]]].
+    subst after; split; [reflexivity|].
+    cbn [replace_semaphores].
+    intros s Hin.
+    unfold semaphore_set_pending in Hin.
+    apply in_map_iff in Hin.
+    destruct Hin as [old [Heq Hin]].
+    exists old; split; [exact Hin|].
+    destruct (Z.eq_dec (semaphore_addr old) p); subst s; reflexivity.
+Qed.
+
+(** 删除只减少信号量集合；唤醒等待者不会修改 dataqueue 字段。 *)
+Lemma semaphore_delete_general_ic_frame : forall id before after,
+  semaphore_delete_general_ic_effect id before after ->
+  after.(os_dataqueues) = before.(os_dataqueues) /\
+  (forall s, In s after.(os_semaphores) ->
+    exists old, In old before.(os_semaphores) /\
+      old.(semaphore_id) = s.(semaphore_id)).
+Proof.
+  intros id before after [[_ Hsame] | [_ [[_ Hsame] | Hhit]]].
+  - subst after; split; [reflexivity|intros s Hin; exists s; auto].
+  - subst after; split; [reflexivity|intros s Hin; exists s; auto].
+  - destruct Hhit as [original [drained [_ [_ [Hresume Hafter]]]]].
+    destruct (semaphore_resume_all_dataqueue_id_frame _ _ _ _ Hresume)
+      as [Hqueues Hids].
+    subst after; split; [exact Hqueues|].
+    intros s Hin; apply Hids.
+    apply filter_In in Hin; exact (proj1 Hin).
+Qed.
+
+Lemma semaphore_delete_general_ic_dataqueues : forall id before after,
+  semaphore_delete_general_ic_effect id before after ->
+  after.(os_dataqueues) = before.(os_dataqueues).
+Proof.
+  intros id before after H.
+  exact (proj1 (semaphore_delete_general_ic_frame _ _ _ H)).
+Qed.
+
+(** 第一次删除保持第二个 ID 的无外部引用条件；无须限制等待链为空。 *)
+Lemma semaphore_delete_general_ic_preserves_unreferenced :
+  forall deleted id before after,
+    semaphore_delete_general_ic_effect deleted before after ->
+    semaphore_delete_unreferenced id before ->
+    semaphore_delete_unreferenced id after.
+Proof.
+  intros deleted id before after Hdelete Hfree Hrange s Hin Hid p q Hq.
+  destruct (semaphore_delete_general_ic_frame _ _ _ Hdelete) as [Hqueues Hids].
+  destruct (Hids s Hin) as [old [Hold Heqid]].
+  rewrite Hqueues in Hq.
+  assert (Hidold : old.(semaphore_id) = semaphore_query_id id)
+    by (rewrite Heqid; exact Hid).
+  exact (Hfree Hrange old Hold Hidold p q Hq).
+Qed.

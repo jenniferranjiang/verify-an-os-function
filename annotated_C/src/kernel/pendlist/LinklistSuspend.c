@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "m_semaphore.h"
 #include "semaphore_runtime_logic.h"
 /*@ Import Coq Import SimpleC.CoreLang.CTypes.SimpleCtypeNotations */
@@ -87,7 +88,7 @@ x_err_t LinklistSuspend(DoubleLinklistType *list, struct TaskDescriptor *task, u
  Require list == semaphore_pending_head(sem) && flag == 1 &&
    semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) &&
    linklist_suspend_admissible(task, flag, before) && os_inv(sg, before)
- Ensure __return == 0 && exists after,
+ Ensure __return == KOK && exists after,
    linklist_suspend_prio(sem, task, before, after) && os_inv(sg, after)
 */;
 

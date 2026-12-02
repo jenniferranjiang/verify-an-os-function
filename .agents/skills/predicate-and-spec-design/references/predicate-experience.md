@@ -577,52 +577,85 @@
     改写保持原条件含义及分支覆盖，例如将布尔比较 `Z.ltb msec 0`
     表达为命题 `msec < 0`，将对相等判断的布尔取反表达为 `msec <> KWAIT_FOREVER`。
 
-20. 抽象程序优先使用 monad 记法直接组合操作，使主要执行顺序和结果分支
-    在函数定义中可见。不要仅按“某一步之后的剩余流程”拆出 `after_*` 等辅助程序。
-    具有独立语义的操作、需要复用的程序，以及确有必要的证明接口可以单独定义；
-    拆分应有具体用途，不按函数长度或使用次数机械决定。
+20. 对“进入主临界区、分支提前解锁返回或解锁后调度”的函数，按实际临界区
+    组织抽象操作，用顶层 monad 直接串联后续流程，不仅为 continuation 命名而
+    拆出 `after_locked`、`after_assign`。Monad bind 表达顺序；原子边界由
+    `task_atomic_cmd` 等协议接口决定，内联不应增加或合并临界区。
 
-    例如，`abs_semaphore_obtain` 中可直接写锁内操作后的结果分支：
+    例如事件处理的一次主临界区，可以用 `EventProcessAction` 区分匹配成功、
+    未匹配且零等待、未匹配且建立等待三种结果；`event_process_locked` 的正常
+    关系直接描述每种结果的前后态：
 
     ```coq
-    result <- task_atomic_cmd (abs_semaphore_obtain_locked id ticks) ;;
-    match result with
-    | inl r => ret r
-    | inr task =>
+    Inductive EventProcessAction : Type :=
+      | MatchedProcess (process_events : option (list Z))
+      | UnmatchedTimeout
+      | UnmatchedDelay (setup_status : Z).
+
+    Definition event_process_locked (sg : StableGlobalState)
+        (event task : addr) (events : list Z) (mode : EventMode) (ticks output : Z)
+        : program VarGlobalState EventProcessAction :=
+      {| MonadErr.nrm := fun before action after => exists obj,
+           before.(os_events).(event_objects) event = Some obj /\
+           match action with
+           | MatchedProcess process_events =>
+               event_matches mode events obj.(evEvents) /\
+               process_events = event_output_written output (interLists obj.(evEvents) events) /\
+               ((event_mode_cleans mode /\
+                 MonadErr.nrm (event_write_events_locked event
+                   (event_autoclean mode events obj.(evEvents))) before tt after)
+                 \/
+                (~ event_mode_cleans mode /\ after = before))
+           | UnmatchedTimeout =>
+               ~ event_matches mode events obj.(evEvents) /\ ticks = 0 /\
+               MonadErr.nrm (ktask_set_exstatus_locked task (-KTIMEOUT)) before tt after
+           | UnmatchedDelay status =>
+               ~ event_matches mode events obj.(evEvents) /\ ticks <> 0 /\
+               event_wait_setup sg event task events mode ticks (unsigned_last_nbits obj.(evOptions) 8)
+                 before status after
+           end;
+         MonadErr.err := fun _ => False |}.
+    ```
+
+    示例中的 `event_matches` 判断请求是否匹配，`event_output_written` 记录输出
+    是否写入及其内容，`event_write_events_locked` 描述自动清位的效果；
+    `ktask_set_exstatus_locked` 设置任务返回状态，`event_wait_setup` 按顺序描述
+    入队、登记请求、有限等待安装 delay 及失败后的唤醒回滚。它们是相应模块的
+    操作接口，此处展示 action 与锁内 program 的组织方式，不是独立可编译文件。
+    锁内 program 产生 action，外层再决定解锁后的返回或调度；同一主临界区内
+    不插入环境转换。应用到其他函数时按真实控制流选择分支，不照搬事件输出槽、
+    多次读取或全部辅助函数。
+
+    SemaphoreObtain 的例子：
+
+    ```coq
+    Inductive SemaphoreObtainAction : Type :=
+      | ObtainMissing | ObtainAcquired | ObtainTimeout | ObtainNoMemory
+      | ObtainWait (task : Z).
+
+    (* abs_semaphore_obtain 的主流程片段 *)
+    action <- task_atomic_cmd (abs_semaphore_obtain_locked id ticks) ;;
+    match action with
+    | ObtainMissing => ret (-KERROR)
+    | ObtainAcquired => ret KOK
+    | ObtainTimeout => ret (-KTIMEOUT)
+    | ObtainNoMemory => ret (-NOMEMORY)
+    | ObtainWait task =>
         abs_ktask_assign ;;
         assertS (semaphore_status_entry sg task) ;;
         task_atomic_cmd (semaphore_read_status task)
     end
     ```
 
-    这里不必仅为分支转发和后续串联定义 `semaphore_obtain_after_locked`
-    或 `semaphore_obtain_after_assign`。锁内获取、调度和读取状态具有各自的操作含义，
-    可以保留为独立定义。Monad 组合不使整个程序成为一个原子操作；内联或拆分时
-    保持原有临界区边界、执行顺序、错误路径和等待行为。
+    Action 只携带跨解锁后仍需使用的结果，例如 C 缓存的 task；它不是新的
+    全局状态或内存 predicate。构造子的数量按真实分支决定，不机械套用五种。
+    参数非法且未加锁的返回仍放在顶层，不虚构一次原子观察。
 
-    证明需要引用剩余程序时，先考虑直接表达 continuation 或在证明内部用
-    `let`、`set` 局部命名；反复使用或具名接口确实明显简化证明时，再提取正式定义。
+    锁内等待建立可用一个关系复用 suspend、delay、wakeup 的已有效果，以存在
+    量词串起中间状态，不在其中插入 rely 步骤。delay 失败后的回滚应读取当时
+    描述符并保留真实后态，不能直接断言恢复入口状态。C 错误返回属于正常结果，
+    不等于 monad err；原有 err 行为、frame 和入口条件必须保留。
 
-21. entry 只保留必要的入口运行条件；已有运行上下文能推出这些条件时，删除对应
-    `assertS`。内部调用能保证的条件不提前作为入口假设。
-
-    例如 `KSemaphoreObtain.v` 的 entry 条件应该删除
-    `forall desc suspended sd, ...`，只描述调用时的状态：
-
-    ```coq
-    Definition semaphore_obtain_entry (sg : StableGlobalState) (id ticks : Z)
-        (states : VarGlobalState -> Prop) : Prop :=
-      forall st, states st -> os_inv sg st |--
-        “ forall sem, In sem st.(os_semaphores) -> sem.(semaphore_id) = id ->
-          sem.(semaphore_value) = 0 -> ticks <> 0 ->
-          let task := st.(os_assign).(assignRunningTask) in
-          task <> 0 /\
-          (exists desc, st.(os_tasks).(task_desc_map) task = Some desc /\
-            desc.(tdSchedMember).(tsmStat) = TSK_RUNNING) /\
-          ktask_not_os_service task st /\
-          (0 < ticks ->
-            delay_list_window st.(os_tick) st.(os_delays).(delay_active_nodes)) ”.
-    ```
-
-    `LinklistSuspend` 对当前 RUNNING 任务调用 suspend，设置 SUSPEND 并取消 delay。
-    因此调用后就能保证 delay 为 0 或 inactive。
+    独立操作或确有复用意义的关系可以命名；证明所需的剩余程序优先在证明内部
+    用 `let`、`set` 命名。同步 C 注解和受影响引用，旧 VC 未重新适配时明确标记
+    版本失效，不为维持旧证明编译而把已决定删除的包装加回正式抽象程序。

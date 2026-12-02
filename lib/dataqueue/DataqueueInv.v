@@ -155,7 +155,7 @@ Definition dataqueue_pop_buffer_obligation : Prop := forall q e rest,
 
 (** 入队借出rear空闲槽，写入e后恢复内容为dq_slots++[e]的buffer。 *)
 Definition dataqueue_push_buffer_obligation : Prop := forall q e,
-  dataqueue_ready q -> dataqueue_count q < q.(dq_max_len)-1 -> dataqueue_layout ->
+  dataqueue_ready q -> Zlength q.(dq_slots) < q.(dq_max_len)-1 -> dataqueue_layout ->
   dataqueue_buffer q |--
     dataqueue_empty_slot q.(dq_base) q.(dq_rear) **
     (dataqueue_slot q.(dq_base) q.(dq_rear) e -*
