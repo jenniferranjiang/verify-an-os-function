@@ -1,3 +1,4 @@
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 Require Import Coq.ZArith.ZArith Coq.Lists.List Coq.Strings.String.
 From SimpleC.SL Require Import Mem CNotation.
 From SimpleC.StrategyLib Require Import Mapping.
@@ -80,8 +81,8 @@ Definition linklist_semaphore_enqueue (sem task : addr) (flag : Z)
 (** 合法分支忽略SuspendKTask返回值再插入；非法flag提前返回-10且不挂起。 *)
 Definition linklist_suspend_step (sem task flag : Z)
  (before : VarGlobalState) (result : Z) (after : VarGlobalState) : Prop :=
- ((flag <> 0 /\ flag <> 1) /\ result = -10 /\ after = before) \/
- ((flag = 0 \/ flag = 1) /\ result = 0 /\ exists staged ignored,
+ ((flag <> 0 /\ flag <> 1) /\ result = -INVALID /\ after = before) \/
+ ((flag = 0 \/ flag = 1) /\ result = KOK /\ exists staged ignored,
   ktask_suspend_step task before ignored staged /\
   linklist_semaphore_enqueue sem task flag staged after).
 
@@ -100,6 +101,18 @@ Proof.
   intros task desc before Hdesc Htask Hstatus Hrole.
   exists desc. split; [exact Hdesc|]. intros _. split; [exact Hrole|].
   left. auto.
+Qed.
+
+(** PC-002 加锁观察直接满足当前任务的挂起状态前提；服务任务限制仍单独检查。
+    只证明 admissibility，不把 LinklistSuspend 的函数体当成已证。 *)
+Lemma linklist_suspend_lock_admissible task before :
+  current_task_running before ->
+  task = before.(os_assign).(assignRunningTask) ->
+  ktask_not_os_service task before ->
+  linklist_suspend_admissible task 1 before.
+Proof.
+  intros [_ [desc [Hlookup Hrun]]] -> Hrole.
+  eapply linklist_suspend_running_admissible; eauto.
 Qed.
 
 (** 取消 delay 后其指针为 NULL 或在 inactive map 中；tick 不变，摘链保持时间窗口。 *)

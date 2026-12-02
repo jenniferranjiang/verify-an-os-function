@@ -1,3 +1,4 @@
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 Require Import Coq.ZArith.ZArith Coq.Lists.List.
 Require Export CRTOS_Verify.lib.common.CrtosInv.
 From MonadLib.MonadErr Require Export MonadErrBasic monadesafe_lib.
@@ -12,7 +13,7 @@ Definition abs_semaphore_create_locked (sg : StableGlobalState) (val : Z)
   {| nrm := fun before result after =>
        let sidm := sg.(os_semaphore_stable).(semaphore_manager_stable) in
        let idm := semaphore_manager before.(os_semaphores) in
-       (result = -5 /\ idmanager_full sidm idm /\ after = before) \/
+       (result = -NOMEMORY /\ idmanager_full sidm idm /\ after = before) \/
        (exists p,
          p <> 0 /\ addr_aligned p 4 /\
          ~ In p (map semaphore_addr before.(os_semaphores)) /\
@@ -25,8 +26,8 @@ Definition abs_semaphore_create_locked (sg : StableGlobalState) (val : Z)
     原子操作。-ENOMEMORY= -5，内部分配ID失败为-1而外层转换为-5。 *)
 Definition abs_semaphore_create (sg : StableGlobalState) (val : Z)
     : program (VarGlobalState -> Prop) Z :=
-  choice (MonadErr.ret (-5))
-    (os_atomic_cmd (abs_semaphore_create_locked sg val)).
+  choice (MonadErr.ret (-NOMEMORY))
+    (task_atomic_cmd (abs_semaphore_create_locked sg val)).
 
 (** 编译检查使用的协议类型连接；不是C实现证明或待证公理。 *)
 Check @safeExec.
@@ -41,7 +42,7 @@ Check SemaphoreZero.
     失败分支不声称 ID 已满：采用的既有 IdInsertObj API 不提供该事实。 *)
 Definition semaphore_create_ic_effect (sg : StableGlobalState) (val : Z)
     (before : VarGlobalState) (result : Z) (after : VarGlobalState) : Prop :=
-  (result = -5 /\ after = before) \/
+  (result = -NOMEMORY /\ after = before) \/
   (exists p,
     p <> 0 /\ addr_aligned p 4 /\
     ~ In p (map semaphore_addr before.(os_semaphores)) /\

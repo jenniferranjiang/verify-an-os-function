@@ -69,7 +69,7 @@ x_base CriticalAreaLock(void)
       OutsideCritical(sg, st1)
     Ensure
       exists st_lock,
-        Crtos_RTrans(st1, st_lock) &&
+        Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) &&
         InsideCritical(sg, st_lock) *
         os_inv(sg, st_lock)
  */;
@@ -188,7 +188,7 @@ int32 _MutexCreate(void)
         /*@ mutex != 0 && addr_aligned(mutex, 4) &&
             &mutex->pend_list != 0 && &mutex->link != 0 &&
             safeExec(LastSeen(before), abs_mutex_create(sg), X) &&
-            Crtos_RTrans(before, st_lock) &&
+            Crtos_RTrans(before, st_lock) && current_task_running(st_lock) &&
             mutex_create_frame(sg, st_lock) * store_idmanager(sg.os_mutex_stable.mutex_manager_stable, mutex_manager(st_lock.os_mutexes), &k_mutex_id_manager) * store_dll(store_mutex(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map)), &k_mutex_list, map(mutex_link_node, st_lock.os_mutexes)) *
             store_idnode_insert_ready(&mutex->id) *
         data_at(&mutex->val, unsigned short, 0) *
@@ -241,7 +241,7 @@ int32 _MutexCreate(void)
         mutex_context(sg.os_mutex_stable) &&
         idmanager_min_free_id(sg.os_mutex_stable.mutex_manager_stable, mutex_manager(st_lock.os_mutexes), id) &&
         !(In(mutex, map(mutex_addr, st_lock.os_mutexes))) &&
-        safeExec(LastSeen(before), abs_mutex_create(sg), X) && Crtos_RTrans(before, st_lock) &&
+        safeExec(LastSeen(before), abs_mutex_create(sg), X) && Crtos_RTrans(before, st_lock) && current_task_running(st_lock) &&
         mutex_create_frame(sg, st_lock) *
         store_idmanager(sg.os_mutex_stable.mutex_manager_stable, idmanager_link(sg.os_mutex_stable.mutex_manager_stable, idmanager_add(mutex_manager(st_lock.os_mutexes), id), id, &mutex->id), &k_mutex_id_manager) *
         store_dll(store_mutex(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map)), &k_mutex_list,

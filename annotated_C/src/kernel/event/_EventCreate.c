@@ -42,7 +42,7 @@ x_base CriticalAreaLock(void)
       OutsideCritical(sg, st1)
     Ensure
       exists st_lock,
-        Crtos_RTrans(st1, st_lock) &&
+        Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) &&
         InsideCritical(sg, st_lock) *
         os_inv(sg, st_lock)
  */;
@@ -178,7 +178,7 @@ int32 _EventCreate(uint32 options)
         /*@ event != 0 && addr_aligned(event, 4) &&
             &event->pend_list != 0 && &event->link != 0 &&
             safeExec(LastSeen(before), abs_event_create(sg, options@pre), X) &&
-            Crtos_RTrans(before, st_lock) &&
+            Crtos_RTrans(before, st_lock) && current_task_running(st_lock) &&
             event_create_frame(sg, st_lock) *
             store_idmanager(sg.os_event_stable.event_manager_stable,
                             event_manager(st_lock.os_events), &k_event_id_manager) *
@@ -235,7 +235,7 @@ int32 _EventCreate(uint32 options)
                              event_manager(st_lock.os_events), id) &&
         !(In(event, map(event_addr, st_lock.os_events))) &&
         safeExec(LastSeen(before), abs_event_create(sg, options@pre), X) &&
-        Crtos_RTrans(before, st_lock) &&
+        Crtos_RTrans(before, st_lock) && current_task_running(st_lock) &&
         data_at(&options, unsigned int, options@pre) *
         event_create_frame(sg, st_lock) *
         store_idmanager(sg.os_event_stable.event_manager_stable,

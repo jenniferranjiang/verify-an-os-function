@@ -1,3 +1,4 @@
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 From MonadLib.MonadErr Require Import MonadErrBasic monadesafe_lib.
 From SimpleC.SL Require Import Mem.
 Require Import Coq.ZArith.ZArith Coq.Lists.List.
@@ -21,15 +22,13 @@ Definition abs_dataqueue_push_id (p : addr) : program VarGlobalState Z :=
     返回本次锁内读到的data ID，供解锁后的Abandon调用；不读取payload。
     Obtain成功不自动推出非满，故两分支都属于正常行为。 *)
 Definition abs_dataqueue_push_ring (p data length : Z) : program VarGlobalState Z :=
-  {| nrm := fun before id after => exists q,
-       before.(os_dataqueues).(dataqueue_map) p = Some q /\
-       id = q.(dq_sem_data) /\
-       (if Z.eq_dec (dataqueue_count q) (q.(dq_max_len)-1)
-        then after = before
-        else after = replace_dataqueues
-          (dataqueue_publish p (dataqueue_push q
-            {| dq_data := data; dq_length := length |}) before.(os_dataqueues)) before);
-     err := fun _ => False |}.
+  q <- get (fun before q => before.(os_dataqueues).(dataqueue_map) p = Some q) ;;
+  IF (Zlength q.(dq_slots) = q.(dq_max_len)-1)
+    (ret q.(dq_sem_data))
+    (update' (fun before => replace_dataqueues
+       (dataqueue_publish p (dataqueue_push q
+         {| dq_data := data; dq_length := length |}) before.(os_dataqueues)) before) ;;
+     ret q.(dq_sem_data)).
 
 (** 已批准DQ-02/03修复版：每个timeout恰调用一次Obtain，错误统一映射-1。
     成功后执行ring并调用Abandon，忽略Abandon返回值，最终返回0。
@@ -38,17 +37,17 @@ Definition abs_dataqueue_push_ring (p data length : Z) : program VarGlobalState 
 Definition abs_push_dataqueue (sg : StableGlobalState) (p data length timeout : Z)
     : program (VarGlobalState -> Prop) Z :=
   assertS (dataqueue_peak_entry sg p) ;;
-  obtain_id <- os_atomic_cmd (abs_dataqueue_push_id p) ;;
+  obtain_id <- task_atomic_cmd (abs_dataqueue_push_id p) ;;
   status <- abs_semaphore_obtain sg obtain_id timeout ;;
-  IF (status = 0)
+  IF (status = KOK)
     (assertS (dataqueue_peak_entry sg p) ;;
-     abandon_id <- os_atomic_cmd (abs_dataqueue_push_ring p data length) ;;
-     abs_semaphore_abandon sg abandon_id ;; ret 0)
-    (ret (-1)).
+     abandon_id <- task_atomic_cmd (abs_dataqueue_push_ring p data length) ;;
+     abs_semaphore_abandon sg abandon_id ;; ret KOK)
+    (ret (-KERROR)).
 
 (** 追加元素后恢复共享对象的待证接口：front、容量及 ID 保持；
     此Prop只记录实现阶段义务，不作为公理或已证lemma使用。 *)
 Definition dataqueue_push_ready_obligation : Prop := forall q e,
   dataqueue_ready q ->
-  dataqueue_count q < q.(dq_max_len)-1 ->
+  Zlength q.(dq_slots) < q.(dq_max_len)-1 ->
   dataqueue_ready (dataqueue_push q e).

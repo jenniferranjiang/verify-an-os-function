@@ -5,6 +5,7 @@
  * Shared scalar, ID and semaphore layouts are imported without copying.
  * Latest NULL_PARAM_CHECK is log/count-only and supplies no non-null fact. */
 #include "m_semaphore.h"
+#include "crtos_constants.h"
 
 typedef struct DataElem {
     const void *data;
@@ -56,6 +57,7 @@ typedef struct DataQueue {
   (OutsideCritical : StableGlobalState -> VarGlobalState -> Assertion)
   (os_inv : StableGlobalState -> VarGlobalState -> Assertion)
   (Crtos_RTrans : VarGlobalState -> VarGlobalState -> Prop)
+  (current_task_running : VarGlobalState -> Prop)
   (Crtos_GTrans : VarGlobalState -> VarGlobalState -> Prop)
   (LastSeen : VarGlobalState -> (VarGlobalState -> Prop) -> Prop)
   (DataqueueStorage : Z -> Assertion)
@@ -72,8 +74,8 @@ typedef struct DataQueue {
   (abs_init_dataqueue : StableGlobalState -> Z -> Z -> program (VarGlobalState -> Prop) Z)
   (abs_deinit_dataqueue : StableGlobalState -> Z -> DataQueueAbs -> DataqueueSemRefs -> program (VarGlobalState -> Prop) unit)
   (semaphore_create_ic_effect : StableGlobalState -> Z -> VarGlobalState -> Z -> VarGlobalState -> Prop)
-  (semaphore_delete_quiescent : Z -> VarGlobalState -> Prop)
-  (semaphore_delete_ic_effect : Z -> VarGlobalState -> VarGlobalState -> Prop)
+  (semaphore_delete_unreferenced : Z -> VarGlobalState -> Prop)
+  (semaphore_delete_general_ic_effect : Z -> VarGlobalState -> VarGlobalState -> Prop)
 */
 /*@ Extern Coq Record DataQueueAbs {
   dq_base: Z;
@@ -115,8 +117,8 @@ typedef struct DataQueue {
 /*@ Printing Coq Name abs_deinit_dataqueue := CRTOS_Verify.lib.dataqueue.KDeInitDataqueue.abs_deinit_dataqueue */
 /*@ Printing Coq Name abs_init_dataqueue := CRTOS_Verify.lib.dataqueue.KInitDataqueue.abs_init_dataqueue */
 /*@ Printing Coq Name semaphore_create_ic_effect := CRTOS_Verify.lib.semaphore.KSemaphoreCreate.semaphore_create_ic_effect */
-/*@ Printing Coq Name semaphore_delete_quiescent := CRTOS_Verify.lib.semaphore.KSemaphoreDelete.semaphore_delete_quiescent */
-/*@ Printing Coq Name semaphore_delete_ic_effect := CRTOS_Verify.lib.semaphore.KSemaphoreDelete.semaphore_delete_ic_effect */
+/*@ Printing Coq Name semaphore_delete_unreferenced := CRTOS_Verify.lib.semaphore.KSemaphoreDelete.semaphore_delete_unreferenced */
+/*@ Printing Coq Name semaphore_delete_general_ic_effect := CRTOS_Verify.lib.semaphore.KSemaphoreDelete.semaphore_delete_general_ic_effect */
 /*@ Extern Coq
   (DataqueueElem :: *)
 */

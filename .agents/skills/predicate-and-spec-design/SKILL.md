@@ -104,6 +104,12 @@ Predicate和spec的设计内容共同写入[设计说明](../verification-report
   `g` 的函数体。`g` 必须在闭包中有自己的 active canonical 文件、属于上述源码适配的模型/API 或 `reused-spec` 边界，或由用户批准为 `trusted`；
   前者的 caller-local contract 必须与 canonical 文件中所选的同名 spec alpha/typedef 等价，包含新增的具名特化 spec；不得只在 caller 中另写一份不受 canonical 管理的规格。
 
+### General spec 与版本组织
+
+OC/IC 双版本分别使用 `<函数名>oc.c`、`<函数名>ic.c`，每个版本可有多个具名 spec；唯一 active body 按“函数 + 版本”判断。具体文件、构建和独立契约边界见[工程维护指南](../os-verification-coordinator/references/project-maintenance-guide.md#ocic-版本与多-spec-的文件边界)。
+
+从 callee 自身行为设计尽量弱的前提，能保持 `os_inv` 且缺少 general spec 时先补 general spec。不能以当前 caller 的特例代替通用接口，也不能为降低前提而丢掉有用后置保证。模块 instance 从 general spec 推导；不能推导的契约分别记录证明义务。设计与审阅读取[general spec 原则及 pendlist 示例](references/spec-writing-guide.md#40-general-spec-先于模块-instance)。
+
 ### 函数约定与表达
 
 - 调用另一个函数时，不能只写它的 C 声明，还要提供完整的 `With/Require/Ensure`，说明调用需要什么条件和资源、结束后得到什么结果。调用处应给出所需的逻辑参数。

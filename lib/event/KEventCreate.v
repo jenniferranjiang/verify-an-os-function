@@ -31,7 +31,7 @@ Definition abs_event_create_locked (sg : StableGlobalState) (options : Z)
 Definition abs_event_create (sg : StableGlobalState) (options : Z)
     : program (VarGlobalState -> Prop) Z :=
   choice (MonadErr.ret (-5))
-    (os_atomic_cmd (abs_event_create_locked sg options)).
+    (task_atomic_cmd (abs_event_create_locked sg options)).
 
 Check @safeExec.
 Check LastSeen.

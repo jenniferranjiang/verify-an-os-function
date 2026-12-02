@@ -56,6 +56,7 @@
       (OutsideCritical : StableGlobalState -> VarGlobalState -> Assertion)
       (InsideCritical : StableGlobalState -> VarGlobalState -> Assertion)
       (Crtos_RTrans : VarGlobalState -> VarGlobalState -> Prop)
+  (current_task_running : VarGlobalState -> Prop)
       (Crtos_GTrans : VarGlobalState -> VarGlobalState -> Prop)
       (os_inv : StableGlobalState -> VarGlobalState -> Assertion)
       (CriticalNest : Z -> Assertion)
@@ -93,4 +94,7 @@
 } */
 /*@ Printing Coq Name safeExec := monadesafe_lib.safeExec */
 /*@ Printing Coq Name return := MonadErr.ret */
+/*@ Extern Coq
+  (semaphore_create_ic_effect : StableGlobalState -> Z -> VarGlobalState -> Z -> VarGlobalState -> Prop)
+*/
 #endif

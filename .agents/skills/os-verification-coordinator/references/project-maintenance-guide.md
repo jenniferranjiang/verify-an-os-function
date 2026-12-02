@@ -117,6 +117,18 @@ Controller 的 `--main-root` 与 MCP 调用的 `workspace` 均使用用户 works
 
 仅供模块分析的函数按对应阶段的文件组织规则处理。gen/dep等工具生成临时目录不自动成为权威输入；不自行新增scenarios来替代用户已有组织方式。
 
+### OC/IC 版本与多 spec 的文件边界
+
+同一个函数同时维护 OC、IC 两个验证版本时，分别命名为 `<函数名>oc.c`、`<函数名>ic.c`（例如 `KSemaphoreDeleteoc.c`、`KSemaphoreDeleteic.c`），不用宏在同一文件切换这两个版本的 body、锁操作或 spec。保留原 C symbol，以“函数 + OC/IC 版本”标识 canonical 位置；每个验证输入只选一个版本，分别映射 VC、构建目标和证明记录，避免重复 symbol 或产物覆盖。拆文件本身不授权删除锁操作，IC 源码适配仍须符合源码处理规则。
+
+每个 OC/IC 版本都可以有多个具名 spec。已有单版本文件不因增加模块 instance 改名或复制 body；同时维护两个版本时采用上述命名，并同步引用和构建入口。
+
+spec 的逻辑关系与文件边界分别判断：
+
+- 可从 general spec derive 的模块/instance spec，与 general spec 归入同一版本；共享抽象模块和函数体，单独记录推导义务。
+- 两个 spec 不能互推，不代表必须拆 C 文件：它们可能仍由同一 general spec 派生，也可能是同一 body 的两个独立契约。后者分别证明，不伪写 `<=`。
+- 确实采用不同抽象模块、资源模型或独立验证输入时，按模块分别组织 spec 支持定义与证明文件，记录各自来源和覆盖范围；仅因没有蕴含关系不复制 body。OC/IC 两版本按上面的明确规则拆 C 文件。
+
 ## Annotated C 的增量维护
 
 ### 已有 spec 的复用与特化
@@ -141,7 +153,7 @@ Controller 的 `--main-root` 与 MCP 调用的 `workspace` 均使用用户 works
 
 #### 新增场景特化
 
-有调用场景事实时，保留原spec并新增具名特化。本轮实现目标的特化放在其全局canonical文件；复用边界的特化与原spec一起放在caller定义前，记录来源与推导义务，不复制body。
+先按被调用函数行为建立或复用 general spec，再按模块对象/instance 增补具名 spec；不得把当前 caller 恰好满足的强条件当作通用前提。能保持 os_inv 且尚无 general spec 时，先设计基于 os_inv 的 general spec，os_inv 外只保留有行为或资源依据的必要条件。已有 spec 保留，新增特化的规则如下。本轮实现目标的特化放在其全局canonical文件；复用边界的特化与原spec一起放在caller定义前，记录来源与推导义务，不复制body。
 
 同一IC/OC场景已有相似特化时复用结构与抽象操作，仅具体化真实对象、参数及资源。不能因为新增特化就删除原规格或宣称新的函数体证明已完成。维护规则见[Spec指南](../../predicate-and-spec-design/references/spec-writing-guide.md#44-在全局文件中增量增加模块特化)。
 

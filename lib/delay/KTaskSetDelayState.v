@@ -1,3 +1,4 @@
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 Require Import Coq.ZArith.ZArith Coq.Lists.List Coq.Strings.String.
 From SimpleC.SL Require Import Mem CNotation.
 Require Export CRTOS_Verify.lib.task.KTaskWakeup.
@@ -186,9 +187,9 @@ Definition ktask_set_delay_step
     (st_before : VarGlobalState)
     (result : Z)
     (st_after : VarGlobalState) : Prop :=
-  (result = -5 /\ desc.(tdDelay) = 0 /\
+  (result = -NOMEMORY /\ desc.(tdDelay) = 0 /\
    delay_after = 0 /\ st_after = st_before) \/
-  (result = 0 /\ delay_after <> 0 /\
+  (result = KOK /\ delay_after <> 0 /\
    (desc.(tdDelay) <> 0 -> delay_after = desc.(tdDelay)) /\
    st_after =
      ktask_set_delay_updated_state

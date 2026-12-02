@@ -53,6 +53,7 @@
   (OutsideCritical : StableGlobalState -> VarGlobalState -> Assertion)
   (InsideCritical : StableGlobalState -> VarGlobalState -> Assertion)
   (Crtos_RTrans : VarGlobalState -> VarGlobalState -> Prop)
+  (current_task_running : VarGlobalState -> Prop)
   (Crtos_GTrans : VarGlobalState -> VarGlobalState -> Prop)
   (os_inv : StableGlobalState -> VarGlobalState -> Assertion)
   (EventRaw : addr -> Assertion)

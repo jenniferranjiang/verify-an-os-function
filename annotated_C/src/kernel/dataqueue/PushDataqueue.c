@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 /* Source: crtoslatest/kernel/thread/data_queue.c (actual repository path and
  * SHA-256 are recorded in source-analysis.md). DQ-02/03 approved repair:
  * every timeout is forwarded once and an Obtain error returns -ERROR.
@@ -11,7 +12,7 @@ x_base CriticalAreaLock(void)
 /*@ With (sg : StableGlobalState) (before : VarGlobalState)
     Require OutsideCritical(sg, before)
     Ensure exists observed,
-      Crtos_RTrans(before, observed) &&
+      Crtos_RTrans(before, observed) && current_task_running(observed) &&
       InsideCritical(sg, observed) * os_inv(sg, observed)
 */;
 void CriticalAreaUnLock(x_base lock)
@@ -49,9 +50,9 @@ x_err_t PushDataqueue(DataQueueType *p_queue, const void *StartAddr, x_size_t Da
     Require safeExec(LastSeen(before),
       abs_push_dataqueue(sg, p_queue, StartAddr, DataSize, timeout), X) &&
       OutsideCritical(sg, before)
-    Ensure exists after,
-      (__return == -1 || __return == 0) &&
-      safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)
+    Ensure (__return == -KERROR || __return == KOK) &&
+      (exists after,
+        safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after))
 */
 {
     x_base lock = 0;

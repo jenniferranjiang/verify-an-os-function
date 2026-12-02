@@ -40,6 +40,7 @@ Definition event_delete_gap (id p : Z) (empty : bool)
   Crtos_RTrans before after /\ event_delete_guard id p empty after.
 
 (** 在统一CRTOS断言载体上描述本轮受限环境的一个真实临界区。
+    入口同时满足 PC-002 的 current_task_running 与本轮 event guard。
     只从用户批准条件允许的实际加锁观察执行cmd，解锁后仍返回普通
     Crtos_RTrans集合，并继续使用LastSeen/InsideCritical/OutsideCritical。
     这不是修改全局rely，也不是取得新token；筛选的依据必须是本轮具名
@@ -49,11 +50,11 @@ Definition event_delete_atomic_cmd {A : Type} (id p : Z) (empty : bool)
     (cmd : program VarGlobalState A) : program (VarGlobalState -> Prop) A :=
   {| nrm := fun states result next_states =>
        exists before after,
-         states before /\ event_delete_guard id p empty before /\
+         states before /\ current_task_running before /\ event_delete_guard id p empty before /\
          cmd.(nrm) before result after /\
          next_states == Crtos_RTrans after;
      err := fun states => exists before,
-       states before /\ event_delete_guard id p empty before /\ cmd.(err) before |}.
+       states before /\ current_task_running before /\ event_delete_guard id p empty before /\ cmd.(err) before |}.
 
 (** FindEventById返回NULL或对应ID的Event基址。它只观察当前对象集合；
     ID懒桶初始化允许改变具体桶形态，不改变抽象对象序列。ID的uint16

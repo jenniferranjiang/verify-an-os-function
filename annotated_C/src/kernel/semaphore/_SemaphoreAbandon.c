@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "m_semaphore.h"
 #include "semaphore_runtime_logic.h"
 /*@ Import Coq Import SimpleC.CoreLang.CTypes.SimpleCtypeNotations */
@@ -44,7 +45,7 @@ x_base CriticalAreaLock(void)
       OutsideCritical(sg, st1)
     Ensure
       exists st_lock,
-        Crtos_RTrans(st1, st_lock) &&
+        Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) &&
         InsideCritical(sg, st_lock) *
         os_inv(sg, st_lock)
  */;
@@ -65,11 +66,11 @@ struct IdNode *IdGetObj(struct IdManager *manager, uint16 id)
     With (sm: StableIdmanager) (m: VarIdmanager)
     Require 0 <= id && id < 65536 && store_idmanager(sm, m, manager)
     Ensure (manager == 0 &&
-            __return == 0 &&
+            __return == NULL_PTR &&
             store_idmanager(sm, m, manager))
            ||
            (manager != 0 &&
-            __return == 0 &&
+            __return == NULL_PTR &&
             idmanager_query(m, id) == false &&
             store_idmanager(sm, m, manager))
            ||
@@ -108,7 +109,7 @@ x_err_t LinklistResume(DoubleLinklistType *list)
     With (sg : StableGlobalState) (before : VarGlobalState) (sem : Z) (waiting : list Z)
     Require list == semaphore_pending_head(sem) && waiting != nil &&
       semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) && os_inv(sg, before)
-    Ensure __return == 0 && exists after, semaphore_resume_head_effect(sem, before, after) && os_inv(sg, after)
+    Ensure __return == KOK && exists after, semaphore_resume_head_effect(sem, before, after) && os_inv(sg, after)
  */;
 int32 _SemaphoreAbandon(int32 id)
 /*@ semaphore_abandon_oc
@@ -125,7 +126,7 @@ int32 _SemaphoreAbandon(int32 id)
     lock = CriticalAreaLock();
     /*@ Assert exists (held : VarGlobalState) saved,
       id == id@pre && 0 <= id && id <= 65535 && lock == saved &&
-      resched == 0 && sem == 0 && idnode == 0 && Crtos_RTrans(before, held) &&
+      resched == 0 && sem == 0 && idnode == 0 && Crtos_RTrans(before, held) && current_task_running(held) &&
       safeExec(LastSeen(before), abs_semaphore_abandon(sg, id), X) &&
       InsideCritical(sg, held) * os_inv(sg, held) */
     /*@ Given held saved */
@@ -136,7 +137,7 @@ int32 _SemaphoreAbandon(int32 id)
     if (idnode == NONE) {
         /*@ Assert id == id@pre && 0 <= id && id <= 65535 && lock == saved &&
           resched == 0 && sem == 0 && idnode == 0 &&
-          safeExec(LastSeen(held), return(-1), X) && Crtos_GTrans(held, held) &&
+          safeExec(LastSeen(held), return(-KERROR), X) && Crtos_GTrans(held, held) &&
           InsideCritical(sg, held) * os_inv(sg, held) */
         CriticalAreaUnLock(lock); return -1;
     }
@@ -145,7 +146,7 @@ int32 _SemaphoreAbandon(int32 id)
       In(original, held.os_semaphores) && original.semaphore_id == id &&
       original.semaphore_addr != 0 && 0 <= original.semaphore_value && original.semaphore_value <= 65535 &&
       idnode == field_addr(original.semaphore_addr, struct Semaphore, id) &&
-      Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_abandon(sg, id), X) &&
+      Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_abandon(sg, id), X) &&
       InsideCritical(sg, held) * os_inv(sg, held) */
     /*@ Given original */
     sem = CONTAINER_OF_SEMAPHORE_ID(idnode);
@@ -164,7 +165,7 @@ int32 _SemaphoreAbandon(int32 id)
           In(original, held.os_semaphores) && original.semaphore_id == id &&
           original.semaphore_pending_addrs != nil &&
           semaphore_pending_nodes(sem, held, map(sched_link_node, original.semaphore_pending_addrs)) &&
-          Crtos_RTrans(before, held) && safeExec(LastSeen(before), abs_semaphore_abandon(sg, id), X) &&
+          Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_abandon(sg, id), X) &&
           InsideCritical(sg, held) * os_inv(sg, held) */
         resched = 1;
         LinklistResume(&sem->pend_list) /*@ where (semaphore_head_ic) sg = sg, before = held,
@@ -196,10 +197,10 @@ int32 _SemaphoreAbandon(int32 id)
     /*@ Assert exists (released : VarGlobalState) (Y : unit -> (VarGlobalState -> Prop) -> Prop),
       id == id@pre && 0 <= id && id <= 65535 && lock == saved &&
       sem == original.semaphore_addr && idnode == field_addr(sem, struct Semaphore, id) &&
-      ((resched == 0 && safeExec(LastSeen(released), return(0), X)) ||
+      ((resched == 0 && safeExec(LastSeen(released), return(KOK), X)) ||
        (resched == 1 && safeExec(LastSeen(released), abs_ktask_assign, Y))) &&
       (forall (st : VarGlobalState), safeExec(LastSeen(st), return(tt), Y) =>
-        safeExec(LastSeen(st), return(0), X)) &&
+        safeExec(LastSeen(st), return(KOK), X)) &&
       Crtos_GTrans(held, released) && InsideCritical(sg, held) * os_inv(sg, released) */
     /*@ Given released Y */
     CriticalAreaUnLock(lock);

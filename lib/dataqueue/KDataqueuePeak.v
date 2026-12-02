@@ -26,10 +26,10 @@ Definition peak_length_slot (p : addr) (old : option Z) : Assertion :=
 
 (** 真实C参数p_queue定位随后加锁观察中的共享对象。这里的存在事实来自
     该观察的os_inv，不从入口纯状态或裸指针获得访问权限；ready和槽初始化
-    由dataqueue_inv提供。assertS采用默认审阅白名单001，不改变锁契约。 *)
+    由dataqueue_inv提供。PC-001 的 assertS 只检查 PC-002 允许的任务入口观察。 *)
 Definition dataqueue_peak_entry (sg : StableGlobalState) (p : addr)
     (states : VarGlobalState -> Prop) : Prop :=
-  forall observed, states observed ->
+  forall observed, states observed -> current_task_running observed ->
     os_inv sg observed |--
       “ exists q, observed.(os_dataqueues).(dataqueue_map) p = Some q ”.
 
@@ -50,7 +50,7 @@ Definition abs_dataqueue_peak_locked (p : addr)
 Definition abs_dataqueue_peak (sg : StableGlobalState) (p : addr)
     : program (VarGlobalState -> Prop) (option DataqueueElem) :=
   assertS (dataqueue_peak_entry sg p) ;;
-  os_atomic_cmd (abs_dataqueue_peak_locked p).
+  task_atomic_cmd (abs_dataqueue_peak_locked p).
 
 (** 借出已登记queue后保留所有其他OS资源及其精确归还关系；Peak读后交回
     同一store_dataqueue即可恢复同一锁内os_inv。仅陈述待证义务，不是公理。 *)

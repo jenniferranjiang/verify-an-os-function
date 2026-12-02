@@ -16,12 +16,12 @@ Local Open Scope string_scope.
 Local Open Scope sac.
 
 (** 参考消息队列删除接口，将对象有效域放在原生 program 的检查中。
-    该条件只约束随后可能取得的锁观察；不拥有内存，也不加强 Lock 契约。
+    该条件只约束 PC-002 允许的任务 Lock 观察；不拥有内存，也不额外加强 Lock 契约。
     它必须由 safeExec 的调用条件承担，不能把不存在对象时的空正常关系
     当成安全保证。当前 True rely 下的可满足性须单独审查。 *)
 Definition mutex_resume_entry_condition (sg : StableGlobalState) (p : addr)
     (states : VarGlobalState -> Prop) : Prop :=
-  forall observed, states observed ->
+  forall observed, states observed -> current_task_running observed ->
     os_inv sg observed |-- “ mutex_present p observed ”.
 
 (** 注销操作需要同一次锁观察中的目标对象和空 pending。
@@ -29,7 +29,7 @@ Definition mutex_resume_entry_condition (sg : StableGlobalState) (p : addr)
     A1--A3 的文档批准并不自动证明此集合上的检查成立。 *)
 Definition mutex_detach_entry_condition (sg : StableGlobalState) (p : addr)
     (states : VarGlobalState -> Prop) : Prop :=
-  forall observed, states observed ->
+  forall observed, states observed -> current_task_running observed ->
     os_inv sg observed |--
       “ exists mutex,
           mutex_delete_find_addr p observed.(os_mutexes) = Some mutex /\

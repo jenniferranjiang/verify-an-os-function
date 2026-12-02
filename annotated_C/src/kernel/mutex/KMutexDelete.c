@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "mutex_delete_types.h"
 #include "mutex_delete_logic.h"
 
@@ -7,7 +8,7 @@ x_base CriticalAreaLock(void)
     With (sg : StableGlobalState) (before : VarGlobalState)
     Require OutsideCritical(sg, before)
     Ensure exists current,
-      Crtos_RTrans(before, current) &&
+      Crtos_RTrans(before, current) && current_task_running(current) &&
       InsideCritical(sg, current) * os_inv(sg, current)
  */;
 void CriticalAreaUnLock(x_base lock)
@@ -23,8 +24,8 @@ void CriticalAreaUnLock(x_base lock)
 struct IdNode *IdGetObj(struct IdManager *manager, uint16 id)
 /*@ With (sm: StableIdmanager) (m: VarIdmanager)
     Require 0 <= id && id < 65536 && store_idmanager(sm, m, manager)
-    Ensure (manager == 0 && __return == 0 && store_idmanager(sm, m, manager))
-      || (manager != 0 && __return == 0 && idmanager_query(m, id) == false &&
+    Ensure (manager == 0 && __return == NULL_PTR && store_idmanager(sm, m, manager))
+      || (manager != 0 && __return == NULL_PTR && idmanager_query(m, id) == false &&
           store_idmanager(sm, m, manager))
       || (manager != 0 && __return != 0 && idmanager_query(m, id) == true &&
           store_idmanager_found(sm, m, manager, __return, id))

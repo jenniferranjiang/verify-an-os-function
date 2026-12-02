@@ -1,3 +1,4 @@
+#include "crtos_constants.h"
 #include "m_id.h"
 
 /* Source: /home/xinra/crtos/Ubiquitous/XiZi_IIoT_Macro/kernel/thread/id.c. Current 32-bit non-SMP configuration. */
@@ -19,7 +20,7 @@ struct IdNode *CONTAINER_OF_IDNODE_LINK(DoubleLinklistType *link_ptr)
 struct IdNode *GetObj(struct IdManager *manager, uint16 id)
 /*@ With (sm: StableIdmanager) (m: VarIdmanager)
     Require 0 <= id && id < sm.idmax && store_idmanager(sm, m, manager)
-    Ensure (__return == 0 &&
+    Ensure (__return == NULL_PTR &&
             idmanager_query(m, id) == false &&
             store_idmanager(sm, m, manager))
            ||
