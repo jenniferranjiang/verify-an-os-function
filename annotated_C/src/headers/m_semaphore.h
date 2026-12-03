@@ -86,6 +86,8 @@ struct TaskDyncSchedMember {
     x_ubase origin_timeslice;
     x_ubase rest_timeslice;
     DoubleLinklistType sched_link;
+    DoubleLinklistType *pend_list;
+    uint8 pend_flag;
     uint32 bitmap_column;
     DelayType delay;
 };

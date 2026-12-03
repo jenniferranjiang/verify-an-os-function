@@ -38,6 +38,13 @@ struct Mutex {
 #define ID_NUM_MAX 128
 #define ID_HTABLE_SIZE 16
 #define KERNEL_MUTEX
+struct MutexDoneType {
+    int32 (*MutexCreate)(void);
+    void (*MutexDelete)(struct Mutex *mutex);
+    int32 (*MutexObtain)(struct Mutex *mutex, int32 msec);
+    int32 (*MutexAbandon)(struct Mutex *mutex);
+};
+extern struct MutexDoneType MutexDone;
 extern struct IdManager k_mutex_id_manager;
 extern DoubleLinklistType k_mutex_list;
 #endif

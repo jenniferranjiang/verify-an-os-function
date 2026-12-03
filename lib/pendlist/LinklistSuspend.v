@@ -76,15 +76,21 @@ Definition linklist_semaphore_enqueue (sem task : addr) (flag : Z)
      (map sched_link_node s.(semaphore_pending_addrs)) nodes)) /\
   after = replace_sched_owned_tasks
     (remove Z.eq_dec task before.(os_tasks).(sched_owned_tasks))
-    (semaphore_enqueue_state sem (map (@getData addr) nodes) before).
+    (semaphore_enqueue_state sem (map (@getData addr) nodes)
+      (replace_task_desc_map
+        (update_task_desc_map task
+          (set_task_desc_pending desc (&(sem # "Semaphore" ->ₛ "pend_list")) flag)
+          before.(os_tasks).(task_desc_map)) before)).
 
-(** 合法分支忽略SuspendKTask返回值再插入；非法flag提前返回-10且不挂起。 *)
+(** 新版先检查挂起返回码；失败不插链，成功才写等待链身份和策略。 *)
 Definition linklist_suspend_step (sem task flag : Z)
  (before : VarGlobalState) (result : Z) (after : VarGlobalState) : Prop :=
  ((flag <> 0 /\ flag <> 1) /\ result = -INVALID /\ after = before) \/
- ((flag = 0 \/ flag = 1) /\ result = KOK /\ exists staged ignored,
-  ktask_suspend_step task before ignored staged /\
-  linklist_semaphore_enqueue sem task flag staged after).
+ ((flag = 0 \/ flag = 1) /\ exists staged rc,
+  ktask_suspend_step task before rc staged /\
+  ((rc <> KOK /\ result = rc /\ after = staged) \/
+   (rc = KOK /\ result = KOK /\
+    linklist_semaphore_enqueue sem task flag staged after))).
 
 (** Obtain固定PRIO=1；本接口来自新写信号量场景规格，不冒充旧Msg/Event契约特化。 *)
 Definition linklist_suspend_prio (sem task : Z) (before after : VarGlobalState) : Prop :=
@@ -148,8 +154,10 @@ Lemma linklist_suspend_prio_running_post : forall sem task before after desc,
      delay_list_window after.(os_tick) after.(os_delays).(delay_active_nodes)).
 Proof.
   intros sem task before after desc Hlookup Hrunning Hstep.
-  destruct Hstep as [[Hbad _]|[_ [_ [suspended [ignored [Hs He]]]]]];
+  destruct Hstep as [[Hbad _]|[_ [suspended [ignored [Hs Hresult]]]]];
     [exfalso; tauto|].
+  destruct Hresult as [[Hneq [Hresult _]]|[_ [_ He]]];
+    [unfold KOK in Hneq; exfalso; congruence|].
   destruct Hs as [Hnz [[Hother [Hrc Hsame]]|[Hcurrent [d [Hd Hs]]]]].
   - subst suspended.
     destruct He as [s [d [nodes [_ [_ [Hd [Hstatus _]]]]]]].
@@ -163,12 +171,16 @@ Proof.
       Hrun Hprio Hdelays Htick Hz Hr Hi Hsem Hmutex Hdq Hevent His Hx].
     destruct He as [s [d [nodes [Hin [Haddr [Hdesc_after [Hstatus' [Howned' [Hinsert ->]]]]]]]]].
     cbn [os_tasks task_desc_map os_tick os_delays replace_sched_owned_tasks
-      semaphore_enqueue_state replace_semaphores].
-    exists (update_sched_member desc
-      (set_sched_member_status desc.(tdSchedMember) TSK_SUSPEND)).
+      semaphore_enqueue_state replace_semaphores replace_task_desc_map].
+    exists (set_task_desc_pending d (&(sem # "Semaphore" ->ₛ "pend_list")) 1).
     split.
-    + rewrite Htasks, Hmap. unfold update_task_desc_map.
+    + unfold update_task_desc_map.
       destruct (Z.eq_dec task task); [reflexivity|contradiction].
-    + split; [reflexivity|]. cbn [update_sched_member]. split; [exact Hdelay|].
+    + rewrite Htasks, Hmap in Hdesc_after.
+      unfold update_task_desc_map in Hdesc_after.
+      destruct (Z.eq_dec task task); [|contradiction].
+      inversion Hdesc_after; subst d.
+      split; [reflexivity|]. cbn [set_task_desc_pending update_sched_member].
+      split; [exact Hdelay|].
       intro Hw. apply Hwindow. rewrite Htick, Hdelays. exact Hw.
 Qed.

@@ -22,14 +22,15 @@ Local Open Scope string.
 
 
 (**
-  [TaskSchedMemberAbs] 是 C 嵌入结构 [TaskDyncSchedMember] 中六个调度
-  标量字段的纯抽象。
+  [TaskSchedMemberAbs] 是 C 嵌入结构 [TaskDyncSchedMember] 中八个调度
+  字段的纯抽象。
 
-  [tsmStat] 使用 TaskStatus，具体 stat 字节只在内存谓词中解码；其余五字段
+  [tsmStat] 使用 TaskStatus，具体 stat 字节只在内存谓词中解码；其余字段
   保存原有数值。
 
   [tsmStat]、[tsmAdvanceCnt]、[tsmCurPrio]、[tsmOriginTimeslice]、
-  [tsmRestTimeslice] 和 [tsmBitmapColumn] 分别对应同名 C 字段。记录不含
+  [tsmRestTimeslice] 和 [tsmBitmapColumn] 分别对应同名 C 字段。[tsmPendList]/[tsmPendFlag] 保存实际等待链引用与插入策略；
+  指针只为引用，不拥有链表。记录不含
   [sched_link]，因为链表节点有独立空间所有者；也不含当前初始化函数未
   访问的 [delay]。内存所有权由 [store_task_sched_member] 提供。
 *)
@@ -39,7 +40,9 @@ Record TaskSchedMemberAbs : Type := mkTaskSchedMemberAbs {
   tsmCurPrio : Z;
   tsmOriginTimeslice : Z;
   tsmRestTimeslice : Z;
-  tsmBitmapColumn : Z
+  tsmBitmapColumn : Z;
+  tsmPendList : addr;
+  tsmPendFlag : Z
 }.
 
 (**

@@ -1,6 +1,12 @@
 #ifndef CRTOS_SEMAPHORE_RUNTIME_LOGIC_H
 #define CRTOS_SEMAPHORE_RUNTIME_LOGIC_H
 #include "semaphore_delete_logic.h"
+/*@ Import Coq Require Import CRTOS_Verify.lib.pendlist.LinklistResume */
+/*@ Extern Coq
+(cons : {A} -> A -> list A -> list A) (nil : {A} -> list A)
+(linklist_pending_nodes : addr -> VarGlobalState -> list addr -> Prop)
+(linklist_resume_head_effect : addr -> VarGlobalState -> VarGlobalState -> Prop)
+*/
 /*@ Import Coq Require Import CRTOS_Verify.lib.semaphore.KSemaphoreAbandon */
 /*@ Extern Coq
 (abs_semaphore_abandon : StableGlobalState -> Z -> program (VarGlobalState -> Prop) Z)

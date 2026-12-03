@@ -194,6 +194,7 @@ Definition mutex_create_frame (sg : StableGlobalState) (st : VarGlobalState)
     : Assertion :=
   let wait := pure_suspend_sched_link st.(os_tasks).(task_desc_map) in
   “ os_world_wf sg st ” &&
+  store_mutex_done sg.(os_mutex_stable) **
   task_inv sg st ** tick_inv sg st ** delay_inv sg st ** assign_inv sg st **
   store_prio_lookup_table **
   store_zombie_queue st.(os_tasks).(task_desc_map)

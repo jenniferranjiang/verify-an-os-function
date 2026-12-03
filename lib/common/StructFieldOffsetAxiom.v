@@ -22,8 +22,8 @@ Local Open Scope string.
   同一个大小事实。
 
   特别地，本文件中的 [TaskDescriptor] 布局对应 QCP 当前使用的
-  [annotated_C/src/headers/m_ktask.h]：原 C 声明中的 29/3 位事件位域在
-  该验证头中被规范化为两个普通 [uint32] 字段。因此这里的 120 字节
+  [annotated_C/src/headers/m_semaphore.h]：原 C 声明中的 29/3 位事件位域在
+  该验证头中被规范化为两个普通 [uint32] 字段。因此这里的 128 字节
   布局是 QCP 验证模型的 ABI 假设，不宣称等同于仍保留共享位域存储单元
   的 [annotated_C/src/include/xs_ktask.h] 原始声明。
 *)
@@ -48,7 +48,7 @@ Definition addr_aligned (p alignment : Z) : Prop :=
   p mod alignment = 0.
 
 (** 当前 32 位 ABI 中各目标结构体占用的总字节数。 *)
-Definition TASK_MEM_SIZE : Z := 120.
+Definition TASK_MEM_SIZE : Z := 128.
 Definition STACK_REGISTER_CONTEXT_SIZE : Z := 128.
 Definition DELAY_MEM_SIZE : Z := 20.
 Definition OS_ASSIGN_READY_NODE_SIZE : Z := 8.
@@ -99,10 +99,12 @@ Definition ktask_dync_sched_field_offset_ok
   ktask_sched_link_field_offset_ok
     (&(actual_addr # "TaskDyncSchedMember" ->ₛ "sched_link"))
     (expected_addr + 12) /\
+  &(actual_addr # "TaskDyncSchedMember" ->ₛ "pend_list") = expected_addr + 20 /\
+  &(actual_addr # "TaskDyncSchedMember" ->ₛ "pend_flag") = expected_addr + 24 /\
   &(actual_addr # "TaskDyncSchedMember" ->ₛ "bitmap_column") =
-    expected_addr + 20 /\
+    expected_addr + 28 /\
   &(actual_addr # "TaskDyncSchedMember" ->ₛ "delay") =
-    expected_addr + 24.
+    expected_addr + 32.
 
 Definition ktask_link_field_offset_ok
     (actual_addr expected_addr : addr) : Prop :=
@@ -132,15 +134,15 @@ Definition ktask_descriptor_field_offset_wf (p : addr) : Prop :=
   ktask_dync_sched_field_offset_ok
     (&(p # "TaskDescriptor" ->ₛ "task_dync_sched_member")) (p + 4) /\
   ktask_base_info_field_offset_ok
-    (&(p # "TaskDescriptor" ->ₛ "task_base_info")) (p + 32) /\
-  &(p # "TaskDescriptor" ->ₛ "event_id_trigger") = p + 84 /\
-  &(p # "TaskDescriptor" ->ₛ "event_mode") = p + 88 /\
-  &(p # "TaskDescriptor" ->ₛ "exstatus") = p + 92 /\
+    (&(p # "TaskDescriptor" ->ₛ "task_base_info")) (p + 40) /\
+  &(p # "TaskDescriptor" ->ₛ "event_id_trigger") = p + 92 /\
+  &(p # "TaskDescriptor" ->ₛ "event_mode") = p + 96 /\
+  &(p # "TaskDescriptor" ->ₛ "exstatus") = p + 100 /\
   ktask_link_field_offset_ok
-    (&(p # "TaskDescriptor" ->ₛ "link")) (p + 96) /\
+    (&(p # "TaskDescriptor" ->ₛ "link")) (p + 104) /\
   ktask_id_node_offset_ok
-    (&(p # "TaskDescriptor" ->ₛ "id")) (p + 104) /\
-  &(p # "TaskDescriptor" ->ₛ "Done") = p + 116.
+    (&(p # "TaskDescriptor" ->ₛ "id")) (p + 112) /\
+  &(p # "TaskDescriptor" ->ₛ "Done") = p + 124.
 
 Definition ktask_descriptor_field_offset_ok (p : addr) : Prop :=
   &(p # "TaskDescriptor" ->ₛ "stack_point") = p + 0 /\
@@ -161,29 +163,31 @@ Definition ktask_descriptor_field_offset_ok (p : addr) : Prop :=
       "sched_link" .ₛ "node_next") = p + 16 /\
   &(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ
       "sched_link" .ₛ "node_prev") = p + 20 /\
+  &(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_list") = p + 24 /\
+  &(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_flag") = p + 28 /\
   &(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "bitmap_column") =
-    p + 24 /\
+    p + 32 /\
   &(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "delay") =
-    p + 28 /\
-  &(p # "TaskDescriptor" ->ₛ "task_base_info") = p + 32 /\
-  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "name") = p + 32 /\
-  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "func_entry") = p + 64 /\
-  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "func_param") = p + 68 /\
-  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "origin_prio") = p + 72 /\
-  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "stack_depth") = p + 76 /\
-  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "stack_start") = p + 80 /\
-  &(p # "TaskDescriptor" ->ₛ "event_id_trigger") = p + 84 /\
-  &(p # "TaskDescriptor" ->ₛ "event_mode") = p + 88 /\
-  &(p # "TaskDescriptor" ->ₛ "exstatus") = p + 92 /\
-  &(p # "TaskDescriptor" ->ₛ "link") = p + 96 /\
-  &(p # "TaskDescriptor" ->ₛ "link" .ₛ "node_next") = p + 96 /\
-  &(p # "TaskDescriptor" ->ₛ "link" .ₛ "node_prev") = p + 100 /\
-  &(p # "TaskDescriptor" ->ₛ "id") = p + 104 /\
-  &(p # "TaskDescriptor" ->ₛ "id" .ₛ "id") = p + 104 /\
-  &(p # "TaskDescriptor" ->ₛ "id" .ₛ "link") = p + 108 /\
-  &(p # "TaskDescriptor" ->ₛ "id" .ₛ "link" .ₛ "node_next") = p + 108 /\
-  &(p # "TaskDescriptor" ->ₛ "id" .ₛ "link" .ₛ "node_prev") = p + 112 /\
-  &(p # "TaskDescriptor" ->ₛ "Done") = p + 116.
+    p + 36 /\
+  &(p # "TaskDescriptor" ->ₛ "task_base_info") = p + 40 /\
+  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "name") = p + 40 /\
+  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "func_entry") = p + 72 /\
+  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "func_param") = p + 76 /\
+  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "origin_prio") = p + 80 /\
+  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "stack_depth") = p + 84 /\
+  &(p # "TaskDescriptor" ->ₛ "task_base_info" .ₛ "stack_start") = p + 88 /\
+  &(p # "TaskDescriptor" ->ₛ "event_id_trigger") = p + 92 /\
+  &(p # "TaskDescriptor" ->ₛ "event_mode") = p + 96 /\
+  &(p # "TaskDescriptor" ->ₛ "exstatus") = p + 100 /\
+  &(p # "TaskDescriptor" ->ₛ "link") = p + 104 /\
+  &(p # "TaskDescriptor" ->ₛ "link" .ₛ "node_next") = p + 104 /\
+  &(p # "TaskDescriptor" ->ₛ "link" .ₛ "node_prev") = p + 108 /\
+  &(p # "TaskDescriptor" ->ₛ "id") = p + 112 /\
+  &(p # "TaskDescriptor" ->ₛ "id" .ₛ "id") = p + 112 /\
+  &(p # "TaskDescriptor" ->ₛ "id" .ₛ "link") = p + 116 /\
+  &(p # "TaskDescriptor" ->ₛ "id" .ₛ "link" .ₛ "node_next") = p + 116 /\
+  &(p # "TaskDescriptor" ->ₛ "id" .ₛ "link" .ₛ "node_prev") = p + 120 /\
+  &(p # "TaskDescriptor" ->ₛ "Done") = p + 124.
 
 (**
   [ktask_stack_context_field_offsets_ok p] 描述

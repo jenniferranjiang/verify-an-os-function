@@ -1,13 +1,6 @@
 # Spec 编写指南
 
-本指南服务 `write-spec`。以当前配置下的权威源码、目标模块与依赖，以及用户批准的 `trusted` 函数为依据；涉及 lock/IRQ/atomicity 或 abstract-command 时，核对相应协议。当前 predicate revision 提供总状态、module state、局部读取/更新函数、predicate、lemma、crtOS `LastSeen`、目标函数的 atomic command 和适用的
-crtOS 临界区定义；本轮实现验证函数的 canonical contract 写在其自身 annotated C 的函数定义上，导入 spec 的 canonical 依据保留在来源文件中；caller
-文件可以复制 direct-callee contract 作为 declaration-only API，但必须
-与 canonical 文件中所选的同名 spec 一致。当前任务的正式contract保存在annotated C中，报告引用路径和symbol并解释行为；Rocq文件提供它使用的语义组件。本指南及经验文件中的契约示例用于说明写法。Spec review 与 predicate review
-分开。Predicate 和 spec 草案可以共同修改；草案期间发现 predicate 缺口时直接返回 `slice-design`
-修正。草案本身不做中间review；改动使既有通过结论不再适用时，将受影响结论标为 `invalidated` 并重新审阅。Spec review 必须引用同一份 `review-passed` predicate revision。
-
-函数规格的解释与本轮lib改动一起写入长期保留的[设计说明](../../verification-report/references/reporting-guide.md#设计说明)。除说明契约表达的操作外，还要定位人需要重点审阅的入口限制、结果保证、资源交接和重要假设，解释为什么值得确认。
+本指南说明契约的语义与表达方法；调用闭包、复用选择及 OC/IC 判断按 [设计流程](../SKILL.md#3-确定验证范围)执行，文件和版本按[工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#32-已有-spec-的导入与语义保持)组织。正式契约使用当前 predicate revision 提供的状态、资源、抽象操作与临界区协议。
 
 Spec 是验证前写出的正式目标，不是验证结果：它规定调用所需资源、返回或非终止路径、abstract effect、
 具体内存 ownership 与值/结构的前后态、ownership 转移以及 frame；后续 proof 才证明 C 实现满足该 spec。
@@ -29,53 +22,17 @@ Spec review 只审查设计：验证范围、内存与 ownership、函数行为�
    - [3.3 保持函数层次的抽象边界](#33-保持函数层次的抽象边界)
    - [3.4 Predicate 的展开、更新与恢复](#34-predicate-的展开更新与恢复)
    - [3.5 Predicate 接口不足时的处理](#35-predicate-接口不足时的处理)
-4. [临界区内外 Spec 的判断与证明方法](#4-临界区内外-spec-的判断与证明方法)
+4. [临界区内外的契约表达](#4-临界区内外的契约表达)
 5. [覆盖所有结果路径](#5-覆盖所有结果路径)
 6. [Spec 审阅](#6-spec-审阅)
 
 ## 1. 先固定模型和函数层次
 
-读取从目标函数递归得到的完整可达闭包、各函数的 direct callees、全部 return path、项目现有 module/function libraries、annotated C imports 和
-`Extern Coq`。Rocq 文件按对应阶段的 [文件组织与存放](../SKILL.md#文件组织与存放)安排：模块公共定义直接复用，函数专用的抽象操作与 `program` 可写在该函数的 `.v` 文件中；`With/Require/Ensure` 仍写在对应 annotated C 中，不复制到 `.v`。然后按已确认的验证上下文和项目实际
-协议组织 spec。目标函数自己进入/退出临界区，或依靠临界区取得共享 invariant 时，spec 应明确写出临界区外和
-临界区内。直接引用当前 slice 的 crtOS 临界区定义；若尚未建立或 state/transition 不足，返回
-`slice-design` 在同一草案中补齐。只有修改已经批准的接口时才提交 breaking change request。Spec writer 不另写一套
-临界区模型，也不要改写成
-`entry_resource`、`held_resource` 等含糊名称或另建自定义 token Record。
+以设计流程确定的函数与调用上下文为依据，使用当前项目的总状态、module state、read/update、抽象操作和临界区协议。状态或接口不足时返回 predicate 草案补充，不在 spec 中另建一套模型或含糊的资源 token。
 
-只有已批准 protocol 允许等待 lock 时环境推进状态，才区分 `old/current`；顺序或中断屏蔽语义若保证无环境并发更新，
-不应机械引入两个状态。
+只有已批准协议允许等待 lock 时环境推进状态，才区分 `old/current`；顺序或中断屏蔽语义保证无环境并发更新时，不机械引入两个状态。
 
-验证闭包遵循设计流程的[验证范围](../SKILL.md#验证范围)：先按当前配置和
-[源代码处理](../../source-processing/references/source-processing-guide.md) 完成适配，再沿切片中保留的调用递归。文档明确规定且适用的
-模型/API 替换作为边界，无需重复批准，也不递归被替换部分的原始内部调用。
-从根 annotated_C 或其他证明工程导入复用的依赖 spec 按[工程组织与维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#已有-spec-的复用与特化)
-记为 `reused-spec` 边界，只在 caller 定义前放函数声明和完整 spec，不为其新建独立 `.c` 文件，也不为该函数及其内部调用安排本轮 VC 或函数体重证；适用性和 contract 一致性仍须检查。其余非
-`trusted` 函数按本节建立 annotated C。Main agent 可以建议把复杂
-callee 作为 `trusted`，但不能代替用户决定。批准的 symbol 和 contract 记录在当前任务
-上下文或报告中，不写入本通用 guide。无法唯一解析的调用须说明位置和原因，解决前阻塞 review。dispatch 和宏
-归一必须绑定 table initializer、macro definition、配置分支、赋值点或采用的源码处理规则。
-普通归一保持 body、路径和副作用；模型替换记录适用条件、接口和结论限制，不将其当作原实现已获证明。
-
-实际项目常见的推进方向是：通用 link/array/bitmap 等局部操作，接着是对象或业务容器操作，再到同时维护多个
-对象、容器和 globals 一致性的模块操作，最后到包含参数/返回码、critical/IRQ 和 caller resources 的最外层 API。
-这只是依赖关系的常见形状，不是必须补齐的分类；源码中没有某一层就直接跳过，也不要为了形成层级虚构 wrapper。
-
-每个 canonical 文件先声明当前函数的 direct callees 并附完整 declaration-only
-`With/Require/Ensure`，随后保存当前函数自己的 canonical spec、真实定义和 active 函数体。
-
-写完文件后按对应阶段的闭包门禁重新从适配后的 target 扫描 body calls、dispatch 和宏处理结果。
-《源代码处理》规定的替代函数按其模型/API contract 检查；其他宏展开后保留的调用继续进入闭包，
-可执行语句在 caller 中等价归一。空宏、常量、`sizeof` 和纯类型/布局宏不产生函数。
-正文中每个保留的调用都须有完整 formal API，不自行发明文档未规定的替代函数。
-
-修改 callee 已有具名 spec 时，引用该 spec 的 caller API 副本必须同步更新，并重新检查受影响的
-dependency closure。只新增特化 spec 且原 spec 与依赖未变时，不使使用原 spec 的 caller 失效。
-
-LOS 文件只提供函数 spec 的写法示例。可以复用的是 QCP 的通用 `critical_STS/CriticalCSL`，不是 LOS 的
-`Los_CS_C`、`Los_Verify_State` 或 transition；crtOS 使用自己的状态和允许转换。
-
-已有 spec 的导入、等价适配与场景特化统一按 [工程组织与维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#已有-spec-的复用与特化)执行。
+函数层次应与源码职责对应：局部 link/array/bitmap 操作、对象或容器操作、跨模块操作、外层 API 可以使用不同粒度的资源和效果表达；源码中没有的层次无需补 wrapper。
 
 ### 单函数切片的等价转换
 
@@ -241,11 +198,9 @@ allocation、free 或 container membership 变化，应使用已有 object/conta
 
 ### 3.1 Spec 与注解位置
 
-本轮需要实现验证的每个C函数有明确的canonical位置和唯一active函数体，可以包含原有具名 specs 及按 [工程组织与维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#已有-spec-的复用与特化)新增的特化 spec。导入 spec 的 canonical 依据保留在来源文件中，当前工程只在 caller 定义前放 declaration-only spec。`Require` 写调用前必须持有的具体资源和事实，`Ensure` 按真实
-成功、失败、阻塞或早返回路径写返回值、状态变化、资源转移与 frame。外层函数证明调用
-其他函数时按其已声明的完整 spec 进行模块化推理，不展开导入边界的实现。若依赖spec尚无适用的实现证明，结论须注明相对于该契约成立，不能宣称依赖函数已证，也不因此自动扩展本轮函数体证明范围。
+正式契约保存在 annotated C，Rocq library 提供其引用的语义组件；声明、函数体及 caller 副本的位置遵循[工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#32-已有-spec-的导入与语义保持)。
 
-先引用当前 predicate revision 的 crtOS `LastSeen`、目标函数 atomic command、read/update 和 crtOS 自己的临界区定义，在 annotated C 的函数定义上直接写 With/Require/Ensure。Rocq library 只提供这些注解引用的共享语义组件，不保存整份函数 contract。若这些接口不足，predicate 仍为 draft 时直接返回 `slice-design` 修正；修改已批准接口时才提交 slice change request。不在 spec 阶段另写一套。
+`Require` 写调用前必须持有的资源与事实；`Ensure` 按真实成功、失败、阻塞和早返回路径写结果、状态变化、资源转移与 frame。调用推理使用 callee 的完整契约，不能用裸 prototype 代替，也不能由 caller 证明反推 callee 已证。
 
 ### 3.2 函数 Spec 的直接可审阅性
 
@@ -320,183 +275,66 @@ invariant 的交接点，必须恢复相应状态的 invariant。对于创建和
 
 ### 3.5 Predicate 接口不足时的处理
 
-验证闭包在 `write-spec` 中确定，因此展开新的可达函数时可能发现 predicate 层缺少对象表示、局部
+验证闭包在设计流程中确定，因此展开新的可达函数时可能发现 predicate 层缺少对象表示、局部
 ownership view、更新后的恢复接口或创建/删除过程的中间状态。遇到这种情况应暂停当前 spec，退回
 `slice-design` 补齐相应 predicate 和引理接口，再继续写 spec；不得把缺失抽象改写成一串裸 `store`。如果被修改的 predicate
 revision 已经 `review-passed`，将其标记为 `invalidated`，固定新 revision 并重新完成 predicate review，
 之后才能进入 spec review。
 
-## 4. 临界区内外 Spec 的判断与证明方法
+## 4. 临界区内外的契约表达
 
-### 4.0 General spec 先于模块 instance
+### 4.1 临界区外函数
 
-从被调用函数自身行为出发设计尽量弱的前提，不把当前 caller 恰好满足的强条件作为通用要求。能保证 `os_inv` 且还没有 general spec 时，先建立基于 `os_inv` 的 spec，额外条件尽量弱；后置仍须准确描述函数效果，不能只保证 `os_inv`。
+使用项目给定的 Lock/Unlock 契约和临界区协议表达资源交接。外层函数负责进入、更新并退出临界区时，以抽象 program 描述结果与状态变化，通过 `safeExec` 接入契约；program 的定义见 [Predicate 指南第 5 节](predicate-lemma-design-guide.md#5-为临界区操作定义抽象-program)。
 
-例如，semaphore delete 的通用 spec 应描述它支持的删除行为，不能因为 dataqueue 的某个调用场景没有等待者，就把“无等待者”作为通用前提。确实为安全执行或保持不变量所必需的条件仍应保留。
-
-### 4.1 先判断当前调用上下文
-
-普通 kernel 对外函数默认只验证临界区外（OC）入口和出口；只有当前验证目标明确要求该函数在已持锁状态下执行，或者当前调用点有实际的 Lock/Unlock 控制流证据时，才采用临界区内（IC）spec。不能仅根据函数名、所在目录或它访问共享内存就推断调用上下文。
-
-分析 callee 时，只检查当前目标函数及本轮验证闭包中的实际调用点，并沿每条到达调用点的控制流确认最近的 Lock/Unlock 状态：
-
-- 调用前尚未进入临界区，或已经 Unlock：使用 OC spec；
-- 调用前已经 Lock，且到调用点尚未 Unlock：使用 IC spec；
-- 当前闭包中的不同调用点分别处于 IC 和 OC：分别使用对应的 IC、OC spec；
-- 某条可达路径无法确定是否持锁：不能猜测，解决该控制流或协议问题后再写 spec。
-
-### 4.2 未验证被调函数的假设 spec 一致性
-
-对未实际验证函数体、决定假设其 spec 的被调函数，采用契约前先查项目是否已经
-假设过该函数的 spec。检查当前 annotated C、已有契约来源及相关验证记录，复用已有
-适用契约，并记录来源与证明状态；不能因本轮不验证该函数就为当前 caller 另写一套假设。
-
-同一函数可以有多个 spec，但同名 spec 在不同 caller 和来源声明中必须一致，未命名的
-默认 spec 也按同名处理。核对完整 `With/Require/Ensure` 及其引用 predicate 的含义，
-允许绑定变量重命名、typedef 展开等保持语义的适配。已有声明发生冲突时，先查清所采用的
-版本和契约，解决差异后再使用，不能任挑有利于当前证明的一份。
-
-这项检查适用于各类spec。需要不同场景的接口时，按
-[第 4.3 节](#43-判断是否需要-high-level-与-low-level-spec)
-新增具名特化并证明推导；仅改名不能使新增假设成立。确需采用无法从已有契约推导的新假设时，
-按既有信任授权规则处理。契约一致性与契约正确性分别检查：旧 spec 已被使用过不代表它正确，
-caller 验证通过也不代表 callee 函数体已获证明。
-
-### 4.3 判断是否需要 high-level 与 low-level Spec
-
-这里 low-level 指作为推导依据的 general spec，high-level 指从它派生的模块/instance spec。已有 general spec 能直接使用时就复用；需要表达具体模块对象时，新增具名 spec，以 `high_level_spec <= low_level_spec` 标明推导关系，并证明前提、后置和资源的对应关系。
-
-例如，不同 IPC 对象都有 pendlist，都调用 `LinklistSuspend`、`LinklistResume`。先给出针对通用 pendlist 的 spec，再实例化为 semaphore、event、msgqueue 等模块的 spec，复用共同的操作与效果定义，但是不按每个 caller 重新设计一套强前提。
-
-不同实例 spec 之间不必互相蕴含，可以共同从 general spec 派生。无法从已有 spec 推导的契约，单独承担证明义务，不能仅标记 `<=` 就视为成立。spec 推导证明与函数体证明分别记录。
-
-OC/IC 版本、多 spec 的文件划分和存放位置统一遵循[工程组织与维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#ocic-版本与多-spec-的文件边界)及其中的[新增场景特化](../../os-verification-coordinator/references/project-maintenance-guide.md#新增场景特化)，此处不重复。
-
-### 4.4 临界区调用链中的五个位置
-
-对于涉及进出临界区的调用链，可以按下面五个位置理解各函数的 spec。不使用临界区的函数只采用适用的状态与抽象操作表达。
-
-进入临界区、完成共享状态操作并退出的函数，应使用抽象 `program` 表达操作的返回结果和状态变化，
-通过 `safeExec` 接入函数 spec。Program 在 predicate 设计阶段定义或复用；Lock/Unlock 原语及
-临界区内辅助函数的 spec 分别见下文，不要求它们各自建立 program。设计要求见
-[Predicate 指南第 5 节](predicate-lemma-design-guide.md#5-为临界区操作定义抽象-program)。
-例如查询操作可以用 `abs_get_task_with_idnode_locked` 表达命中或未命中及状态保持，用外层
-`abs_get_task_with_idnode` 接入环境转换协议；创建操作则在自己的 program 中表达成功发布对象、
-初始化值、返回 ID 和失败时的状态变化。操作本身的效果与环境允许的变化应分别定义。
-
-`Require/Ensure` 通过 `safeExec` 连接这些操作语义，同时直接列出调用条件、返回结果与资源。
-只有当 program、总状态提升或协议已经完整表达相应保证时，才省去重复的 effect；不能为了缩短
-contract 丢掉未修改模块的保持或 caller-owned 资源。下面以查询接口示意外层写法，正式定义和
-返回码仍以目标项目为准。
-
-#### 4.4.1 外层函数开始执行
-
-这是外层函数 spec 的 `Require`：
+下面合并展示一个查询接口的入口和出口，名称及返回码仅为表达示例：
 
 ```text
-With (sg : StableGlobalState)
-     (st_bef : VarGlobalState)
-     X
+With (sg : StableGlobalState) (st_bef : VarGlobalState) X
 Require
   id < 65536 &&
   safeExec(LastSeen(st_bef), abs_get_task_with_idnode(sg, id), X) &&
   OutsideCritical(sg, st_bef)
-```
-
-这里的 `id` 是目标 C 函数已有的形参，所以可以直接出现在 `Require` 和
-`abs_get_task_with_idnode(sg, id)` 中；`With` 只引入 `sg`、入口状态 `st_bef` 和 continuation `X`即可。
-若函数只接收对象指针，公开 spec 应按该指针描述对象，内部 ID 的取得与身份保持按
-[第 2.1 节](#21-c-形参逻辑参数与-continuation)处理。
-
-如果该函数没有 atomic command，只保留它实际需要的 `OutsideCritical` 和 caller-owned 资源。
-
-#### 4.4.2 调用 Lock 函数
-
-Lock 是一个独立 C 函数，有自己的 spec：
-
-```text
-With (sg : StableGlobalState)
-     (st_bef : VarGlobalState)
-Require
-  OutsideCritical(sg, st_bef)
 Ensure
-  exists (st_lock : VarGlobalState),
-    RTrans(st_bef, st_lock) &&
-    InsideCritical(sg, st_lock) *
-    OS_inv(sg, st_lock)
+  (exists st_aft,
+    __return == KNONE &&
+    safeExec(LastSeen(st_aft), return(None), X) &&
+    OutsideCritical(sg, st_aft))
+  ||
+  (exists st_aft,
+    safeExec(LastSeen(st_aft), return(Some(__return)), X) &&
+    OutsideCritical(sg, st_aft))
 ```
 
-#### 4.4.3 在临界区内更新
+`id` 是 C 形参，`X` 是入口至出口的同一个 continuation；对象指针接口及内部 ID 的处理见第 2.1 节。实际函数的 caller-owned 资源须按真实 ownership 组合、保持或返还。没有 abstract-command 层的函数直接表达效果与资源变化。
 
-临界区内函数入口能提供、出口能恢复 `os_inv` 且没有 general spec 时，先建立基于它的 general spec；否则按实际行为复用已有 general spec 或用局部
-predicate 描述相应资源和状态变化。例如，若 `os_inv` 要求 READY 任务位于 ready 队列，先摘链、
-再改为 RUNNING 的中间步骤就可能暂时不满足该一致性条件，应使用能描述摘链后资源的局部 view。
+program、总状态提升或协议已表达的 effect 无需重复；未表达的保证必须补齐，包括未修改模块的保持。查询本身不改变状态，不意味着外层入口与出口状态相等：环境是否允许变化由既有协议决定。解锁前满足给定 Unlock 契约；恢复中断开关不会把修改后的共享状态改回旧状态。
 
-不要求临界区内每条语句之后都恢复 `os_inv`，但恢复时机也不只由加锁、解锁决定：调用要求
-`os_inv` 的 callee 前和返回承诺 `os_inv` 的函数时同样必须恢复。局部展开、strategy 与更新后恢复
-的具体分工见 [第 3.4 节](#34-predicate-的展开更新与恢复)；锁操作的资源交接按第 4.5.2、4.5.4 节处理。
+### 4.2 临界区内函数
 
-不进行临界区资源交接的辅助函数，其 `InsideCritical` 可由 caller 通过 frame rule 保留，不必写入 spec。
+一个函数在临界区内被调用，或者被无中断嵌套的 ISR 调用时，若前状态或后状态不满足 `os_inv`，称为中间态函数。中间态函数按被调用时的情况区分，而不是按函数本身的实现；同一函数可以有不同的调用情况。根据当前调用情况及实际操作的资源编写 spec：
 
-临界区内批量操作的 spec 及其效果关系优先直接描述 `before`、`after` 的整体结果，不因 C 使用循环，
-就把接口写成逐个摘链、逐步转移的递归或 `Inductive` 关系。例如唤醒整条 pending，应描述等待链
-清空、任务状态改变、延时取消、就绪队列更新及其余状态保持。
+- 入口能提供、出口能恢复 `os_inv`：使用基于 `os_inv` 的 spec，并描述实际操作结果。
+- 不满足完整 `os_inv`，且操作跨越多个模块：将 `os_inv` 中的 `wf` 条件与内存资源分离，构造较弱的 `os_heap`，用它描述函数的前后态及跨模块更新。
+- 不满足完整 `os_inv`，且只操作单个模块内部资源：直接使用该模块的 store 谓词描述对象、字段和结构变化，其余资源由 caller frame 保留。
 
-#### 4.4.4 调用 Unlock 函数
+例如，一个临界区内函数同时更新 task 的任务字段和 readyvector 的就绪队列、bitmap，就属于跨模块操作。如果该函数入口或出口不满足相关 `wf` 条件，便使用 `os_heap` 描述这些模块的资源及前后状态变化。如果只更新task相关字段，只需直接使用该模块的 store 谓词描述即可。
 
-Unlock 也是一个独立 C 函数，有自己的 spec：
+`os_heap` 的构造方法见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为临界区内操作构造-os_heap)。
+使用 `os_heap` 时，配合相应纯条件描述函数行为，条件的设计方法见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为临界区内操作构造-os_heap)。
 
-```text
-With (sg : StableGlobalState)
-     (st_lock st_aft : VarGlobalState)
-Require
-  GTrans(st_lock, st_aft) &&
-  InsideCritical(sg, st_lock) *
-  OS_inv(sg, st_aft)
-Ensure
-  OutsideCritical(sg, st_aft)
-```
+无论使用 `os_inv`、`os_heap` 还是模块 store 谓词，spec 都应明确操作前后的状态变化及未修改部分。操作需要的事实尚未由所用谓词保证时，将必要条件写入前提。
 
-恢复中断只恢复进入临界区前保存的中断开关状态，不会把 task、scheduler 等共享状态从 `new` 改回 `old`。
+辅助函数不交接临界区资源时，`InsideCritical` 可由 caller frame 保留。
 
-#### 4.4.5 外层函数返回
-
-这是外层函数 spec 的 `Ensure`：
-
-```text
-(exists (st_aft : VarGlobalState),
-  __return == KNONE &&
-  safeExec(LastSeen(st_aft), return(None), X) &&
-  OutsideCritical(sg, st_aft))
-||
-(exists (st_aft : VarGlobalState),
-  safeExec(LastSeen(st_aft), return(Some(__return)), X) &&
-  OutsideCritical(sg, st_aft))
-```
-
-这里 `None/Some` 是抽象结果，`KNONE` 是 C 层未命中的返回值；成功结果的合法地址条件应由抽象
-操作保证。创建 API 应按自己的返回类型和错误码写成功、失败分支，不必改用 `option`。
-同一个 `X` 从入口传到出口，操作的状态变化由入口指定的 program 与出口 continuation 连接，
-不再额外重复一份 `function_effect`。查询 program 中的状态保持只约束本次查询操作，不能据此
-断言外层入口 `st_bef` 与出口 `st_aft` 相等，因为协议可能允许环境转换。
-
-若某项保证尚未被抽象操作或协议表达，应先补齐相应接口，或在 contract 中保留明确的约束。
-例如仅作用于 semaphore module state 的 program，不自动保证 task、scheduler 等其他模块在本次
-操作中保持不变；应由总状态提升或适用的协议表达。Caller-owned 资源仍须显式组合和返还。
-没有 abstract-command 层的函数，则直接写其效果关系与资源变化。
-
-第 4.5.1 项和第 4.5.5 项合起来是外层函数的一个 spec；第 4.5.2 项是 Lock 的 spec；第 4.5.3 项中的每个辅助函数有自己的 spec；
-第 4.5.4 项是 Unlock 的 spec。
-
-不是所有函数都有这五个位置。只按照真实源码选择实际出现的部分：
-
-- 只负责 Lock 的函数只有第 4.5.2 项；
-- 已经在临界区内调用的辅助函数只有第 4.5.3 项；
-- 只负责 Unlock 的函数只有第 4.5.4 项；
-- 自己完成 Lock、更新和 Unlock 的外层函数会经历完整流程；
-- 不使用临界区的函数不套这五步，只根据自己的参数、内存读写、atomic command 和返回值写 spec。
+spec 优先描述操作前后的整体结果，不因实现使用循环就把公开接口写成逐步摘链的递归关系。例如唤醒整条等待链应表达链清空、任务状态、延时取消、就绪队列更新及其余状态保持。
 
 ## 5. 覆盖所有结果路径
+
+主规格应覆盖函数支持的成功、失败和早返回路径，包括 NULL、非法参数、空容器、
+未命中等情况，按实际行为在契约或 abstract program 中表达。各分支只要求其实际
+需要的资源；无访问的早返回路径不应被其他路径的对象权限要求排除，并应明确
+返回值、状态变化及调用者资源的保持。
 
 对每条成功、失败、阻塞和早返回路径写明：
 
@@ -519,8 +357,7 @@ Ensure
 1. 检查验证范围。
    从适配后的目标函数重新扫描当前配置下保留的调用、dispatch 和宏处理结果。模型/API 边界核对
    《源代码处理》的适用规则、contract 及结论限制，不要求递归被替换部分的原始内部调用。
-   `reused-spec` 边界核对原 spec 的来源、revision、导入适配及 caller-local contract 一致性；spec 应位于 caller 定义前，不为导入函数新建独立文件，不要求重证函数体。来源证明未完成或未适配只记入依赖状态，不单独阻塞设计审阅；规格语义不适用或契约不一致仍须解决，不能混同这两类问题。
-   对本轮其余实现目标，核对其canonical位置、唯一真实完整定义及canonical `With/Require/Ensure`。新建单函数切片默认与函数同名；已有多函数文件及用户指定命名直接沿用。
+   按 [SKILL 的闭包检查](../SKILL.md#7-闭包检查与审阅准备)核对本轮目标和边界分类，按工程维护指南检查 canonical 输入、caller 声明和来源版本。
    除文档规定且适用的适配外，切片提取和调用归一不能改变原 C 的控制流、返回值或副作用；
 
    调用者使用的 callee spec，必须与被调用函数对应的 spec 一致。对本轮需要证明的函数，必须验证其函数体满足 spec，不能仅凭声明上的 spec 就认定验证完成。复用的原 contract 保持语义；新增特化须检查原 spec 到特化的推导、调用点前提的依据及资源重组，不能把未证明的特化当成已验证保证。
@@ -529,7 +366,7 @@ Ensure
 
 2. 检查 spec 的两部分。
 
-   先检查 general spec 是否缺失、是否被 caller 特例替代；逐项核对 os_inv 外前提的必要性，检查是否排除了真实支持的失败、非空等待链等路径。确认弱前提仍有准确且有用的 Ensure。模块 spec 的共同 general 来源、推导义务及独立契约的证明义务分别记录；OC/IC 双版本须分文件，每个版本内允许多 spec。
+   按第 5 节检查 general spec 的行为范围与前提依据，按[场景特化规则](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)检查特化推导；按第 4 节检查所选资源接口、效果及恢复义务。不能从 os_heap 或模块 store 偷取已分离的 wf 条件。
 
    - 内存与 ownership：`Require` 拥有 C 执行所需的全部内存，并给出足够的地址和下标条件；`Ensure`
      描述实际写入后的内存，原样返还未修改的资源。函数使用 lock、IRQ 或 shared invariant 时，按项目
@@ -547,4 +384,4 @@ Ensure
 4. 给出审阅结论。
    适用检查通过且没有影响正确性的未解决问题时，将该 spec 版本标为 `review-passed`；需要修复时标为 `needs-fix`。
 
-审阅记录注明被审阅的文件和版本、结论，以及发现的问题和对应位置。写法见 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)，审阅与复查规则见对应阶段的 [`review` 部分](../SKILL.md#review)。Predicate 和 spec 均通过审阅后，请用户确认对应版本。
+审阅记录注明被审阅的文件和版本、结论，以及发现的问题和对应位置。写法见 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)，审阅与复查规则见对应阶段的 [审阅与交接步骤](../SKILL.md#8-审阅与交接)。Predicate 和 spec 均通过审阅后，请用户确认对应版本。

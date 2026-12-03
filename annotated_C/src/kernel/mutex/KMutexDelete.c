@@ -19,8 +19,8 @@ void CriticalAreaUnLock(x_base lock)
     Ensure OutsideCritical(sg, after)
  */;
 
-/* Reused-spec: root annotated_C/src/kernel/id/IdGetObj.c, current source hash
- * recorded in spec-design.md. The uint16 conversion is retained at the call. */
+/* Reused-spec: root annotated_C/src/kernel/id/IdGetObj.c, current revision
+ * recorded in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. The uint16 conversion is retained at the call. */
 struct IdNode *IdGetObj(struct IdManager *manager, uint16 id)
 /*@ With (sm: StableIdmanager) (m: VarIdmanager)
     Require 0 <= id && id < 65536 && store_idmanager(sm, m, manager)
@@ -47,7 +47,8 @@ void _MutexDelete(struct Mutex *mutex)
       OutsideCritical(sg, after)
  */;
 
-/* Conditional trial execution scope A1--A3: see spec-design.md. */
+/* Non-null lifetime/empty-pending observations use the existing checked
+ * abstract program (PC-001); see the current design report. */
 void KMutexDelete(int32 id)
 /*@ outside_critical
     With (sg : StableGlobalState) (before : VarGlobalState) X
@@ -58,7 +59,8 @@ void KMutexDelete(int32 id)
       OutsideCritical(sg, after)
  */
 {
-    /* KDEBUG_NOT_IN_INTERRUPT removed under TrustBase. */
+    /* KDEBUG_NOT_IN_INTERRUPT diagnostic removed; KERNEL_STATIC_OBJECTS
+       is undefined, so KERNEL_OBJECT_LIFECYCLE_CHECK_VOID expands to nothing. */
     x_base lock = 0;
     struct Mutex *mutex = NONE;
     struct IdNode *idnode = NONE;

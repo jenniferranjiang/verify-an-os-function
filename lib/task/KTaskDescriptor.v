@@ -75,7 +75,7 @@ Definition has_permission_task_link (task : addr) : Assertion :=
   锁外资源 [store_task_done] 单独描述。
 
   布局边界：本定义严格遵循当前验证切片使用的
-  [annotated_C/src/headers/m_ktask.h]，其中两个 event 字段是两个独立
+  [annotated_C/src/headers/m_semaphore.h]，其中两个 event 字段是两个独立
   [uint32]。参考 CRTOS 的 [xs_ktask.h] 则把它们声明为共享同一
   32 位存储单元的 29/3 位 bitfield。进入 Stage 2 前必须由人工确认
   这一验证头抽象是否可接受；本文件不声称两种 ABI 布局等价。
@@ -102,7 +102,7 @@ Definition has_permission_task_direct_member (task : addr) : Assertion :=
   该谓词组合以下互不重叠的内存区域：
 
   - [task_base_info] 的名字数组和五个标量字段；
-  - [task_dync_sched_member] 的六个调度标量字段及 [sched_link]；
+  - [task_dync_sched_member] 的八个调度字段及 [sched_link]；
   - [task_dync_sched_member.delay] 指针槽；
   - [task->link] 管理链表节点；
   - [task->id] 的 ID 值与嵌入式链表节点；

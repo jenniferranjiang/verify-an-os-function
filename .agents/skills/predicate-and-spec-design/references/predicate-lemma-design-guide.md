@@ -2,7 +2,7 @@
 
 本指南用于 Stage 1 的源码分析、Rocq predicate 设计及审阅。Predicate 和 spec 分别给出审阅结论。用户确认 Stage 1 完成并指定进入 Stage 2 后，由 QCP verification-orchestrator 执行实现证明。
 
-本指南按设计问题分节，不要求每一节对应一个 `.v` 文件。文件按对应阶段的 [文件组织与存放](../SKILL.md#文件组织与存放)安排：各模块维护自己的状态与内存表示，全局状态和系统不变量导入并组合模块定义；按依赖需要分离模块纯状态与 store 谓词，避免循环依赖。具体函数的抽象操作与 `program` 可放在该函数的文件中，跨模块共享内容沿用共享库。
+本指南按设计问题分节。文件按对应阶段的 [工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#21-目录与模块职责)安排：各模块维护自己的状态与内存表示，全局状态和系统不变量导入并组合模块定义；按依赖需要分离模块纯状态与 store 谓词，避免循环依赖。具体函数的抽象操作与 `program` 可放在该函数的文件中，跨模块共享内容沿用共享库。
 
 ## 目录
 
@@ -504,7 +504,7 @@ QCP 当前接口可以让 `RTrans` 和 `GTrans` 指向同一个 `critical_STS_tr
 `OutsideCritical/InsideCritical` 说明共享内存资源处于临界区外还是已交给当前执行；`safeExec/LastSeen` 说明抽象命令
 允许哪些状态和结果。一个调用过程中负责进入和退出临界区的对外公开函数往往两组都需要。
 临界区内辅助函数是否在 spec 中使用 `os_inv`，以及如何保留 `InsideCritical`，见
-[Spec 指南第 4.5.3 节](spec-writing-guide.md#453-在临界区内更新)。
+[Spec 指南第 4.2 节](spec-writing-guide.md#42-临界区内函数)。
 
 ## 7. 定义具体内存 Predicate
 
@@ -696,7 +696,9 @@ container predicate 和必要 lemma；仅凭类型名或习惯性实现不能构
 `OsSchedPriQueue.c`、`OsSchedTaskQueue.c`、`LOS_TaskCreate.c`。读取后检查 `Admitted|Axiom|Parameter`；
 未证明或依赖额外假设的内容不能当作目标项目结论。
 
-### 7.4 组合模块 Predicate
+### 7.4 构造系统级 Predicate
+
+#### 7.4.1 判断模块是否需要接入系统
 
 设计新模块时，结合该模块全部函数及对象生命周期，判断是否需要接入 OS 总状态和 `os_inv`：
 
@@ -704,15 +706,40 @@ container predicate 和必要 lemma；仅凭类型名或习惯性实现不能构
 - 对象全生命周期由单一调用者独占，或函数只是操作调用者显式提供并收回的局部资源时，可以使用局部 predicate，不必增加 OS 全局分量。纯函数或不拥有共享内存的辅助库也不因新建了模块文件而接入 `os_inv`。
 - 资源已由其他模块 invariant 或既有共享协议持有时，复用该归属，通过必要的纯关系和接口连接；不要在 `os_inv` 中重复拥有同一块内存。
 
+#### 7.4.2 构造与扩展 os_inv
+
 需要接入时，在全局状态中补齐实际 invariant 组合、状态更新和资源交接，不能只添加 import；这项集成直接在全局原文件完成，必要依赖适配与检查随当前改动处理。
 
 项目已有 OS 总状态和 `os_inv` 时，直接修改它们的全局原定义：在现有 state record 中增加模块分量，在现有 `os_inv` 定义体中组合模块 invariant 及必要的跨模块关系。按实际依赖识别受影响的模块、spec和证明，在全局原文件处理必要调整，不能依靠旧.vo保留不一致版本，也不无条件改造无关调用者。受影响结论失效时明确标记并复查；这不自动扩大本轮C函数体证明范围。模块自己的 `State`/`Inv` 文件可以新增，但不能另建一套系统级入口。例如 CRTOS 应修改 `CrtosGlobState.v` 中的全局状态和 `CrtosInv.v` 中的 `os_inv`，而不是新增 `CrtosDataqueue.State = { core : VarGlobalState; queues : ... }`，再用旧 token 的投影包装另一份系统不变量。文件名以实际工程为准。
 
-不得以保留旧 Assertion carrier、避免修改依赖库、减少编译工作或便于复用为由，采用上述外层包装。新增模块定义直接放入全局lib所属目录，已有共享定义及必要imports在原位置修改。无需修改的库直接引用；只需重编译的依赖不因此复制或重设计。接口调整以实际模型和使用点为依据。具体范围按[全局工作区与依赖维护](../../os-verification-coordinator/references/project-maintenance-guide.md#全局工作区与依赖维护)诊断，参与组合的定义须使用同一套状态及断言模型。
+不得以保留旧 Assertion carrier、避免修改依赖库、减少编译工作或便于复用为由，采用上述外层包装。新增模块定义直接放入全局lib所属目录，已有共享定义及必要imports在原位置修改。无需修改的库直接引用；只需重编译的依赖不因此复制或重设计。接口调整以实际模型和使用点为依据。具体范围按[全局工作区与依赖维护](../../os-verification-coordinator/references/project-maintenance-guide.md#52-共享修改的依赖传播与结论失效)诊断，参与组合的定义须使用同一套状态及断言模型。
 
 模块全局 predicate 必须覆盖当前配置下该模块拥有或管理的全部内存。开发时可以按对象或容器逐步加入并编译，但要持续修改同一个正式 definition；在模块资源和生命周期尚未闭合时，它仍是 draft。每次加入资源时，检查其唯一 owner、与现有 footprint 不重叠，并追溯到使用它的真实模块函数；发现新的逻辑状态时返回第 2 节。
 
-尚无系统不变量的工程可以建立 `slice_OS_inv`，只组合目标函数及其依赖需要的模块 predicate，但其中每个模块 predicate 本身必须完整。项目已有 `os_inv` 时，局部 view 可以辅助拆合资源，不能以新建 `slice_OS_inv` 替代对原 `os_inv` 的集成。组合时检查跨模块地址不重叠；跨模块联系优先使用纯 consistency relation，不复制 ownership。只有验证边界内的共享资源、critical protocol、initialization 和生命周期全部闭合后，才能声称为完整 `OS_inv`。
+项目尚无 `os_inv` 时，先根据当前配置下的共享资源及其访问方式，确定需要纳入系统不变量的模块，并建立相应的 OS 总状态。复用各模块完整的内存资源谓词，用分离合取组合它们，再加入模块状态合法性及跨模块一致性所需的 `wf` 条件，形成统一的 `os_inv`。组合时确认每块共享内存只有一个 owner，跨模块关系用纯条件表达，不重复拥有资源。说明初始化如何建立 `os_inv`，以及临界区协议如何交接这些资源；定义应覆盖所声明建模范围内的共享资源和生命周期。
+
+#### 7.4.3 为临界区内操作构造 os_heap
+
+设计统一的 `os_heap` 谓词，用统一的内存表示描述临界区内中间态函数的 spec，避免为不同函数不断增加 `os_inv` 的弱化版本。
+
+将 `os_inv` 内复杂对象的 `[object]_inv` 分为 `[object]_world_wf` 和 `[object]_heap` 两部分，例如将 `task_inv` 分为 `task_world_wf` 和 `task_heap`。`os_heap` 沿用当前工程的总状态，把各对象的 heap 部分以分离合取组合起来：
+
+```text
+os_heap sg st := task_heap sg st ** mutex_heap sg st ** ...
+os_inv sg st  <-->  [| wf sg st |] && os_heap sg st
+```
+
+这里的 `wf` 汇总项目中分离出的状态合法性和一致性条件，包括系统级和模块内部的条件。`os_heap` 保留共享内存的地址、字段值、链表与数组表示及 ownership，用于描述运行期间临界区内函数交接点的中间态和临界区外的共享状态。
+
+`os_heap` 中依然保留堆内存本身的合法性约束，例如分配地址有效性、栈布局，以及 id manager 中 buckets 与位图的对应关系。本身就是内存表示、且在这些交接点保持完整的资源谓词可以直接放入 `os_heap`，不必拆分。
+
+各对象的 heap 定义放在所属模块，`os_heap` 放在系统组合部分，并建立与 `os_inv` 的拆分关系。从 `os_inv` 推导 `os_heap` 可以作为公共引理和可复用 strategy。
+
+中间态函数根据实现及调用情况选择所需的 `*_world_wf` 条件：
+
+- 验证不依赖的条件不需要加入。
+- 只需要简短的小条件时，spec 直接使用该条件；需要完整模块条件时，引用对应的 `*_world_wf`。
+- 需要调整条件时，定义 `*_wf_adapted`，在变更或新增条款上方用注释简要标记。适配条件配合统一的 `os_heap` 使用，准确描述 C 行为，并支持上层恢复 `os_inv`。
 
 ## 8. 根据真实 C 操作定义 Lemma
 
@@ -830,4 +857,4 @@ Predicate 审阅重点检查：源码访问的内存由谁持有，操作过程�
 
 正式 `.v` 定义和必要注释应一致，并通过编译或类型检查。影响正确性的假设或资源关系尚无依据时，说明缺少什么，不能把它当作已成立的事实给出通过结论。
 
-满足上述要求后，给出对应 predicate 版本的审阅结论。修复与重审按对应阶段的 [`review` 部分](../SKILL.md#review)处理，报告按 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)组织；本阶段不启动 QCP 证明流程。
+满足上述要求后，给出对应 predicate 版本的审阅结论。修复与重审按对应阶段的 [审阅与交接步骤](../SKILL.md#8-审阅与交接)处理，报告按 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)组织；本阶段不启动 QCP 证明流程。

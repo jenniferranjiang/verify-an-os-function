@@ -131,6 +131,7 @@ x_err_t LinklistSuspend(DoubleLinklistType *list, struct TaskDescriptor *task, u
  With (sg : StableGlobalState) (before : VarGlobalState) (sem : Z) (waiting : list Z)
  Require list == semaphore_pending_head(sem) && flag == 1 &&
    semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) &&
+   task == before.os_assign.assignRunningTask && current_task_running(before) &&
    linklist_suspend_admissible(task, flag, before) && os_inv(sg, before)
  Ensure __return == KOK && exists after,
    linklist_suspend_prio(sem, task, before, after) && os_inv(sg, after)

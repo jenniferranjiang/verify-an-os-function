@@ -12,6 +12,7 @@ typedef x_base x_err_t;
 #define NONE ((void *)0)
 #define EOK 0
 #define ERROR 1
+#define EINVALED 10
 struct SysDoubleLinklistNode {
     struct SysDoubleLinklistNode *node_next;
     struct SysDoubleLinklistNode *node_prev;
@@ -32,7 +33,9 @@ struct TaskBaseInfo {
 struct TaskDyncSchedMember {
     uint8 stat; uint8 advance_cnt; uint8 cur_prio;
     x_ubase origin_timeslice; x_ubase rest_timeslice;
-    DoubleLinklistType sched_link; uint32 bitmap_column; struct Delay *delay;
+    DoubleLinklistType sched_link;
+    DoubleLinklistType *pend_list; uint8 pend_flag;
+    uint32 bitmap_column; struct Delay *delay;
 };
 struct KTaskDone;
 struct TaskDescriptor {
@@ -41,6 +44,13 @@ struct TaskDescriptor {
     uint32 event_id_trigger; uint32 event_mode;
     x_err_t exstatus; DoubleLinklistType link; struct IdNode id; struct KTaskDone *Done;
 };
+struct MutexDoneType {
+    int32 (*MutexCreate)(void);
+    void (*MutexDelete)(struct Mutex *mutex);
+    int32 (*MutexObtain)(struct Mutex *mutex, int32 msec);
+    int32 (*MutexAbandon)(struct Mutex *mutex);
+};
+extern struct MutexDoneType MutexDone;
 extern struct IdManager k_mutex_id_manager;
 extern DoubleLinklistType k_mutex_list;
 #endif

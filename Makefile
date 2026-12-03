@@ -57,6 +57,8 @@ lib_FILES = \
 	task/ExstatusInv.v \
 	event/KEventDelete.v \
 	mutex/KMutexDelete.v \
+	mutex/KMutexReleaseAllByHolder.v \
+	pendlist/LinklistResume.v \
 	semaphore/KSemaphoreDelete.v \
 	delay/KTaskDelay.v \
 	delay/KTaskDelayMem.v \

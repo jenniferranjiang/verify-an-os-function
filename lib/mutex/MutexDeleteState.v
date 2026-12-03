@@ -65,7 +65,7 @@ Fixpoint mutex_delete_remove (p : addr) (mutexes : MutexState) : MutexState :=
 Definition mutex_delete_set_exstatus (task : addr) (desc : TaskDescriptorAbs)
     (st : VarGlobalState) : VarGlobalState :=
   replace_task_desc_map
-    (update_task_desc_map task (set_task_desc_exstatus desc (-1))
+    (update_task_desc_map task (set_task_desc_exstatus desc (-KERROR))
       st.(os_tasks).(task_desc_map)) st.
 
 (**
@@ -80,7 +80,7 @@ Definition mutex_delete_wakeup_head_step (p task : addr)
     before.(os_tasks).(task_desc_map) task = Some desc /\
     desc.(tdSchedMember).(tsmStat) = TSK_SUSPEND /\
     middle = mutex_delete_set_exstatus task desc before /\
-    ktask_wakeup_step task (set_task_desc_exstatus desc (-1)) middle after /\
+    ktask_wakeup_step task (set_task_desc_exstatus desc (-KERROR)) middle after /\
     after.(os_mutexes) =
       mutex_delete_set_pending p rest before.(os_mutexes).
 

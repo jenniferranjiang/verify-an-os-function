@@ -30,3 +30,8 @@ Pop/Push 本轮仅设计与审阅的输入及完整调用闭包见 [Pop/Push设�
 2026-11-21：Dataqueue 的 `dq_slots` 改为 `list DataqueueElem`，只记录 FIFO 有效元素；环绕分段及空闲内存留在 `dataqueue_buffer` 中。当前定义与旧证明适用状态见 [FIFO 表示修改](../.docs/Report/dataqueue/2026-11-21-FifoRepresentation/design.md)及[审阅记录](../.docs/Report/dataqueue/2026-11-21-FifoRepresentation/review.md)。
 
 2026-11-23：Dataqueue 的资源与模块不变量统一归档到 `dataqueue/DataqueueInv.v`，由 `common/CrtosInv.v` 导入。当前两段 buffer 表示及检查边界见[连续段表示说明](../.docs/Report/dataqueue/2026-11-23-SegmentRepresentation/design.md)。
+
+2026-12-02：Mutex 对齐 crtoslatest `531ac18e2`，补充任务退出时批量释放的
+`mutex/KMutexReleaseAllByHolder.v` 与通用 `pendlist/LinklistResume.v`；任务 pending
+元数据和验证布局同步更新。设计及审阅状态见
+[Mutex 最新源码设计](../.docs/Report/mutex/2026-12-02-Latest-ReleaseAll/2026-12-02-01-design.md)。

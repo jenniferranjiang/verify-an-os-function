@@ -1,5 +1,6 @@
 #ifndef CRTOS_MUTEX_CREATE_LOGIC_H
 #define CRTOS_MUTEX_CREATE_LOGIC_H
+#include "crtos_constants.h"
 /* Only logic declarations: canonical function contracts live in the src C files. */
 /*@ Import Coq Require Import CRTOS_Verify.lib.mutex.KMutexCreate */
 /*@ Import Coq Require Import CRTOS_Verify.lib.list.DoubleLinkListSpec */

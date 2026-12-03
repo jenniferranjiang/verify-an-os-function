@@ -49,6 +49,7 @@ typedef struct {
 
 int32 KMutexCreate();
 void KMutexDelete(int32 id);
+void KMutexReleaseAllByHolder(struct TaskDescriptor *task);
 int32 KMutexObtain(int32 id, int32 wait_time);
 int32 KMutexAbandon(int32 id);
 #endif
