@@ -366,7 +366,7 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 
 2. 检查 spec 的两部分。
 
-   按第 5 节检查 general spec 的行为范围与前提依据，按[场景特化规则](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)检查特化推导；按第 4 节检查所选资源接口、效果及恢复义务。不能从 os_heap 或模块 store 偷取已分离的 wf 条件。
+   按第 5 节检查 general spec 的行为范围与前提依据，按[场景特化规则](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)检查特化推导；按第 4 节检查所选资源接口、效果及恢复义务。
 
    - 内存与 ownership：`Require` 拥有 C 执行所需的全部内存，并给出足够的地址和下标条件；`Ensure`
      描述实际写入后的内存，原样返还未修改的资源。函数使用 lock、IRQ 或 shared invariant 时，按项目
