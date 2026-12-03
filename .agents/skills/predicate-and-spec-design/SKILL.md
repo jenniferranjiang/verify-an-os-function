@@ -19,6 +19,8 @@ description: 基于 OS 验证切片设计或修改模块 Rocq predicate、抽象
 
 ## 2. 分析调用上下文与资源
 
+新写或修改函数 spec 前，在当前配置的原始源码中检索该函数的被调用情况，结合函数实现归纳各调用场景的 OC/IC、对象类型、资源状态和用途，并在设计说明中记录源码依据。不能只分析当前 caller；这些调用者属于设计分析上下文，不因此纳入函数体证明范围。
+
 沿用源码分析结果，识别各函数实际访问的对象、所属模块、生命周期、资源归属及未修改部分。按后续步骤处理调用依赖，确定所需的 predicate 接口；predicate 与 spec 草案可以往返补充，不要求先一次性设计完全部 predicate。
 
 开始新写或修改 predicate 前，阅读 [Predicate 与 lemma 设计指南](references/predicate-lemma-design-guide.md)和 [Predicate 设计经验](references/predicate-experience.md)，只采用适用当前 C 形态的经验。已有定义直接复用，缺少的状态、store、抽象操作与引理等写回所属模块；系统集成遵循 [Predicate 指南第 7.4.2 节](references/predicate-lemma-design-guide.md#742-构造与扩展-os_inv)。重要定义旁写中文说明，文件中先定义、后引理与证明。
@@ -35,12 +37,14 @@ description: 基于 OS 验证切片设计或修改模块 Rocq predicate、抽象
 
 ## 5. 查找并选择 callee spec
 
-先在当前工程的 annotated C 中按函数名查找，看看这个 callee 是否已有验证工作及对应的 spec。找到后，查看已有 spec 是否适用于当前调用：当前是在临界区内还是临界区外，调用前能否满足它的前提，调用后的保证是否满足 caller 的需要。有适用的就复用；没有适用的，需要写新的spec验证，按下面的分支处理。
+禁止按照单个 caller 的场景生成函数的 general spec。General spec 应依据函数自身实现和第 2 步归纳的源码调用情况设计，描述相应调用上下文下的完整行为；当前 caller 的需求用于选择契约或派生模块化 instance，不能反过来裁剪 general 的行为范围或决定其通用前提。
+
+先在当前工程的 annotated C 中按函数名查找已有 general spec 及模块化 instance，核对其覆盖范围和来源。再检查当前调用的 OC/IC、前提和所需后置保证，选择适用契约；没有适用契约时按下面的分支处理。
 
 - **可以直接使用**：复用所选契约，按[导入规则](../os-verification-coordinator/references/project-maintenance-guide.md#32-已有-spec-的导入与语义保持)写入 caller。
 - **需要模块或场景接口，且可以从已有契约推导**：新增具名特化，记录推导义务；相同场景已有特化时直接复用。具体规则见[新增场景特化](../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)。
 - **已有契约不支持当前调用，且不能推导所需接口**：区分新增独立契约与修订原契约。前者单独承担证明义务；后者说明原spec无法使用原因，按已批准接口的变更流程处理。不能仅改名或标记特化就增加假设；确需假设新契约时遵循既有信任授权规则。
-- **没有可用契约**：从 callee 自身行为设计 general spec，并继续处理其依赖，不能只为当前 caller 写一个强前提的替代接口。
+- **没有可用契约**：先依据函数实现及源码中的被调用情况建立 general spec，再按模块需要派生具名 instance，并记录推导义务；继续处理 general 所需依赖。不能跳过 general，直接按当前 caller 场景写替代接口。
 
 选中的已有契约及可由其推导的特化，作为 `reused-spec` 边界，不递归安排其内部调用的实现证明；用户明确指定的函数体证明目标仍保留。证明缺失、Admitted 或证明模型不适配单独记录，不因此把旧契约改列本轮新增或扩大函数体范围。caller 结论须说明对未证契约的依赖。确实新写且无法从既有契约推导的函数体契约属于本轮新增目标，不能因刚写入全局目录就追认为复用边界。
 
