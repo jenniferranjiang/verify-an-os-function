@@ -38,7 +38,9 @@ Definition set_sched_member_status
     sched.(tsmCurPrio)
     sched.(tsmOriginTimeslice)
     sched.(tsmRestTimeslice)
-    sched.(tsmBitmapColumn).
+    sched.(tsmBitmapColumn)
+    sched.(tsmPendList)
+    sched.(tsmPendFlag).
 
 (** READY setter 只改变 stat 低三位所代表的语义状态。
     store_task_status 隐藏 raw 高五位；本抽象操作不额外承诺其跨调用等值。 *)
@@ -46,6 +48,20 @@ Definition set_task_desc_ready
     (desc : TaskDescriptorAbs) : TaskDescriptorAbs :=
   update_sched_member desc
     (set_sched_member_status desc.(tdSchedMember) TSK_READY).
+
+(** 等待链身份属于任务描述符；只更新这两个字段，链表节点仍由原容器拥有。 *)
+Definition set_task_desc_pending (desc : TaskDescriptorAbs) (head : addr) (flag : Z)
+    : TaskDescriptorAbs :=
+  let sched := desc.(tdSchedMember) in
+  update_sched_member desc
+    (mkTaskSchedMemberAbs sched.(tsmStat) sched.(tsmAdvanceCnt) sched.(tsmCurPrio)
+      sched.(tsmOriginTimeslice) sched.(tsmRestTimeslice) sched.(tsmBitmapColumn)
+      head flag).
+
+(** 新版 _KTaskWakeup 摘除 sched_link 后清空 pend_list/pend_flag，再置 READY。
+    不改变 exstatus、优先级、时间片或 delay 指针；不同于仅插入 ready 的 setter。 *)
+Definition set_task_desc_woken (desc : TaskDescriptorAbs) : TaskDescriptorAbs :=
+  set_task_desc_ready (set_task_desc_pending desc 0 0).
 
 (** 对应 Assign.os_assign_ready_vector；返回地址不拥有内存。 *)
 Definition assign_ready_vector_addr (sg : StableGlobalState) : addr :=
@@ -264,7 +280,7 @@ Definition ktask_unset_delay_step
        st_before.(os_delays).(delay_active_nodes) /\
      unset_linked_delay_step delay_ptr delay_data st_before st_after).
 
-(** 整批唤醒后的任务表：只更新 waiting 中已有任务的 stat/exstatus，
+(** 整批唤醒后的任务表：只更新 waiting 中已有任务的 stat/exstatus，并清空 pend_list/pend_flag，
     不创建新任务，其他描述符项和被唤醒任务的其余字段均保持。 *)
 Definition resume_all_task_map
     (T : addr -> option TaskDescriptorAbs) (waiting : list addr)
@@ -273,7 +289,7 @@ Definition resume_all_task_map
     match T task with
     | Some desc =>
         if in_dec Z.eq_dec task waiting
-        then Some (set_task_desc_ready (set_task_desc_exstatus desc (-KERROR)))
+        then Some (set_task_desc_woken (set_task_desc_exstatus desc (-KERROR)))
         else Some desc
     | None => None
     end.
@@ -313,7 +329,7 @@ Definition resume_all_delays
 (** 整批就绪插入的前后关系。fold_left 按 waiting 原顺序组合已有插入
     关系，保持 RRR 严格比较、bitmap_column 按位或及 highest 的更新。
     每次传递当前 ready，不把结果简化为集合并或排序。T 固定为原任务表：
-    唤醒只改 stat/exstatus，插入读取的优先级、时间片和掩码均不变。 *)
+    唤醒只改 stat/exstatus 与 pending metadata，插入读取的优先级、时间片和掩码均不变。 *)
 Definition resume_all_ready
     (T : addr -> option TaskDescriptorAbs) (waiting : list addr)
     (before after : OsAssignReadyVectorAbs) : Prop :=
@@ -462,7 +478,7 @@ Definition semaphore_remove_waiter_step (task : addr)
 (** 同步 VRTOS KTaskWakeupSpec 的成功转移：更新 READY、取消 Delay，
     从自持表或当前建模的 semaphore/mutex/event 等待队列摘除来源节点，
     并保持其余全局分量；msgqueue 不在此关系的当前范围内。
-    不修改 exstatus；写 -ERROR 是 LinklistResumeAll 的前一步动作。 *)
+    pend_list/pend_flag 清零；不修改 exstatus，写 -ERROR 是 LinklistResumeAll 的前一步动作。 *)
 Record ktask_wakeup_step (task : addr) (desc : TaskDescriptorAbs)
     (before after : VarGlobalState) : Prop := {
   wakeup_dataqueues : after.(os_dataqueues) = before.(os_dataqueues);
@@ -470,7 +486,7 @@ Record ktask_wakeup_step (task : addr) (desc : TaskDescriptorAbs)
     before.(os_tasks).(task_desc_map) task desc
     before.(os_assign).(assignReadyVector) after.(os_assign).(assignReadyVector);
   wakeup_task_map : after.(os_tasks).(task_desc_map) =
-    update_task_desc_map task (set_task_desc_ready desc)
+    update_task_desc_map task (set_task_desc_woken desc)
       before.(os_tasks).(task_desc_map);
   wakeup_owned : remove_found_prop task
     before.(os_tasks).(sched_owned_tasks) after.(os_tasks).(sched_owned_tasks);
@@ -505,7 +521,7 @@ Definition semaphore_pending_nodes (sem : addr) (st : VarGlobalState)
 
 (** Semaphore pend_list 的调度/Delay 效果。节点从等待链直接转入
     READY，自持列表不变。保留原有 RRR 插入和 UnSetDelay 的 N/U/L 分支；
-    desc 的 exstatus、优先级、时间片及 Delay 指针由 set_task_desc_ready
+    desc 的 exstatus、优先级、时间片及 Delay 指针由 set_task_desc_woken
     保持。Semaphore 的具体来源由 wakeup_semaphore_head 补齐；
     Mutex/Event 分量作为 frame 保持。 *)
 Record ktask_wakeup_pending_frame (task : addr) (desc : TaskDescriptorAbs)
@@ -515,7 +531,7 @@ Record ktask_wakeup_pending_frame (task : addr) (desc : TaskDescriptorAbs)
     before.(os_tasks).(task_desc_map) task desc
     before.(os_assign).(assignReadyVector) after.(os_assign).(assignReadyVector);
   pending_wakeup_task_map : after.(os_tasks).(task_desc_map) =
-    update_task_desc_map task (set_task_desc_ready desc)
+    update_task_desc_map task (set_task_desc_woken desc)
       before.(os_tasks).(task_desc_map);
   pending_wakeup_owned : after.(os_tasks).(sched_owned_tasks) =
     before.(os_tasks).(sched_owned_tasks);
@@ -565,7 +581,7 @@ Record ktask_wakeup_detached_null_step (task : addr) (desc : TaskDescriptorAbs)
     before.(os_tasks).(task_desc_map) task desc
     before.(os_assign).(assignReadyVector) after.(os_assign).(assignReadyVector);
   wakeup_detached_task_map : after.(os_tasks).(task_desc_map) =
-    update_task_desc_map task (set_task_desc_ready desc)
+    update_task_desc_map task (set_task_desc_woken desc)
       before.(os_tasks).(task_desc_map);
   wakeup_detached_owned : exists prefix suffix,
     before.(os_tasks).(sched_owned_tasks) = prefix ++ task :: suffix /\

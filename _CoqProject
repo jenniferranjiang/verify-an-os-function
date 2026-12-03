@@ -39,6 +39,8 @@ lib/delay/DelayState.v
 lib/task/ExstatusInv.v
 lib/event/KEventDelete.v
 lib/mutex/KMutexDelete.v
+lib/mutex/KMutexReleaseAllByHolder.v
+lib/pendlist/LinklistResume.v
 lib/semaphore/KSemaphoreDelete.v
 lib/delay/KTaskDelay.v
 lib/delay/KTaskDelayMem.v

@@ -62,11 +62,21 @@ Definition store_mutex (wait : addr -> addr -> Assertion)
   store_dll wait (&(p # "Mutex" ->ₛ "pend_list"))
     (map mutex_wait_node m.(mutex_pending_addrs)).
 
+(** 静态 MutexDone 的四个函数指针槽，模块级唯一拥有；稳定值由 mutex_context
+    绑定到真实函数。直接调用适配避免锁外读取，不将表资源复制到每个 mutex。 *)
+Definition store_mutex_done (sg : MutexStable) : Assertion :=
+  let p := sg.(mutex_done_ptr) in
+  &(p # "MutexDoneType" ->ₛ "MutexCreate") # Ptr |-> sg.(mutex_done_create) **
+  &(p # "MutexDoneType" ->ₛ "MutexDelete") # Ptr |-> sg.(mutex_done_delete) **
+  &(p # "MutexDoneType" ->ₛ "MutexObtain") # Ptr |-> sg.(mutex_done_obtain) **
+  &(p # "MutexDoneType" ->ₛ "MutexAbandon") # Ptr |-> sg.(mutex_done_abandon).
+
 (** 完整互斥量模块：manager唯一拥有位图、懒初始化桶及ID节点；管理DLL
     唯一拥有管理链节点及对象 payload；不依赖全局 task invariant。 *)
 Definition mutex_inv (wait : addr -> addr -> Assertion)
     (sg : MutexStable) (st : MutexState) : Assertion :=
   “ mutex_context sg ” &&
+  store_mutex_done sg **
   store_idmanager sg.(mutex_manager_stable) (mutex_manager st)
     sg.(mutex_manager_ptr) **
   store_dll (store_mutex wait) sg.(mutex_list_head)
@@ -78,6 +88,7 @@ Definition mutex_initial_memory (sg : MutexStable) : Assertion :=
   let sidm := sg.(mutex_manager_stable) in
   let manager := sg.(mutex_manager_ptr) in
   “ mutex_context sg ” &&
+  store_mutex_done sg **
   &(manager # "IdManager" ->ₛ "id_max") # UShort |-> 128 **
   &(manager # "IdManager" ->ₛ "hoffset") # UShort |-> 16 **
   &(manager # "IdManager" ->ₛ "id_map") # Ptr |-> sidm.(id_map) **

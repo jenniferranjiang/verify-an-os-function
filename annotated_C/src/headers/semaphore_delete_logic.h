@@ -29,6 +29,7 @@
 /*@ Extern Coq Record TaskSchedMemberAbs {
   tsmStat: TaskStatus; tsmAdvanceCnt: Z; tsmCurPrio: Z;
   tsmOriginTimeslice: Z; tsmRestTimeslice: Z; tsmBitmapColumn: Z;
+  tsmPendList: addr; tsmPendFlag: Z;
 } */
 /*@ Extern Coq Record TaskDescriptorAbs {
   tdSchedMember: TaskSchedMemberAbs; tdDelay: Z; tdExstatus: Z;
@@ -47,7 +48,7 @@
 /*@ Extern Coq Record TaskState {
   task_desc_map: Z -> option TaskDescriptorAbs; task_idmanager_abs: VarIdmanager;
 } */
-/*@ Extern Coq Record VarAssignAbs { assignReadyVector: OsAssignReadyVectorAbs; } */
+/*@ Extern Coq Record VarAssignAbs { assignReadyVector: OsAssignReadyVectorAbs; assignRunningTask: addr; } */
 /*@ Extern Coq Record StableGlobalState { os_task_stable: TaskStable; delay_head_ptr: Z; } */
 /*@ Extern Coq Record DelayState {
   delay_inactive_map: Z -> option TaskDelayAbs;

@@ -1,7 +1,8 @@
 #include "mutex_create_types.h"
 #include "mutex_create_logic.h"
 
-/* Fixed done.MutexCreate dispatch and debug removal: see source-analysis.md. */
+/* Fixed mutex.c::done.MutexCreate dispatch; current design and revisions:
+ * .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. */
 int32 _MutexCreate(void)
 /*@ outside_critical
     With (sg : StableGlobalState) (before : VarGlobalState) X
@@ -9,7 +10,7 @@ int32 _MutexCreate(void)
             OutsideCritical(sg, before)
     Ensure
       (exists after,
-        __return == -5 &&
+        __return == -NOMEMORY &&
         safeExec(LastSeen(after), return(__return), X) &&
         OutsideCritical(sg, after))
       ||
@@ -26,7 +27,7 @@ int32 KMutexCreate(void)
             OutsideCritical(sg, before)
     Ensure
       (exists after,
-        __return == -5 &&
+        __return == -NOMEMORY &&
         safeExec(LastSeen(after), return(__return), X) &&
         OutsideCritical(sg, after))
       ||
@@ -36,5 +37,15 @@ int32 KMutexCreate(void)
         OutsideCritical(sg, after))
  */
 {
+    /* KERNEL_STATIC_OBJECTS undefined: lifecycle guard expands to nothing. */
     return _MutexCreate() /*@ where (outside_critical) sg = sg, before = before, X = X */;
 }
+
+/* Immutable mutex.c::done, renamed to avoid other compilation units' done.
+ * Only the referenced targets are declared here; they are not body-proof targets. */
+void _MutexDelete(struct Mutex *mutex);
+int32 _MutexObtain(struct Mutex *mutex, int32 msec);
+int32 _MutexAbandon(struct Mutex *mutex);
+struct MutexDoneType MutexDone = {
+    _MutexCreate, _MutexDelete, _MutexObtain, _MutexAbandon
+};

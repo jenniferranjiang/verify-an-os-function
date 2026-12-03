@@ -36,6 +36,16 @@ x_err_t KTaskWakeup(int32 id)
        (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK &&
         ktask_wakeup_step(task, desc, before, after))) && os_inv(sg, after)
  */
+/*@ registered_suspended_ic <= wakeup_by_id_ic
+    With (sg : StableGlobalState) (before : VarGlobalState)
+      (task : Z) (desc : TaskDescriptorAbs)
+    Require id < 65536 && get_task_with_idnode_success(sg, before, id, task) &&
+      before.os_tasks.task_desc_map(task) == Some(desc) &&
+      desc.tdSchedMember.tsmStat == TSK_SUSPEND && os_inv(sg, before)
+    Ensure __return == KOK && exists after,
+      ktask_wakeup_step(task, desc, before, after) && os_inv(sg, after)
+ */
+
 /*@ detached_sched_null_delay <= wakeup_by_id_ic
     With (sg : StableGlobalState) (before : VarGlobalState)
     Require id < 65536 && ktask_wakeup_detached_null_condition(sg, before, id) &&

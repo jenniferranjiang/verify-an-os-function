@@ -3,7 +3,8 @@
 #include "mutex_create_types.h"
 #include "mutex_create_logic.h"
 
-/*@ Import Coq Require Import CRTOS_Verify.VC.mutex.MutexCreate_lib */
+/* Frame and byte-layout helpers are maintained in the global lib/CrtosInv,
+ * imported by mutex_create_logic.h; the historical VC helper is obsolete. */
 /*@ Extern Coq (MutexAbs :: *) (MutexStable :: *)
                (TaskState :: *) (TaskDescriptorAbs :: *) (option :: * => *) */
 /*@ Extern Coq MutexState := list MutexAbs */
@@ -136,7 +137,7 @@ int32 _MutexCreate(void)
             OutsideCritical(sg, before)
     Ensure
       (exists after,
-        __return == -5 &&
+        __return == -NOMEMORY &&
         safeExec(LastSeen(after), return(__return), X) &&
         OutsideCritical(sg, after))
       ||
@@ -197,7 +198,7 @@ int32 _MutexCreate(void)
         data_at(&mutex->holder, struct TaskDescriptor *, 0) *
         NodeZero(&mutex->pend_list) * NodeZero(&mutex->link) * MutexPadding(mutex)
             which implies
-            safeExec(LastSeen(st_lock), return(-5), X) &&
+            safeExec(LastSeen(st_lock), return(-NOMEMORY), X) &&
             Crtos_GTrans(st_lock, st_lock) && os_inv(sg, st_lock) * MutexRaw(mutex)
         */
         CriticalAreaUnLock(lock)

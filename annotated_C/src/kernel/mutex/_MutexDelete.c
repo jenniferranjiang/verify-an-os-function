@@ -19,19 +19,20 @@ void CriticalAreaUnLock(x_base lock)
     Ensure OutsideCritical(sg, after)
  */;
 
-/* Source-processing NULL_PARAM_CHECK model: null does not normally return. */
-inline void NULL_PARAM_CHECK_1(void *p)
-/*@ Require emp Ensure p != 0 */;
 
 x_err_t LinklistResumeAll(DoubleLinklistType *list)
 /*@ mutex_waiters_oc
     With (sg : StableGlobalState) (before : VarGlobalState) (p : addr) X
-    Require list == mutex_pending_head(p) &&
-      safeExec(LastSeen(before), abs_linklist_resume_all(sg, p), X) &&
+    Require (list == NULL_PTR ||
+      (list == mutex_pending_head(p) &&
+       safeExec(LastSeen(before), abs_linklist_resume_all(sg, p), X))) &&
       OutsideCritical(sg, before)
-    Ensure __return == KOK && exists after,
-      safeExec(LastSeen(after), return(__return), X) &&
-      OutsideCritical(sg, after)
+    Ensure
+      (list == NULL_PTR && __return == -INVALID && OutsideCritical(sg, before))
+      ||
+      (list != NULL_PTR && __return == KOK && exists after,
+        safeExec(LastSeen(after), return(__return), X) &&
+        OutsideCritical(sg, after))
  */;
 
 /* Reused-spec: root annotated_C/src/kernel/id/IdRemoveObj.c, low_level_spec. */
@@ -66,7 +67,7 @@ void DoubleLinkListRmNode(DoubleLinklistType *linklist_node)
 void x_free(void *ptr)
 /*@ mutex_object Require MutexRaw(ptr) Ensure emp */;
 
-/* Conditional trial scope A1--A3; no public ghost ID. */
+/* Pointer-based API; non-null observation checks remain in the abstract program. */
 void _MutexDelete(struct Mutex *mutex)
 /*@ outside_critical
     With (sg : StableGlobalState) (before : VarGlobalState) X
@@ -76,13 +77,11 @@ void _MutexDelete(struct Mutex *mutex)
       safeExec(LastSeen(after), return(tt), X) &&
       OutsideCritical(sg, after)
  */
-/*@ null_only
-    Require mutex == 0 && emp
-    Ensure 0 == 1 && emp
- */
 {
     x_base lock = 0;
-    NULL_PARAM_CHECK_1(mutex);
+    /* NULL_PARAM_CHECK: diagnostic/test counter omitted by source-processing rule. */
+    if (mutex == NONE)
+        return;
     LinklistResumeAll(&mutex->pend_list) /*@ where (mutex_waiters_oc) sg = sg, p = mutex */;
     lock = CriticalAreaLock();
     IdRemoveObj(&k_mutex_id_manager, mutex->id.id) /*@ where (low_level_spec) */;

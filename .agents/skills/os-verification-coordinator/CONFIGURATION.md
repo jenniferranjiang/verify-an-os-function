@@ -34,7 +34,7 @@ Agent 可以为当前验证环境增量修改 workspace 内的 `CONFIGURE`、Mak
 | `annotated_c_dir` | 可选，annotated C 目录；为空时扫描根 `annotatedc/`、`annotated_C/`。都有且用途不明确时询问；都没有时新建 `annotatedc/`。 |
 | `references.vrtos`、`references.crtos_verify`、`references.los_verify` | 可选参考根目录，未填写或不可用时说明并跳过，不阻塞验证；实际导入成为构建依赖时须确认该依赖可用。 |
 
-目录扫描、沿用现有结构及验证过程中的编译检查见[工程组织与维护指南](references/project-maintenance-guide.md#路径配置与目录发现)。
+目录扫描、沿用现有结构及验证过程中的编译检查见[工程组织与维护指南](references/project-maintenance-guide.md#13-目录命名与路径配置)。
 
 ## 用户源码处理规则
 
@@ -66,7 +66,7 @@ Predicate/spec 设计与审阅前读取适用文件，只对符合适用条件�
 
 ## Rocq 编译配置
 
-根 `_CoqProject` 与根Makefile统一管理全局 `lib/` 和 `VC/` 输入，设计、实现和编辑器使用相同配置。文件直接在所属全局目录维护，已有定义在原位置增量修改，沿用项目的逻辑前缀和根构建入口，见[全局工作区规则](references/project-maintenance-guide.md#全局工作区与依赖维护)。
+根 `_CoqProject` 与根Makefile统一管理全局 `lib/` 和 `VC/` 输入，设计、实现和编辑器使用相同配置。文件直接在所属全局目录维护，已有定义在原位置增量修改，沿用项目的逻辑前缀和根构建入口，见[全局工作区规则](references/project-maintenance-guide.md#52-共享修改的依赖传播与结论失效)。
 
 共享接口变动时同步必要imports与使用处，编译本轮目标及受影响依赖，不混用绑定旧定义的缓存；依赖一致性随当前改动处理。外部QCP基础库仍按配置直接引用。QCP的main-root/workspace都指向验证工程根目录，输入和VC输出明确限定本轮目标。
 

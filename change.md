@@ -1,0 +1,40 @@
+1201
+
+对于同一个函数如果有ocic两个版本的话，应该增加两个文件命名为文件名oc和文件名ic而不是作为宏写在同一个文件中。但是对于临界区内/临界区外的函数也可以有多个spec。
+对于这些不同的spec，不要从caller角度给比较强前提，而是从被调用函数自身行为给出较弱前提。以osinv为标准，如果能保证osinv且还没有一个general的版本，先做一个基于osinv的spec，osinv之外的条件尽量弱。
+如果两个spec之间没有蕴含关系，写两个不同的文件（？）如果有蕴含关系，可以从general的spec derive出不同模块（不同instance）的spec，但也不要太弱，比如当前dataqueue里面调用的semaphoredelete函数只满足了dataqueue里面调用的要求条件太强了，只是证明这个函数没有太大意义，还是不同模块吧。比如说你可以去看vrtos中不同的ipc对象都有pendlist，他们都调用linklistsuspend linklistresume，我们有一个general的版本 导出特定的版本。看看我们怎么改相应的skill，并可以增加这个对应例子。
+
+对于semaphoreobtain，首先我们上次修改的时候指出现在abstract program拆得太开了semaphore_obtain_after_locked 没必要写这个 可以写在abssemaphoreobtain里面，monad本质上就是做这些原子操作 没必要这么拆开 。有一个可以参考的例子，就是在vrtos中有一个_eventprocess函数，和这个当前函数是类似的，先进入临界区然后有特殊情况退出临界区 最后再推出。我们可以参考event_process_locked的定义，通过定义inductive的eventprocessaction来描述。你学到了什么，打算怎么改哪里或者增加哪里的spec，可以增加对应例子。
+
+1.还有一个也是上次提到过的问题，就是说在semaphore_obtain_entry 写了asserts需要满足的条件，我固然是写了你可以使用assertss，但这个asserts的条件实在太多，其实是可以被进入临界区中后过程中调用的函数满足的。我希望你可以按照我的要求，授权你加强加锁入临界区的保证条件：
+采取折中的办法（记录于项目的sourceprocess还是哪里当中，我们应该是有一个地方放一些妥协的证明的），加强入临界区加锁的保证条件：
+
+c
+x_base CriticalAreaLock(void)
+/*@ ordinary
+    With (sg : StableGlobalState) (before : VarGlobalState)
+    Require OutsideCritical(sg, before)
+    Ensure exists observed,
+        Crtos_RTrans(before, observed) &&
+        "the status of os_running_task is RUNNING" &&
+        InsideCritical(sg, observed) * os_inv(sg, observed)
+*/;
+并由此得知msgqueue.c的LinklistSuspend调用可以成功suspend，从而简化assert S中对task->delay的要求。
+
+（抢占并发并不意味着随意交错执行）。系统出让执行权，可以是主动出让执行权进行主动调度也可以是因为中断触发抢占，系统都会进行上下文切换，assign.c中的两处执行权切换都会将os_running_task设置为RUNNING状态，所以你没有必要考虑你说的反例：
+_SuspendKTask 将当前任务设为_SUSPEND
+后解锁并返回，后续切换到其他任务执行没有做os_running_task的调整。
+
+所以对于_MsgQueueRecv中函数调用suspendktask，可以保证runningtask是running状态，而unsetdelay最后保证要么空节点要么脱链
+在执行linklistsuspend之后可以保证runningtask是running状态，然后后面ktasksetdelay需要用到linklistsuspend的后条件
+你学到了什么，觉得应该放在skill中哪里，希望修改一下之前提到这个的地方，并增加对应例子
+
+
+2.同时在写asserts的时候，你有的时候容易写出较弱条件，比如说_MsgQueueRecv我们需要进入临界区的时候保证task已经published，进入临界区之后就已经需要保证，而不是在while之后推出->exastatus，这个不是由while保证的。
+
+1203
+1.我们之前关于spec复用的那一部分写的并不好，特别是在predicate-and-spec-design/SKILL.md里面已有 spec 复用与文件组织的这一部分。我们说已有 spec 应导入 caller，不应该在这个skill里面分开写，一个一个标题需要注意这样，其实我们应该写我们做验证的时候有一个workflow，在什么阶段判断什么东西。其实整个skill也可以按照这个写法重构一下。比如说验证一个函数的时候，我们需要处理内部calleespec，如果callee函数已经经过验证，那么就有一个spec，判断这里的上下文条件是否符合这个spec，如果符合就按照已有skill写法导入，如果不符合就按照我们之前提到的关于新增场景特化等来进行组织。但是我感觉我们现在写复用写在了很多地方，太重复了，要么放在skill里面要么放在projectmaintenance里面，你和我讨论一下是不是也可以和general的spec那个描述写在一起。就是关于在workflow里面什么判断都可以放在skill里面，不用放在guide里面，然后具体的规则可以放在projectmaintenance里面，但我没那么确定，我觉得specguide里面5可以保留，然后4.0，4.1,4.2,4.3应该放在那里我们需要讨论一下，不要再重复了
+
+2.关于specguide里面在临界区内更新这一节，首先你重复地说了临界区内函数入口能提供、出口能恢复 os_inv 且没有 general spec 时，先建立基于它的 general spec；否则按实际行为复用已有 general spec 或用局部 predicate 描述相应资源和状态变化这种话都不需要重新写一遍啊，然后关于临界区内的函数，我们需要重新描述一下skill。包括这个4.4这一节 我觉得也可以稍微改一改，lock函数的部分实际上是给定的。我们是不是其实只需要写临界区内外这两种情况，然后对于临界区内的函数，如果临界区内的函数满足osinv，我们就写一个满足osinv的spec即可，如果不满足，分为两种情况，1）如果这个函数调用到多个模块中的各种元素，比如说checktaskdelay是在临界区内调用的isr，它里面的ktasktimeout用到了readyvector，task这两个模块。我们可以参考vrtos里面中的osheap，去除wellfounded的条件，给出一个更弱的osheap，来进行证明2）如果这个函数只是在一个模块内部的调用的话，那我们直接采用store谓词就可以来描述。
+
+- 请在修改相关表述的时候，不要通过路径链接的方式引用vrtos中的要求（也就是不要提及或绑定到vrtos），而应当将其中的要求在本项目维护的新技能中直接用文字描述出来，以保证本项目skills本身的独立性。

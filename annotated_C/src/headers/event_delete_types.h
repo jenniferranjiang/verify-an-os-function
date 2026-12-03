@@ -42,7 +42,9 @@ typedef struct TaskBaseInfo TaskBaseInfoType;
 struct TaskDyncSchedMember {
     uint8 stat; uint8 advance_cnt; uint8 cur_prio;
     x_ubase origin_timeslice; x_ubase rest_timeslice;
-    DoubleLinklistType sched_link; uint32 bitmap_column; DelayType delay;
+    DoubleLinklistType sched_link;
+    DoubleLinklistType *pend_list;
+    uint8 pend_flag; uint32 bitmap_column; DelayType delay;
 };
 typedef struct TaskDyncSchedMember TaskDyncSchedMembeType;
 struct KTaskDone;

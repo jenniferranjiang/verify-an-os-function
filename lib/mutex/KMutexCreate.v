@@ -1,5 +1,5 @@
 Require Import Coq.ZArith.ZArith Coq.Lists.List.
-Require Export CRTOS_Verify.lib.common.CrtosInv.
+Require Export CRTOS_Verify.lib.common.CrtosInv CRTOS_Verify.lib.common.CrtosConstants.
 From MonadLib.MonadErr Require Export MonadErrBasic monadesafe_lib.
 Import ListNotations IDNode MonadErr.
 Local Open Scope Z_scope.
@@ -12,7 +12,7 @@ Definition abs_mutex_create_locked (sg : StableGlobalState)
   {| nrm := fun before result after =>
        let sidm := sg.(os_mutex_stable).(mutex_manager_stable) in
        let idm := mutex_manager before.(os_mutexes) in
-       (result = -5 /\ after = before) \/
+       (result = -NOMEMORY /\ after = before) \/
        (exists p,
          p <> 0 /\ addr_aligned p 4 /\
          ~ In p (map mutex_addr before.(os_mutexes)) /\
@@ -24,7 +24,7 @@ Definition abs_mutex_create_locked (sg : StableGlobalState)
     不使用“失败必满”或保证分配成功的额外前提。 *)
 Definition abs_mutex_create (sg : StableGlobalState)
     : program (VarGlobalState -> Prop) Z :=
-  choice (MonadErr.ret (-5))
+  choice (MonadErr.ret (-NOMEMORY))
     (task_atomic_cmd (abs_mutex_create_locked sg)).
 
 Check @safeExec.

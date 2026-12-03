@@ -55,7 +55,7 @@ Definition abs_mutex_lookup_locked (id : Z)
 Definition abs_linklist_resume_all_locked (p : addr)
     : program VarGlobalState Z :=
   {| nrm := fun before result after =>
-       result = 0 /\ mutex_delete_resume_all_step p before after;
+       result = KOK /\ mutex_delete_resume_all_step p before after;
      err := fun _ => False |}.
 
 (** _MutexDelete 第二个临界区的注销效果；公开 target 只有 p。 *)
@@ -74,17 +74,17 @@ Definition abs_linklist_resume_all (sg : StableGlobalState) (p : addr)
   assertS (mutex_resume_entry_condition sg p) ;;
   task_atomic_cmd (abs_linklist_resume_all_locked p).
 
-(** 两段真实临界区依 C 顺序组合。目标存活与第二段 pending 仍空作为
+(** 新版 NULL 输入直接返回且不取锁；非空时两段真实临界区依 C 顺序组合。目标存活与第二段 pending 仍空作为
     program 的 checked 条件交给 safeExec，不添加新锁语义或 env 参数。
     已批准 A1--A3 尚需连接到允许的观察集合，不能用文字批准代替此证明。
     注销产生的 MutexRaw 由空间接口交给 x_free，纯状态无需记录已释放内存。 *)
 Definition abs_mutex_delete (sg : StableGlobalState) (p : addr)
     : program (VarGlobalState -> Prop) unit :=
-  assume!! (p <> 0) ;;
-  abs_linklist_resume_all sg p ;;
-  assertS (mutex_detach_entry_condition sg p) ;;
-  task_atomic_cmd (abs_mutex_detach_locked p) ;;
-  ret tt.
+  IF (p = NULL_PTR) (ret tt)
+    (abs_linklist_resume_all sg p ;;
+     assertS (mutex_detach_entry_condition sg p) ;;
+     task_atomic_cmd (abs_mutex_detach_locked p) ;;
+     ret tt).
 
 (**
   KMutexDelete 的公开 id 行为。负值不取锁；非负值按 uint16 查询；

@@ -84,22 +84,23 @@ Record task_world_wf (st : VarGlobalState) : Prop := {
 
 (**
   [store_task_descriptor_padding task] 拥有当前 32 位 TaskDescriptor 布局
-  中由创建时清零并保持不变的三段填充字节，不涉及独立嵌入链表节点。
+  中由创建时清零并保持不变的四段填充字节，不涉及独立嵌入链表节点。
 *)
 Definition store_task_descriptor_padding (task : addr) : Assertion :=
   CharArray.full (task + 7) 1 (repeat_Z 0 1) **
-  CharArray.full (task + 73) 3 (repeat_Z 0 3) **
-  CharArray.full (task + 106) 2 (repeat_Z 0 2).
+  CharArray.full (task + 29) 3 (repeat_Z 0 3) **
+  CharArray.full (task + 81) 3 (repeat_Z 0 3) **
+  CharArray.full (task + 114) 2 (repeat_Z 0 2).
 
 (**
   [store_task_descriptor task desc] 直接拥有 descriptor 主体字段及全部
-  六个 sched 标量：stat、advance_cnt、cur_prio、origin_timeslice、
-  rest_timeslice、bitmap_column。task 是任务基址，desc 是字段的唯一
+  八个 sched 字段：stat、advance_cnt、cur_prio、origin_timeslice、
+  rest_timeslice、bitmap_column、pend_list、pend_flag。task 是任务基址，desc 是字段的唯一
   抽象值；INIT/READY/RUNNING/SUSPEND/CLOSE 均使用同一个 map cell。
 
   完整所有权不依赖局部取字段时使用的补集谓词。不拥有 sched_link、
   task->link、task->id 或外部分配任务栈；队列移动只转移 sched_link
-  的两个指针槽，六个标量始终由 task_inv 内的本谓词提供。
+  的两个指针槽，八个字段始终由 task_inv 内的本谓词提供。
 *)
 Definition store_task_descriptor
     (task : addr) (desc : TaskDescriptorAbs) : Assertion :=
@@ -139,7 +140,7 @@ Definition store_owned_sched_nodes
 
 (**
   [store_published_task task desc] 是 descriptor map 的完整 cell：
-  descriptor 主体（含六标量）与独立任务栈，不拥有任何 sched_link。
+  descriptor 主体（含八个调度字段）与独立任务栈，不拥有任何 sched_link。
   参数 task 是动态分配任务基址，desc 同时保存字段值和栈图像。
   对齐、stack-point 边界以及栈图像的所有权沿用原已发布任务条件；
   INIT/READY/RUNNING/SUSPEND/CLOSE 的区别不影响这些字段的查找方式。
@@ -206,7 +207,7 @@ Definition task_inv (sg : StableGlobalState) (st : VarGlobalState) : Assertion :
 (**
   可复用的调度 payload：link/task 是两个不同地址，T 是共享的纯 map。
   此 payload 只给出 map、节点和状态的纯关联，不拥有 sched 标量；
-  所有状态的六标量统一由 task_inv.store_task_descriptor 拥有，真实 DLL
+  所有状态的八个调度字段统一由 task_inv.store_task_descriptor 拥有，真实 DLL
   或自环谓词另拥有 node_prev/next。
   状态检查只使用 TaskStatus 构造子，不约束表示层 stat 的高五位。
 *)

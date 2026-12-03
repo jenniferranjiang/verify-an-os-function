@@ -79,7 +79,9 @@ struct TaskDyncSchedMember {
 #endif
 #endif
 
-    DoubleLinklistType  sched_link; ///< task sched list
+    DoubleLinklistType  sched_link;
+    DoubleLinklistType *pend_list;
+    uint8 pend_flag; ///< task sched list
 #if KTASK_PRIORITY_MAX > 32
     uint8               bitmap_offset;
     uint8               bitmap_row;

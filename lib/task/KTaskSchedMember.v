@@ -35,10 +35,10 @@ Definition has_permission_sched_link
 
   参数：
   - [sched_link]：外围结构中 [sched_link] 字段的地址；
-  - [sched_info]：六个非链表、非 [delay] 调度字段的抽象值。
+  - [sched_info]：八个非链表、非 [delay] 调度字段的抽象值。
 
   该谓词拥有 [stat]、[advance_cnt]、[cur_prio]、
-  [origin_timeslice]、[rest_timeslice] 和 [bitmap_column]。当前 32 位
+  [origin_timeslice]、[rest_timeslice] 、[bitmap_column]、[pend_list] 和 [pend_flag]。当前 32 位
   验证模型按照项目已有约定，用 [UInt] 描述两个 [x_ubase] 时间片字段。
   它不拥有 [sched_link.node_prev/node_next]，也完全不拥有 [delay]。
   方案2在所有任务状态下都由 [store_task_descriptor] 持有本谓词；
@@ -68,7 +68,11 @@ Definition store_task_sched_member
       # UInt |-> sched_info.(tsmRestTimeslice) **
     &(task # "TaskDescriptor" ->ₛ
       "task_dync_sched_member" .ₛ "bitmap_column")
-      # UInt |-> sched_info.(tsmBitmapColumn).
+      # UInt |-> sched_info.(tsmBitmapColumn) **
+    &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_list")
+      # Ptr |-> sched_info.(tsmPendList) **
+    &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_flag")
+      # UChar |-> sched_info.(tsmPendFlag).
 
 (**
   [has_permission_task_sched_member task old_stat] 汇总
@@ -110,4 +114,8 @@ Definition has_permission_task_sched_member
   &(task # "TaskDescriptor" ->ₛ
     "task_dync_sched_member" .ₛ "bitmap_column")
     # UInt |->_ **
+  &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_list")
+    # Ptr |->_ **
+  &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_flag")
+    # UChar |->_ **
   has_permission_sched_link task.
