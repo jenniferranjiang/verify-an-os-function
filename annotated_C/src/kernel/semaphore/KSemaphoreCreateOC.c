@@ -1,4 +1,4 @@
-/* OC verification slice of KSemaphoreCreate; paired with KSemaphoreCreateic.c.
+/* OC verification slice of KSemaphoreCreate; paired with KSemaphoreCreateIC.c.
  * Retains the original critical-region entry/exit and OC contract.
  */
 #include "crtos_constants.h"

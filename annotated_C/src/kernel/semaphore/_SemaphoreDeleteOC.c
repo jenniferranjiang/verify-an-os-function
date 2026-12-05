@@ -1,4 +1,4 @@
-/* OC verification slice of _SemaphoreDelete; paired with _SemaphoreDeleteic.c.
+/* OC verification slice of _SemaphoreDelete; paired with _SemaphoreDeleteIC.c.
  * Retains the original critical-region entry/exit and OC contract.
  */
 #include "crtos_constants.h"

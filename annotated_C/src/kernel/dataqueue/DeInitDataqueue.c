@@ -27,7 +27,7 @@ void x_free(void *p)
     Ensure emp
 */;
 
-/* Source: semaphore/KSemaphoreDeleteic.c; the general contract accepts
+/* Source: semaphore/KSemaphoreDeleteIC.c; the general contract accepts
  * nonempty pending lists and preserves the required reference condition. */
 void KSemaphoreDelete(int32 id)
 /*@ general_ic

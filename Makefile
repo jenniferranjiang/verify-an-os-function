@@ -59,6 +59,7 @@ lib_FILES = \
 	mutex/KMutexDelete.v \
 	mutex/KMutexReleaseAllByHolder.v \
 	pendlist/LinklistResume.v \
+	pendlist/LinklistResumeAll.v \
 	semaphore/KSemaphoreDelete.v \
 	delay/KTaskDelay.v \
 	delay/KTaskDelayMem.v \

@@ -1,6 +1,6 @@
 # Spec 编写指南
 
-本指南说明契约的语义与表达方法；调用闭包、复用选择及 OC/IC 判断按 [设计流程](../SKILL.md#3-确定验证范围)执行，文件和版本按[工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#32-已有-spec-的导入与语义保持)组织。正式契约使用当前 predicate revision 提供的状态、资源、抽象操作与临界区协议。
+本指南说明契约的语义与表达方法；调用闭包、复用选择及 OC/IC 判断按 [设计流程](../SKILL.md#2-确定验证范围与调用依赖)执行，文件和版本按[工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#32-已有-spec-的导入与语义保持)组织。正式契约使用当前 predicate revision 提供的状态、资源、抽象操作与临界区协议。
 
 Spec 是验证前写出的正式目标，不是验证结果：它规定调用所需资源、返回或非终止路径、abstract effect、
 具体内存 ownership 与值/结构的前后态、ownership 转移以及 frame；后续 proof 才证明 C 实现满足该 spec。
@@ -277,7 +277,7 @@ invariant 的交接点，必须恢复相应状态的 invariant。对于创建和
 
 验证闭包在设计流程中确定，因此展开新的可达函数时可能发现 predicate 层缺少对象表示、局部
 ownership view、更新后的恢复接口或创建/删除过程的中间状态。遇到这种情况应暂停当前 spec，退回
-`slice-design` 补齐相应 predicate 和引理接口，再继续写 spec；不得把缺失抽象改写成一串裸 `store`。如果被修改的 predicate
+predicate 设计步骤补齐相应 predicate 和引理接口，再继续写 spec；不得把缺失抽象改写成一串裸 `store`。如果被修改的 predicate
 revision 已经 `review-passed`，将其标记为 `invalidated`，固定新 revision 并重新完成 predicate review，
 之后才能进入 spec review。
 
@@ -312,16 +312,17 @@ program、总状态提升或协议已表达的 effect 无需重复；未表达�
 
 ### 4.2 临界区内函数
 
-一个函数在临界区内被调用，或者被无中断嵌套的 ISR 调用时，若前状态或后状态不满足 `os_inv`，称为中间态函数。中间态函数按被调用时的情况区分，而不是按函数本身的实现；同一函数可以有不同的调用情况。根据当前调用情况及实际操作的资源编写 spec：
+函数在临界区内被调用，或者被无中断嵌套的 ISR 调用时，如果入口能提供、出口能恢复 `os_inv`，使用基于 `os_inv` 的 spec，并描述实际操作结果。
 
-- 入口能提供、出口能恢复 `os_inv`：使用基于 `os_inv` 的 spec，并描述实际操作结果。
-- 不满足完整 `os_inv`，且操作跨越多个模块：将 `os_inv` 中的 `wf` 条件与内存资源分离，构造较弱的 `os_heap`，用它描述函数的前后态及跨模块更新。
-- 不满足完整 `os_inv`，且只操作单个模块内部资源：直接使用该模块的 store 谓词描述对象、字段和结构变化，其余资源由 caller frame 保留。
+若前状态或后状态不满足 `os_inv`，则称为中间态函数。是否属于中间态函数按调用时的上下文区分，同一函数可以有不同的调用情况。中间态函数根据实际操作的资源编写 spec：
+
+- 操作跨越多个模块：将 `os_inv` 中的 `wf` 条件与内存资源分离，构造较弱的 `os_heap`，用它描述函数的前后态及跨模块更新。
+- 只操作单个模块内部资源：直接使用该模块的 store 谓词描述对象、字段和结构变化，其余资源由 caller frame 保留。
 
 例如，一个临界区内函数同时更新 task 的任务字段和 readyvector 的就绪队列、bitmap，就属于跨模块操作。如果该函数入口或出口不满足相关 `wf` 条件，便使用 `os_heap` 描述这些模块的资源及前后状态变化。如果只更新task相关字段，只需直接使用该模块的 store 谓词描述即可。
 
-`os_heap` 的构造方法见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为临界区内操作构造-os_heap)。
-使用 `os_heap` 时，配合相应纯条件描述函数行为，条件的设计方法见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为临界区内操作构造-os_heap)。
+`os_heap` 的构造方法见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为中间态函数构造-os_heap)。
+使用 `os_heap` 时，配合相应纯条件描述函数行为，条件的设计方法见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为中间态函数构造-os_heap)。
 
 无论使用 `os_inv`、`os_heap` 还是模块 store 谓词，spec 都应明确操作前后的状态变化及未修改部分。操作需要的事实尚未由所用谓词保证时，将必要条件写入前提。
 
@@ -331,8 +332,9 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 
 ## 5. 覆盖所有结果路径
 
-主规格应覆盖函数支持的成功、失败和早返回路径，包括 NULL、非法参数、空容器、
-未命中等情况，按实际行为在契约或 abstract program 中表达。各分支只要求其实际
+函数的 general 契约可以由多个具名 spec 共同组成，整体应覆盖函数支持的成功、失败和早返回路径，包括 NULL、非法参数、空容器、
+未命中等情况，按实际行为在契约或 abstract program 中表达。但如果
+函数入口判空时，默认分别提供 Require 指针非空和指针为空的两个 spec，各自描述对应路径的资源与行为，由 caller 根据上下文选择。其他情况各分支只要求其实际
 需要的资源；无访问的早返回路径不应被其他路径的对象权限要求排除，并应明确
 返回值、状态变化及调用者资源的保持。
 
@@ -342,9 +344,6 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 - 目标 module 的 new state 与未修改 module 的保持；
 - caller resources 和项目协议资源是否恢复；
 - 合法前态至少存在一个 transition，避免 partial-correctness 真空成立。
-
-读取型 API 同样需要 load ownership，但 abstract state 可以保持不变。初始化函数从 initialization ownership
-建立 `OS_inv(initial)`，不能假装入口已有运行时 invariant。
 
 ## 6. Spec 审阅
 
@@ -356,8 +355,8 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 
 1. 检查验证范围。
    从适配后的目标函数重新扫描当前配置下保留的调用、dispatch 和宏处理结果。模型/API 边界核对
-   《源代码处理》的适用规则、contract 及结论限制，不要求递归被替换部分的原始内部调用。
-   按 [SKILL 的闭包检查](../SKILL.md#7-闭包检查与审阅准备)核对本轮目标和边界分类，按工程维护指南检查 canonical 输入、caller 声明和来源版本。
+   配置 `trust_base` 指向的 trustbase 条目、contract 及结论限制，并按《源代码处理》核对具体适配，不要求递归被替换部分的原始内部调用。
+   按 [SKILL 的闭包检查](../SKILL.md#6-闭包检查与审阅准备)核对本轮目标和边界分类，按工程维护指南检查 canonical 输入、caller 声明和来源版本。
    除文档规定且适用的适配外，切片提取和调用归一不能改变原 C 的控制流、返回值或副作用；
 
    调用者使用的 callee spec，必须与被调用函数对应的 spec 一致。对本轮需要证明的函数，必须验证其函数体满足 spec，不能仅凭声明上的 spec 就认定验证完成。复用的原 contract 保持语义；新增特化须检查原 spec 到特化的推导、调用点前提的依据及资源重组，不能把未证明的特化当成已验证保证。
@@ -384,4 +383,4 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 4. 给出审阅结论。
    适用检查通过且没有影响正确性的未解决问题时，将该 spec 版本标为 `review-passed`；需要修复时标为 `needs-fix`。
 
-审阅记录注明被审阅的文件和版本、结论，以及发现的问题和对应位置。写法见 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)，审阅与复查规则见对应阶段的 [审阅与交接步骤](../SKILL.md#8-审阅与交接)。Predicate 和 spec 均通过审阅后，请用户确认对应版本。
+审阅记录注明被审阅的文件和版本、结论，以及发现的问题和对应位置。写法见 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)，审阅与复查规则见对应阶段的 [审阅与交接步骤](../SKILL.md#7-审阅与交接)。Predicate 和 spec 均通过审阅后，请用户确认对应版本。

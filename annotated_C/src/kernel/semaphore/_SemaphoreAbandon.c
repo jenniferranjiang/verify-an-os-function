@@ -107,7 +107,7 @@ int IsDoubleLinkListEmpty(const DoubleLinklistType *linklist)
 x_err_t LinklistResume(DoubleLinklistType *list)
 /*@ semaphore_head_ic
     With (sg : StableGlobalState) (before : VarGlobalState) (sem : Z) (waiting : list Z)
-    Require list == semaphore_pending_head(sem) && waiting != nil &&
+    Require list != NULL_PTR && list == semaphore_pending_head(sem) && waiting != nil &&
       semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) && os_inv(sg, before)
     Ensure __return == KOK && exists after, semaphore_resume_head_effect(sem, before, after) && os_inv(sg, after)
  */;

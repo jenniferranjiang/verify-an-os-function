@@ -57,7 +57,7 @@ ABI增量经独立predicate/spec审阅通过，revision map-abi-20261117-r1；ca
 | PushDataqueue | 第二阶段次目标 | 同上 | 未启动；无final-check | 须在Pop后推进，复用统一接口 | [修复说明](source-changes.md) |
 | IdInsertObj / IdGetObj / IdRemoveObj | reused-spec边界 | 沿用已审阅caller-local导入契约 | 本轮不证明、不生成其VC | 依赖契约，不计已证明或trusted | [设计及来源](design.md) |
 | InitDoubleLinkList / DoubleLinkListInsertNodeAfter / IsDoubleLinkListEmpty / DoubleLinkListRmNode / LinklistResumeAll | reused-spec边界 | 沿用已审阅契约 | 本轮不证明其body | 旧证明状态不改变边界，不声明整个调用链已证 | [设计及来源](design.md) |
-| CriticalAreaLock / CriticalAreaUnLock / DisableLocalInterrupt / EnableLocalInterrupt | 既有可信边界 | 沿用既有授权契约 | 不作为本轮新证明 | 非SMP ILP32资源交接、原样恢复保存值；无硬件IRQ证明 | [TrustBase](../../../../.agents/skills/verify-an-os-function/references/TrustBase.md)、[context](context.md) |
+| CriticalAreaLock / CriticalAreaUnLock / DisableLocalInterrupt / EnableLocalInterrupt | 既有可信边界 | 沿用既有授权契约 | 不作为本轮新证明 | 非SMP ILP32资源交接、原样恢复保存值；无硬件IRQ证明 | 历史 TrustBase（见本文迁移说明）、[context](context.md) |
 | x_malloc / x_free / memset / CONTAINER_OF模型 | 既定模型/API或已授权trusted | 沿用各caller既定契约 | 不计本轮实现证明 | 按TrustBase及源码处理规则适用，不扩大边界 | [设计](design.md) |
 
 
@@ -78,3 +78,7 @@ DeInit恢复后进展：owned_buffer_view、irq_observation、free_branch_projec
 共享header兼容：另一窗口只新增PopPush设计库，原共享lib未改；dataqueue.h的新增操作词汇/import已按CRTOS_DATAQUEUE_WITH_OPERATIONS条件启用，Pop/Push两caller定义宏。GCC预处理formal文本与修改前一致，第一阶段不再受无关import影响，相关第二阶段review/context附了更新hash和非语义检查。
 
 QCP本地适配已审计并收窄：移除非路径unfreeze/resume扩展与额外时间戳门禁，当前生成参数保持一致，详见[adapter-audit.md](adapter-audit.md)。
+
+### 信任说明文件迁移
+
+本报告引用的是审阅时旧 skill 内的 TrustBase，该旧文件已移除。当前信任基础统一维护于 [trustbase.md](../../../../.agents/trustbase.md)，新任务按当前配置核对适用条目；此链接仅提供现行入口，不表示旧报告中的所有信任项已迁入或自动获准用于当前任务。历史证明结论仍以当时的输入和授权为准。

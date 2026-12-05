@@ -41,5 +41,4 @@ annotated_C/dep/
 /Ubiquitous/
 /APP_Framework/
 
-# User-specific verification paths; share config.example.json instead.
-/.agents/verify-os.config.json
+# Verification settings use workspace-relative paths and are versioned.

@@ -57,15 +57,25 @@ x_err_t KTaskWakeup(int32 id)
 x_err_t LinklistResume(DoubleLinklistType *list)
 /*@ general_ic
     With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z)
-    Require (list == 0 || (waiting != nil &&
-      linklist_pending_nodes(list, before, waiting))) && os_inv(sg, before)
-    Ensure (list == 0 && __return == -INVALID && os_inv(sg, before)) ||
-      (list != 0 && __return == KOK && exists after,
-        linklist_resume_head_effect(list, before, after) && os_inv(sg, after))
+    Require list != NULL_PTR && waiting != nil &&
+      linklist_pending_nodes(list, before, waiting) && os_inv(sg, before)
+    Ensure __return == KOK && exists after,
+      linklist_resume_head_effect(list, before, after) && os_inv(sg, after)
+ */
+/*@ null_ic
+    Require list == NULL_PTR && emp
+    Ensure __return == -INVALID && emp
+ */
+/*@ mutex_head_ic <= general_ic
+    With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z) (mutex : addr)
+    Require list != NULL_PTR && list == mutex_pending_head(mutex) &&
+      waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before)
+    Ensure __return == KOK && exists after,
+      linklist_resume_head_effect(list, before, after) && os_inv(sg, after)
  */
 /*@ semaphore_head_ic <= general_ic
     With (sg : StableGlobalState) (before : VarGlobalState) (sem : Z) (waiting : list Z)
-    Require list == semaphore_pending_head(sem) && waiting != nil &&
+    Require list != NULL_PTR && list == semaphore_pending_head(sem) && waiting != nil &&
       semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) && os_inv(sg, before)
     Ensure __return == KOK && exists after, semaphore_resume_head_effect(sem, before, after) && os_inv(sg, after)
  */

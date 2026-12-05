@@ -42,117 +42,11 @@ description: 编排 CRTOS 等非 SMP OS 函数验证：按项目 AGENTS.md 串�
 
 ## 通用验证约束
 
-### 证明的妥协
-
-本节集中记录项目已经接受的证明建模妥协，供源码处理、predicate/spec 设计、
-审阅及报告共同引用。采用某条妥协时，记录其编号及实际适用范围。
-用户已有授权持续有效；新增或扩大信任假设须有明确用户授权，不能仅因证明困难自行加入。
-
-每条记录说明：妥协内容、采用原因、适用范围、授权依据、对结论的限制及落地状态。
-区分可信契约、审阅例外和已证明性质；记录被接受不表示代码已经接入或函数体已证明。
-普通等价源码转换仍由源码处理指南维护，具体实现证明状态由相应验证报告维护。
-
-#### PC-001：宽松 rely 下的 assertS 观察条件
-
-- **内容与原因：** 非 SMP 的共享 critical protocol 使用 `Rely=True`，候选观察
-  集合可能过宽。允许用原生 `assertS` 检查候选 observed 的必要入口条件，由
-  `safeExec` 承担检查；接受这些全称条件可能比实际执行轨迹所需更强的建模方式。
-- **授权依据：** 沿用既有用户授权及默认审阅白名单 001，不扩大其范围。
-- **审阅限制：** 正常调用上的可满足性、非真空性尚未证明，本身不作为该条的
-  审阅 blocker；这不等于证明了真实调用可行性，也不免除 VC 义务或新增信任公理。
-- **使用边界：** entry 只承担必要且未由上下文、Lock 或不变量提供的入口条件。
-  内部调用应建立的效果不能前移到 entry；入口已经需要的事实也不能延后到循环中。
-- **状态：** 已有模型与审阅规则在用；具体函数的证明状态以各自报告为准。
-
-具体审阅规则保留在[默认审阅白名单 001](../predicate-and-spec-design/references/review-whitelist.md)，
-PC-002 提供的入口事实不应再重复作为 PC-001 的调用者义务。
-
-##### assertS 条件的来源、时点与示例
-
-assertS 的条件既不能过强，也不能晚于首次使用才成立。逐项标明来源：
-入口运行上下文、可信 Lock 保证、os_inv，或内部 callee 的效果。
-能从这些来源推出的事实不再作为 entry 假设；必要而无法推出的入口条件，
-才在对应观察边界由 assertS 承担。Lock 保证见本节 PC-002。
-
-**SemaphoreObtain：** 采用授权的 Lock 保证后，当前任务非空、published、
-RUNNING 来自进入临界区的观察，不应再重复放入 semaphore_obtain_entry。
-更不能写 forall desc suspended sd 来要求所有内部后态的 delay 条件。
-原先保留 RUNNING 的示例只适用于旧 Lock 契约，不再作为加强后的模板。
-ktask_not_os_service 和有限等待的 delay_list_window 仍须逐项核对来源；
-不能仅凭 RUNNING 一并删除。
-
-**_MsgQueueRecv：** task = GetKTaskDescriptor() 后进入临界区时，就应建立
-task 已 published，不能推迟到 while 分支内或访问 task->exstatus 时才要求。
-若执行上下文保证缓存 task 等于当前任务，结合 Lock 即可取得 published/RUNNING；
-否则须补齐对应协议，必要的 published 检查应覆盖入口观察，不能仅要求
-“mq 为空时 task published”。while (mq->num_msgs <= 0) 只给出消息数量事实，
-不发布任务，也不提供 descriptor 的内存权限。零次循环路径也必须满足入口要求。
-
-```text
-获取 task → 入临界区：task published，当前任务 RUNNING
-  → while 判断：增加消息数量事实
-  → LinklistSuspend：从当前任务身份及 RUNNING 前态证明挂起成功
-  → 后态：SUSPEND，delay 为 NULL 或 inactive 且脱离 active 链
-  → KTaskSetDelay：使用挂起后 descriptor 与其余必要条件
-```
-
-LinklistSuspend 中的 suspend 设置 SUSPEND 并调用 unset-delay；active delay
-被摘链并变为 inactive，NULL/inactive 分支按原效果保留。脱链性质还须结合
-delay 不变量。调用后是 SUSPEND，不能继续使用调用前的 RUNNING。
-delay 的 NULL/inactive 条件由 callee 建立，不提前写入入口 assertS；
-KTaskSetDelay 使用其后态及另外所需的资源和时间窗口，不沿用旧 descriptor。
-
-每次解锁、调度、重新进入临界区，对新的 observed 重新建立 published 和
-当前任务对应关系，不能把锁内保持直接跨越 Rely=True。循环不变量必须在
-首次进入前建立、由回边保持，不能把它当作没有来源的假设。
-
-#### PC-002：任务执行入口的 RUNNING 保证
-
-**授权依据：** 用户于 2026-12-01 明确授权加强入临界区加锁的保证条件。
-**落地状态：** 2026-12-02 已接入正式 `lib/common/CrtosRules.v` 的
-`current_task_running` / `task_atomic_cmd` 及现有任务 Lock 声明。通用
-`os_atomic_cmd` 保留给未获此保证的 IRQ 边界；`Crtos_RTrans` 与 `LastSeen`
-保持原义。设计 revision、编译检查及旧实现证明失效范围记录于
-[PC-002 迁移记录](../../../.docs/Report/common/2026-12-02-PC002/2026-12-02-01-Lock入口保证迁移.md)。
-契约迁移不表示调度器或调用者 C 函数体已经重新证明。
-
-
-非 SMP 任务执行上下文采用以下可信契约加强。这是调度边界的建模妥协，不是锁指令
-修改任务状态的效果，也不表示调度器已经证明。契约示意中的 current_task_running
-是语义缩写，正式接入须复用工程词汇：
-
-```c
-x_base CriticalAreaLock(void)
-/*@ ordinary
-    With (sg : StableGlobalState) (before : VarGlobalState)
-    Require OutsideCritical(sg, before)
-    Ensure exists observed,
-        Crtos_RTrans(before, observed) &&
-        current_task_running(observed) &&
-        InsideCritical(sg, observed) * os_inv(sg, observed)
-*/;
-```
-
-current_task_running(st) 表示当前 assignRunningTask 非空，且在 task_desc_map 中
-存在对应 descriptor，其 tsmStat 为 TSK_RUNNING。published 用该 map 成员关系表达；
-内存权限仍从 os_inv 提取，不能由纯事实代替。
-
-依据：kernel/thread/assign.c 的主动调度和中断抢占切换路径设置新任务 RUNNING 并
-更新 os_running_task，同任务分支也设置 RUNNING。抢占并发不是任意交错执行；
-不能构造“旧任务已 SUSPEND，其他任务获得执行权，却没有更新 running 指针/状态”
-的反例。该保证只在任务进入边界成立；锁内 SuspendKTask 合法地将其变为 SUSPEND，
-因此不能把始终 RUNNING 加入 os_inv。启动、中断处理程序、嵌套锁等上下文须核对
-适用性，不能自动套用任务入口保证；嵌套锁沿用既有适配规则。
-
-缓存 task 与 observed 中当前任务的相等关系须由执行上下文/恢复协议建立；
-RUNNING 保证不能证明任意缓存指针已发布。正式接入时同步 canonical Lock、
-caller-local contracts 和抽象 critical/atomic observation 的候选状态约束，
-不能只加强 C 声明而保留抽象程序任意 Rely=True 观察后直接删除 entry 条件。
-本授权属于可信契约加强，与 assertS 的审阅白名单分开记录。
-
 ### 设计与审阅约束
 
 设计阶段可以先写引理陈述，不要求立即完成证明；未证明的内容必须明确为待证义务，不能当作已证明结论使用。
+
+源码处理、设计审阅及证明交接前，读取配置 `trust_base` 指向的信任基础，按[信任基础配置](CONFIGURATION.md#信任基础)核对本轮适用条目并记录采用的版本。
 
 Predicate/spec 设计与审阅前读取[默认审阅白名单](../predicate-and-spec-design/references/review-whitelist.md)及配置的
 `review_whitelist` 用户补充文件，按[用户审阅白名单](CONFIGURATION.md#用户审阅白名单)
@@ -183,8 +77,8 @@ Predicate/spec 设计与审阅前读取[默认审阅白名单](../predicate-and-
 | `references.los_verify`（可选） | `lib/`、`annotated_C/`<br>`VC/code_proof/` | 参考 OS 模块、spec 和证明，<br>如 `lib/sem.v`、`lib/task.v`。 |
 | `references.vrtos`（可选） | `lib/`、`annotated_C/`<br>`VC/code_proof/` | 参考 CRTOS 对象表示、spec 和证明。 |
 
-已有 spec 的复用与修改按[callee spec 选择流程](../predicate-and-spec-design/SKILL.md#5-查找并选择-callee-spec)执行。全局文件须结合revision与审阅记录确认状态，不把已有文件直接视为已证。
+已有 spec 的复用与修改按[callee spec 选择流程](../predicate-and-spec-design/SKILL.md#4-查找并选择-callee-spec)执行。全局文件须结合revision与审阅记录确认状态，不把已有文件直接视为已证。
 
-复用定义或已证明结论时，确认其适用性、证明状态、依赖假设和当前工程兼容性。复用已有 spec 则是采用来源文件中的契约，不等于其函数体已经证明；其范围与状态记录按[设计阶段的 `reused-spec` 规则](../predicate-and-spec-design/SKILL.md#3-确定验证范围)处理。“参考”允许借鉴设计和证明方法，不表示整个目录已经可信，也不替代用户对具体 `trusted` C symbol 的批准。
+复用定义或已证明结论时，确认其适用性、证明状态、依赖假设和当前工程兼容性。复用已有 spec 则是采用来源文件中的契约，不等于其函数体已经证明；其范围与状态记录按[设计阶段的 `reused-spec` 规则](../predicate-and-spec-design/SKILL.md#2-确定验证范围与调用依赖)处理。“参考”允许借鉴设计和证明方法，不表示整个目录已经可信，也不替代用户对具体 `trusted` C symbol 的批准。
 
 跨模块调用复用全局 `lib/` 已有定义，不重复增加已有概念。接口缺少内容时直接在所属模块原文件增补；定义不符合当前C或skill要求时说明修改依据，处理受影响的使用处及证明状态，不等待实现完成才集成。

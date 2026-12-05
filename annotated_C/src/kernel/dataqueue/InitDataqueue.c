@@ -35,7 +35,7 @@ void *memset(void *s, int c, size_t n)
     Ensure __return == s && CharArray::full(s, n, repeat_Z(c, n))
 */;
 
-/* Source: semaphore/KSemaphoreCreateic.c; general os_inv contract.
+/* Source: semaphore/KSemaphoreCreateIC.c; general os_inv contract.
  * The module name selects this interface; it adds no caller-only condition. */
 int32 KSemaphoreCreate(uint16 val)
 /*@ general_ic

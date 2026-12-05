@@ -45,7 +45,7 @@ os-verification-coordinator
 
 | Reference | 用途 |
 |---|---|
-| [source-processing-guide.md](source-processing/references/source-processing-guide.md) | 从原始源码到验证切片的默认处理规则、OS 特定适配和 trusted specs 边界；与用户补充规则一起使用。 |
+| [source-processing-guide.md](source-processing/references/source-processing-guide.md) | 从原始源码到验证切片的默认处理规则和 OS 特定适配；信任边界统一由配置 `trust_base` 指向的 trustbase 维护。 |
 | [qcp-tool-guide.md](source-processing/references/qcp-tool-guide.md) | QCP 的 C 输入适配，如预处理、布局与类型假设、固定函数指针调用的转换。 |
 
 ### predicate-and-spec-design

@@ -1,4 +1,4 @@
-/* IC verification slice of _SemaphoreDelete; paired with _SemaphoreDeleteoc.c.
+/* IC verification slice of _SemaphoreDelete; paired with _SemaphoreDeleteOC.c.
  * Source: /home/xinra/crtoslatest/Ubiquitous/XiZi_IIoT_Macro/kernel/thread/semaphore.c;
  * SHA-256 dafd02bf7c6fa5a7324c6e0f824d9a1ddc1544c43f9e71aabeb902d832f30ab8.
  * Non-SMP ILP32; KERNEL_STATIC_OBJECTS and KERNEL_DEFER_IPC_SCHED undefined.

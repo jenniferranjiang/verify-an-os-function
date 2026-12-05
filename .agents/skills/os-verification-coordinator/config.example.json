@@ -1,6 +1,6 @@
 {
   "source_processing": "",
-  "trust_base": "",
+  "trust_base": ".agents/trustbase.md",
   "review_whitelist": "",
   "annotated_c_dir": "",
   "references": {

@@ -1,4 +1,4 @@
-/* OC verification slice of _SemaphoreCreate; paired with _SemaphoreCreateic.c.
+/* OC verification slice of _SemaphoreCreate; paired with _SemaphoreCreateIC.c.
  * Retains the original critical-region entry/exit and OC contract.
  */
 #include "crtos_constants.h"
@@ -113,7 +113,7 @@ void *memset(void *s, int c, size_t n)
     Ensure __return == s && CharArray::full(s, n, repeat_Z(c, n))
 */;
 
-/* Trusted primitive: TrustBase.md; VRTOS m_ktask.h ordinary/stable spec. */
+/* Trusted primitive: .agents/trustbase.md; VRTOS m_ktask.h ordinary/stable spec. */
 x_base CriticalAreaLock(void)
 /*@ ordinary
     With (sg : StableGlobalState) (st1 : VarGlobalState)
@@ -175,7 +175,7 @@ void DoubleLinkListInsertNodeAfter(DoubleLinklistType *linklist,
                Build_DL_Node(a, linklist_node)))
 */;
 
-/* Trusted primitive: TrustBase.md; VRTOS m_ktask.h ordinary/stable spec. */
+/* Trusted primitive: .agents/trustbase.md; VRTOS m_ktask.h ordinary/stable spec. */
 void CriticalAreaUnLock(x_base lock)
 /*@ stable
     With (sg : StableGlobalState) (st1 st2 : VarGlobalState)
@@ -187,7 +187,7 @@ void CriticalAreaUnLock(x_base lock)
       OutsideCritical(sg, st2)
  */;
 
-/* Trusted debug removal (TrustBase.md): variadic KPrintf declaration omitted. */
+/* Trusted debug removal (.agents/trustbase.md): variadic KPrintf declaration omitted. */
 
 /* Canonical: _SemaphoreCreate. Source: /home/xinra/crtoslatest/Ubiquitous/XiZi_IIoT_Macro/kernel/thread/semaphore.c:32. */
 
