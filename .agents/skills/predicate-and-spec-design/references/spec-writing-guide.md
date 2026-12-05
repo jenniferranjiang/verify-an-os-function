@@ -6,7 +6,7 @@ Spec 是验证前写出的正式目标，不是验证结果：它规定调用所
 具体内存 ownership 与值/结构的前后态、ownership 转移以及 frame；后续 proof 才证明 C 实现满足该 spec。
 写完或批准 spec 都不能称为“函数已验证”。
 
-Spec review 只审查设计：验证范围、内存与 ownership、函数行为、路径和 frame。此阶段不运行 QCP；
+本指南的审阅项与 predicate 检查共同组成设计审阅，覆盖验证范围、内存与 ownership、函数行为、路径和 frame。此阶段不运行 QCP；
 用户确认 Stage 1 完成并明确指定进入 Stage 2 后，才在 `implement` 中进行 QCP 解析、符号执行、VC 生成和证明。
 
 ## 目录
@@ -70,7 +70,9 @@ Stable/Mutable 是否拆分由当前 predicate revision 决定，在 spec 中不
 - 若C签名只接收对象指针，例如 `_MutexDelete(struct Mutex *mutex)`，公开spec和abstract program接口直接用 `mutex` 定位对象。真实实现读取或缓存的内部ID可从对象表示及观察状态取得，作为抽象程序内部局部值或实例化callee契约的依据，无需在公开入口额外增加 `With id`。跨解锁的对象身份保持由适用的lifetime/ownership/generation条件表达，地址或ID相等本身不足以排除ABA。
 
 `With` 仍然可以量化 `sg`、前态、抽象对象值和资源内容等 ghost context；这些值必须通过
-reviewed predicate 或明确等式与 C 参数及真实内存关联，不能因为出现在 `With` 中就视为 C 输入。
+当前设计的 predicate 或明确等式与 C 参数及真实内存关联，不能因为出现在 `With` 中就视为 C 输入。
+
+需要调用者提供的逻辑参数通常放在 `With` 中；仅供内部推理使用的描述符或 ID 留在抽象操作或对象表示内部。是否使用存在量化，按接口含义和工具支持判断。
 
 `safeExec(P, c, X)` 中的 `X` 是 continuation，表示抽象操作 `c` 完成后 caller 剩余的逻辑后续。对返回类型
 `A` 的 program，它的类型形如 `A -> (VarGlobalState -> Prop) -> Prop`；QCP 注解中的单独 `X` 通常由上下文
@@ -126,25 +128,7 @@ exists st_lock,
 
 ### 2.3 Local/Glob 在 Spec 中的使用
 
-Local/Glob 是帮助组织函数 Spec 中资源位置的说明性术语，
-这里使用 Local/Glob 作为理解使用临界区相关函数 Spec 的术语，不要求项目定义名为 `Local` 或 `Glob` 的 Rocq predicate、
-state 或 relation。Local resources 是当前函数或调用者直接持有、在调用链中作为 frame 保留或返回的资源；Glob
-resources 是由全局 invariant、临界区、IRQ 或 STS 协议维护的资源。正式 Spec 仍然使用项目实际定义的
-`OutsideCritical`、`InsideCritical`、`RTrans/GTrans`、`OS_inv` 或 module invariant，以及具体的 caller-owned
-object 和 buffer predicates。
-
-```text
-Local resources
-  当前函数或调用者直接持有，并在调用链中作为 frame 保留、更新或返回
-  的资源；
-
-Glob resources
-  由全局 invariant、临界区、IRQ 或 STS 协议维护的资源。
-```
-
-正式 Spec 仍然使用项目实际存在的 `OutsideCritical`、
-`InsideCritical`、`RTrans/GTrans`、`OS_inv` 或 module invariant，以及
-具体的 object、container 和 buffer predicates。
+Local 指当前函数或调用者直接持有、在调用链中保留、更新或返回的资源；Glob 指由全局 invariant、临界区、IRQ 或 STS 协议维护的资源。这是说明资源位置的术语，正式 spec 使用项目已有的协议及 object、container、buffer predicates。
 
 对于一条进入和退出临界区的调用链，可以用下面的形状理解资源位置：
 
@@ -188,11 +172,7 @@ crtos_inv sg st_aft
 因此本指南不为这些中间资源虚构名称。验证目标若发生类似的部分发布，应根据
 目标对象的真实字段和 ownership 转移定义自己的 Local whole/remainder 与按操作命名的发布状态。
 
-Lock 后当前执行取得 Glob protocol 和 Glob memory，但它们不会因此变成 Local，因为 Unlock 前必须以允许的新状态
-重建并归还。Lock/Unlock 自己的函数 Spec 不必列出外层调用者的 Local resources；这些资源由 frame rule 跨调用保留。
-`sg`、`st_bef`、`st_lock`、`st_aft` 和 `RTrans/GTrans` 都只是逻辑值或纯关系，不提供内存权限。若临界区内还发生
-allocation、free 或 container membership 变化，应使用已有 object/container predicates 描述相应的 Local frame
-变化，不为此另建通用的 `Local` 或 `Glob` 定义。
+若临界区内发生 allocation、free 或 container membership 变化，使用相应 object/container predicates 描述 Local 资源的变化。
 
 ## 3. 写每个函数的 Spec
 
@@ -229,15 +209,15 @@ allocation、free 或 container membership 变化，应使用已有 object/conta
 使用合适的谓词描述函数的操作对象。已有谓词能表达该操作所需的资源时，
 优先复用它，不应仅因 callee 是内存操作函数，就要求 caller 将对象表示转换成
 字节数组。例如，可信 `x_free` 可直接接收 `dataqueue_buffer(q)`，无需先将
-FIFO 元素和空闲区重组成 `CharArray::undef_full`。具体示例见 [Spec 设计经验第 6 条](spec-experience.md)。
+FIFO 元素和空闲区重组成 `CharArray::undef_full`。具体示例见 [Spec 设计经验第 5 条](spec-experience.md#5-释放接口的资源表示)。
 
-Canonical contract 还必须保持函数层次的抽象边界。模块和容器函数使用 reviewed predicate、abstract
+Canonical contract 还必须保持函数层次的抽象边界。模块和容器函数使用当前设计的 predicate、abstract
 state 和按动作命名的 transition，不把 manager 字段、bitmap bytes、数组元素或链表指针作为 API
 沿调用链逐层传递。只有语义本身就是具体 memory shape 的底层内存原语，canonical contract 才可
 直接暴露最小 shape，且应优先用透明、按结构命名的 predicate 表达。函数体访问具体字段时的资源
 展开与恢复统一见 [第 3.4 节](#34-predicate-的展开更新与恢复)。
 
-这种封装的目的不是把内存变化藏掉，而是把相关字段组合成模块的真实状态。例如 semaphore create
+这种封装把相关字段组合成模块的真实状态。例如 semaphore create
 可以分别描述“刚分配”“已经清零”“ID 已登记但尚未发布”“已经发布”等状态；具体名称由项目风格和
 源码决定，不要求统一前缀。Callee 的 spec 只需说明它把哪个状态变成哪个状态，caller 就能直接使用
 这个结果继续调用下一个函数。Reviewer 也能从 contract 看出函数完成了哪一步，而不必先理解 manager
@@ -278,8 +258,7 @@ invariant 的交接点，必须恢复相应状态的 invariant。对于创建和
 验证闭包在设计流程中确定，因此展开新的可达函数时可能发现 predicate 层缺少对象表示、局部
 ownership view、更新后的恢复接口或创建/删除过程的中间状态。遇到这种情况应暂停当前 spec，退回
 predicate 设计步骤补齐相应 predicate 和引理接口，再继续写 spec；不得把缺失抽象改写成一串裸 `store`。如果被修改的 predicate
-revision 已经 `review-passed`，将其标记为 `invalidated`，固定新 revision 并重新完成 predicate review，
-之后才能进入 spec review。
+属于已通过审阅的设计，将受影响结论标记为 `invalidated`，固定新版本，并一起复查 predicate、spec 及二者的对应关系。
 
 ## 4. 临界区内外的契约表达
 
@@ -406,7 +385,7 @@ void KMutexReleaseAllByHolder(struct TaskDescriptor *task)
 函数在临界区内被调用，或者被无中断嵌套的 ISR 调用时，若入口状态或出口状态不满足完整的 `os_inv`，则称该调用场景下的函数为中间态函数。
 如果上一类操作的入口或出口不满足完整 `os_inv`，基于统一的 `os_heap` 描述内存，并补充函数实际需要的合法性及关联条件。是否属于中间态取决于调用上下文，同一函数可以支持不同场景。
 
-`os_heap` 不表示删除所有约束：它仍保留内存表示需要的地址有效性、字段值、链表和数组结构及 ownership 等约束。放宽的是不适用于当前交接状态的逻辑一致性条件。前后纯条件可以不同，分别说明函数依赖什么、保持或建立什么，以及 caller 继续恢复完整 invariant 所需的保证。
+`os_heap` 保留内存表示需要的地址有效性、字段值、链表和数组结构及 ownership 等约束，只放宽不适用于当前交接状态的逻辑一致性条件。前后纯条件可以不同，分别说明函数依赖什么、保持或建立什么，以及 caller 继续恢复完整 invariant 所需的保证。
 
 例如，caller 已把任务从等待队列摘出，但尚未加入就绪队列，调度节点的归属可能暂时不满足当前 `os_world_wf` 对已发布任务的覆盖要求。若下一步函数还需更新 task、delay、assign，可以采用下面的接口形状：
 
@@ -447,11 +426,11 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 
 ## 5. 覆盖所有结果路径
 
-函数的 general 契约可以由多个具名 spec 共同组成，整体应覆盖函数支持的成功、失败和早返回路径，包括 NULL、非法参数、空容器、
-未命中等情况，按实际行为在契约或 abstract program 中表达。但如果
-函数入口判空时，默认分别提供 Require 指针非空和指针为空的两个 spec，各自描述对应路径的资源与行为，由 caller 根据上下文选择。其他情况各分支只要求其实际
-需要的资源；无访问的早返回路径不应被其他路径的对象权限要求排除，并应明确
-返回值、状态变化及调用者资源的保持。
+General spec 依据函数实现及当前配置下的源码调用情况，描述相应调用上下文中的完整行为。前提来自安全执行、资源和协议需要；当前 caller 的特例用于选择契约或派生 instance，不用于裁剪 general 的行为范围。例如删除接口支持非空等待链时，不能因为一个 caller 没有等待者，就把“无等待者”作为通用要求。没有可用 general 时先建立 general，再按需要派生 instance；通用性与 caller 所需的后置保证应同时保留。
+
+General 契约可以由多个具名 spec 组成，整体覆盖函数支持的成功、失败和早返回路径，包括 NULL、非法参数、空容器、未命中等情况。通常按接口场景组织，不按内部 if/return 机械拆分。函数入口判空时，默认提供非空和空指针两个具名 spec，共享同一版本的函数体，无需先建立合并 spec；caller 按已知入口条件选择。非空 spec 的 effect 只描述非空路径，空指针行为由空指针 spec 表达。
+
+各路径只要求其实际需要的资源；无访问的早返回路径不应被其他路径的对象权限要求排除，并应明确返回值、状态变化及调用者资源的保持。
 
 对每条成功、失败、阻塞和早返回路径写明：
 
@@ -463,24 +442,23 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 ## 6. Spec 审阅
 
 先按[用户审阅白名单](../../os-verification-coordinator/CONFIGURATION.md#用户审阅白名单)读取默认及用户补充例外，
-冲突条目以用户规则为准，其余共同生效。对白名单中情况直接通过，
-不得将 predicate review 已按同一例外接受的问题再次作为 spec review blocker。
+冲突条目以用户规则为准，其余共同生效。符合白名单条件的例外在 predicate 和 spec 检查中一致应用。
 
 从以下方面检查，根据目标代码选择适用的具体情形，不要求逐项写检查结论。验证范围、资源与行为一致性、产物完整性仍须保证，影响正确性的未解决问题不能留到 proof 阶段。
 
 1. 检查验证范围。
-   从适配后的目标函数重新扫描当前配置下保留的调用、dispatch 和宏处理结果。模型/API 边界核对
+   核对适配后的目标函数在当前配置下保留的调用、dispatch 和宏处理结果。复用同版本调用分析，变化时补查受影响部分；审阅者核对分析依据和覆盖范围。模型/API 边界核对
    配置 `trust_base` 指向的 trustbase 条目、contract 及结论限制，并按《源代码处理》核对具体适配，不要求递归被替换部分的原始内部调用。
    按 [SKILL 的闭包检查](../SKILL.md#6-闭包检查与审阅准备)核对本轮目标和边界分类，按工程维护指南检查 canonical 输入、caller 声明和来源版本。
    除文档规定且适用的适配外，切片提取和调用归一不能改变原 C 的控制流、返回值或副作用；
 
-   调用者使用的 callee spec，必须与被调用函数对应的 spec 一致。对本轮需要证明的函数，必须验证其函数体满足 spec，不能仅凭声明上的 spec 就认定验证完成。复用的原 contract 保持语义；新增特化须检查原 spec 到特化的推导、调用点前提的依据及资源重组，不能把未证明的特化当成已验证保证。
+   调用者使用的 callee spec，必须与被调用函数对应的 spec 一致。复用的原 contract 保持语义；新增特化检查来源契约、特化内容、调用点前提的依据及资源安排。函数体证明和特化推导证明由 QCP 实现证明阶段完成。
 
    将每个切片与当前配置下对应的原始 C 函数核对，包括函数体、实际生效的宏和调用目标，以及用到的类型、字段布局和全局对象声明。只比较函数体文本不足以确认一致性；普通等价转换说明为何不改变行为，按《源代码处理》采用的抽象转换说明规则依据、适用条件和结论限制。审阅记录注明原源码、配置和切片版本，保留足以比较后续变化的依据。QCP 检查提交给它的 C，不能替代切片与原源码的核对。
 
 2. 检查 spec 的两部分。
 
-   按第 5 节检查 general spec 的行为范围与前提依据，按[场景特化规则](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)检查特化推导；按第 4 节检查所选资源接口、效果及恢复义务。
+   按第 5 节检查 general spec 的行为范围与前提依据，按[场景特化规则](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)核对特化与来源契约的关系；按第 4 节检查所选资源接口、效果及恢复义务。
 
    - 内存与 ownership：`Require` 拥有 C 执行所需的全部内存，并给出足够的地址和下标条件；`Ensure`
      描述实际写入后的内存，原样返还未修改的资源。函数使用 lock、IRQ 或 shared invariant 时，按项目
@@ -488,14 +466,14 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
    - 函数行为：成功、失败、阻塞和早返回各路径的进入条件、返回值、abstract state 和 effect 都与真实
      C 一致，既不遗漏实现行为，也不承诺实现没有保证的结果。
 
-   所有 spec 固定使用同一个 review-passed predicate revision。
+   核对 spec 实际引用的 predicate 版本与本次共同审阅的设计一致。
 
 3. 检查产物完整性。
    Rocq predicate 文件必须能够 compile/typecheck。Annotated C 必须完成验证范围、callee spec 一致性和源码等价性检查；文件组织按用户/项目约定检查，真实
    函数体检查只针对本轮实现验证目标，导入 spec 按 `reused-spec` 边界检查。本阶段不运行 QCP parser/symbolic 或 closure script，
    不生成 VC，也不开始 proof。
 
-4. 给出审阅结论。
-   适用检查通过且没有影响正确性的未解决问题时，将该 spec 版本标为 `review-passed`；需要修复时标为 `needs-fix`。
+4. 汇总设计审阅结论。
+   结合 predicate 检查结果及二者的一致性，按设计流程给出 `review-passed` 或 `needs-fix` 结论。
 
-审阅记录注明被审阅的文件和版本、结论，以及发现的问题和对应位置。写法见 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)，审阅与复查规则见对应阶段的 [审阅与交接步骤](../SKILL.md#7-审阅与交接)。Predicate 和 spec 均通过审阅后，请用户确认对应版本。
+审阅记录注明被审阅的 predicate/spec 文件和版本、结论，以及发现的问题和对应位置。写法见 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)，审阅与复查规则见 [审阅与交接步骤](../SKILL.md#7-审阅与交接)。设计审阅通过后，请用户确认对应版本。

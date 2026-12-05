@@ -22,7 +22,7 @@ os-verification-coordinator
 |---|---|---|
 | [os-verification-coordinator](os-verification-coordinator/SKILL.md) | 总流程、阶段衔接、共享工程约束及库与证明参考。 | 根据任务和已有进度确定范围，组织各阶段并汇总结果。 |
 | [source-processing](source-processing/SKILL.md) | 确认源码与工具上下文，分析 C 源码并按规则生成验证切片。 | 原始源码、配置 → annotated C 副本、转换依据及模块分析。 |
-| [predicate-and-spec-design](predicate-and-spec-design/SKILL.md) | 设计模块 predicate、抽象操作与函数 spec，并完成设计审阅。 | 切片及已有库 → lib、函数契约、设计说明与明确 revision 的审阅结论。Review 包含在本阶段。 |
+| [predicate-and-spec-design](predicate-and-spec-design/SKILL.md) | 设计模块 predicate、抽象操作与函数 spec，一起审阅并核对其一致性。 | 切片及已有库 → lib、函数契约、设计说明与对应版本的统一设计审阅结论。 |
 | [vc-proof](vc-proof/SKILL.md) | 将已批准的设计交给 QCP，完成注解、VC 和实现证明。 | 已批准的 predicate/spec → VC、证明、controller/final-check 结果或可恢复进度。 |
 | [verification-report](verification-report/SKILL.md) | 核对全局一致性、整理验证结果和保留必要记录。 | 源码、设计、审阅及证明证据 → 最终或阶段报告，以及未完成事项。 |
 

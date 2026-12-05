@@ -9,11 +9,9 @@ description: 将 CRTOS 等非 SMP OS 原始源码按配置和用户规则处理�
 
 ## 确认验证上下文
 
-验证工程就是用户当前的 workspace，无需另配其路径。按[路径配置](../os-verification-coordinator/CONFIGURATION.md#路径配置)从 workspace 的 `CONFIGURE` 或 Makefile 解析 QCP 和 Rocq，缺项时提醒用户创建或补全 `CONFIGURE`。OS 原始源码位置先查 `CONFIGURE`。未指定时，结合项目线索优先在 workspace 的上层目录查找，唯一确定后写入 `CONFIGURE`，找不到或有多个候选时请用户指定。
+按[路径配置](../os-verification-coordinator/CONFIGURATION.md#路径配置)解析并核对源码、QCP 和 Rocq 的实际路径；首次配置或迁移机器时核对构建启动链。已有有效上下文直接复用，目录沿用[工程组织约定](../os-verification-coordinator/references/project-maintenance-guide.md#13-目录命名与路径配置)。
 
-首次使用时先向用户汇报 OS 源码、QCP 和 Rocq 三项实际路径，确认后开始验证。首次配置或迁移机器时，按[构建入口中的本机绑定规则](../os-verification-coordinator/CONFIGURATION.md#路径配置)核对完整启动链；允许增量修改 workspace 内的构建和启动配置，并验证所配路径实际生效。后续任务沿用已确认的上下文，按[工程组织与维护指南](../os-verification-coordinator/references/project-maintenance-guide.md#13-目录命名与路径配置)使用现有目录。
-
-处理源码到验证切片的转换时，按照 [源代码处理](references/source-processing-guide.md) 执行，并结合当前配置与适用的工具适配及信任授权 核对适用条件。源码处理同时参考默认的 [源代码处理](references/source-processing-guide.md) 和可选配置 `source_processing` 指定的用户规则文件。两个文件分别保留，无需合并；冲突条目以用户规则为准，其余规则共同生效。未配置用户文件时使用默认文件。用户在当前任务中明确指定的规则同样优先于默认规则，具体配置见[用户源码处理规则](../os-verification-coordinator/CONFIGURATION.md#用户源码处理规则)。本 skill 各处引用《源代码处理》时均遵循此约定。
+按[源代码处理指南](references/source-processing-guide.md)生成验证切片，结合当前配置核对适用条件。有用户补充规则时，按[用户源码处理规则](../os-verification-coordinator/CONFIGURATION.md#用户源码处理规则)一同应用。
 
 开始时读取配置 `trust_base` 指向的统一 trustbase，按其中条目核对可信契约、模型边界及工具假设，再按[QCP 工具适配](references/qcp-tool-guide.md#c-输入与工具适配)实施。配置解析及缺失处理见[信任基础](../os-verification-coordinator/CONFIGURATION.md#信任基础)。用户批准的新增 trusted 函数及具体 contract 同步记入 trustbase 后采用；agent 不自行扩大信任范围。
 
@@ -21,4 +19,4 @@ description: 将 CRTOS 等非 SMP OS 原始源码按配置和用户规则处理�
 
 Agent 对原始 OS 源码只有读权限。源码适配和经用户批准的缺陷修复只能修改 workspace 的 annotated C 副本。修复后的验证结论须注明对应的副本版本，具体记录与门禁见下述指南。
 
-按 [Predicate 指南第 1 节](../predicate-and-spec-design/references/predicate-lemma-design-guide.md#1-确认源码与范围)执行，分析结果用于后续 predicate 设计。源码问题的说明与处理见[源码错误报告](../verification-report/references/reporting-guide.md#源码错误报告)。
+读取并按 [Predicate 指南第 1 节](../predicate-and-spec-design/references/predicate-lemma-design-guide.md#1-确认源码与范围)完成源码分析，后续设计复用分析结果；本阶段无需加载其余设计章节。源码问题的说明与处理见[源码错误报告](../verification-report/references/reporting-guide.md#源码错误报告)。
