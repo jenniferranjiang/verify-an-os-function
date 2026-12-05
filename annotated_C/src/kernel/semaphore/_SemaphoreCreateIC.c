@@ -1,4 +1,4 @@
-/* IC verification slice of _SemaphoreCreate; paired with _SemaphoreCreateoc.c.
+/* IC verification slice of _SemaphoreCreate; paired with _SemaphoreCreateOC.c.
  * Caller holds the critical region; nested lock/unlock operations follow the source-processing rule.
  */
 #include "crtos_constants.h"

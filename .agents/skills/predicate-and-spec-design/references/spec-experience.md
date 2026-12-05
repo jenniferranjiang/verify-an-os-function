@@ -41,7 +41,7 @@ contract 直接看出函数完成的操作。
 裸 `store` 通常留在 predicate 定义及函数体所需的局部资源断言中。可复用的资源展开和恢复优先用 strategy。当函数的接口
 语义本身就是具体 memory shape 时，canonical spec 可以暴露必要的最小 shape。若现有
 predicate 不足以表达真实的对象状态、ownership view 或生命周期中间态，应回到
-`slice-design` 补充接口，而不是继续向 spec 中堆叠字段级 `store`。
+predicate 设计步骤补充接口，而不是继续向 spec 中堆叠字段级 `store`。
 
 2. 采用 `safeExec` 和 atomic command 时，可以参考下面这个清楚展示调用条件和结果分支的 spec：
 
@@ -73,7 +73,7 @@ inline struct TaskDescriptor *GetTaskWithIdnodeInfo(int32 id)
 和协议的函数参考，不要求所有函数定义 program，也不要求创建函数使用 `option` 返回结果。
 此例中 `id` 是 `GetTaskWithIdnodeInfo` 的真实 C 形参，不是 `With` 引入的 ghost ID；只接收对象指针的
 函数应按 [Spec 指南第 2.1 节](spec-writing-guide.md#21-c-形参逻辑参数与-continuation)区分公开指针语义与内部身份 witness。
-具体分工见 [Spec 指南第 4 节](spec-writing-guide.md#4-临界区内外-spec-的判断与证明方法)，
+具体分工见 [Spec 指南第 4 节](spec-writing-guide.md#4-临界区内外的契约表达)，
 program 的适用条件和设计见 [Predicate 指南第 5 节](predicate-lemma-design-guide.md#5-为临界区操作定义抽象-program)。
 
 3. 仅由 C 类型或已有存储资源即可推出的取值范围，可以在函数体中用 `by local`
@@ -322,3 +322,46 @@ safeExec(LastSeen(st), task_atomic_cmd(semaphore_read_status(task)), X)
 使用前证明展开等价（本例为 `semaphore_obtain_status_continuation`），不能仅删除
 assertS，也不能把调度前的 descriptor 当成调度后的 descriptor。此例依赖当前
 LastSeen 的定义，不是任意 safeExec 初态谓词都能采用的通用拆分规则。
+
+10. 函数开头就检查参数是否为空时，一般直接写两个 spec：一个 Require 指针非空，另一个 Require 指针为空，各自描述对应路径的资源和行为。先分析函数的被调用情况；调用上下文通常已经能够确定指针非空，此时 caller 直接使用非空 spec，定义和复用都会更清楚。非空 spec 的 effect 只描述实际操作，不再把空指针分支合进去。
+
+例如，下面的 `mutex_release_all_by_holder_effect` 把空指针时不做操作和非空时释放互斥量两种情况合在一起：
+
+```coq
+Definition mutex_release_all_by_holder_effect (holder : addr)
+    (before after : VarGlobalState) : Prop :=
+  (holder = NULL_PTR /\ after = before) \/
+  (holder <> NULL_PTR /\
+   let tasks := before.(os_tasks).(task_desc_map) in
+   let waiting := mutex_release_waiters holder before.(os_mutexes) in
+   exists ready,
+     resume_all_ready tasks waiting before.(os_assign).(assignReadyVector) ready /\
+     after = replace_mutexes
+       (map (mutex_release_object holder tasks) before.(os_mutexes))
+       (replace_global_ready_vector ready
+         (replace_global_delays (resume_all_delays tasks waiting before.(os_delays))
+           (replace_task_desc_map (mutex_release_task_map tasks waiting) before)))).
+```
+
+这里应把判空条件放到两个 spec 的 Require 中，让这个 effect 只保留非空时的状态转换：
+
+```coq
+Definition mutex_release_all_by_holder_effect (holder : addr)
+    (before after : VarGlobalState) : Prop :=
+  let tasks := before.(os_tasks).(task_desc_map) in
+  let waiting := mutex_release_waiters holder before.(os_mutexes) in
+  exists ready,
+    resume_all_ready tasks waiting before.(os_assign).(assignReadyVector) ready /\
+    after = replace_mutexes
+      (map (mutex_release_object holder tasks) before.(os_mutexes))
+      (replace_global_ready_vector ready
+        (replace_global_delays (resume_all_delays tasks waiting before.(os_delays))
+          (replace_task_desc_map (mutex_release_task_map tasks waiting) before))).
+```
+
+两个 spec 分别这样表达：
+
+- 非空 spec：Require 中写 `holder != NULL_PTR` 并提供释放操作需要的资源；Ensure 中用 `mutex_release_all_by_holder_effect(holder, before, after)` 描述状态变化，并返还相应资源。
+- 空指针 spec：Require 中写 `holder == NULL_PTR`；该例的空指针路径直接返回，Ensure 表达 `after == before` 及资源保持，不调用上述 effect。
+
+如果 caller 已经知道 `holder != NULL_PTR`，就直接选用非空 spec，无需在 callee 的后置条件中再排除空指针分支。

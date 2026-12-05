@@ -1,4 +1,4 @@
-/* IC verification slice of KSemaphoreDelete; paired with KSemaphoreDeleteoc.c.
+/* IC verification slice of KSemaphoreDelete; paired with KSemaphoreDeleteOC.c.
  * Caller holds the critical region; nested lock/unlock operations follow the source-processing rule.
  */
 /* Source: /home/xinra/crtoslatest/Ubiquitous/XiZi_IIoT_Macro/kernel/thread/semaphore.c; SHA-256 dafd02bf7c6fa5a7324c6e0f824d9a1ddc1544c43f9e71aabeb902d832f30ab8.

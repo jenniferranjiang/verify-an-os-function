@@ -92,7 +92,7 @@ CRTOS 源码可由独立的上游仓库 `https://www.gitlink.org.cn/chos/crtos` 
 
 ### 3.3 OC/IC 版本与多 spec 的文件边界
 
-同一个函数同时维护 OC、IC 两个验证版本时，分别命名为 `<函数名>oc.c`、`<函数名>ic.c`（例如 `KSemaphoreDeleteoc.c`、`KSemaphoreDeleteic.c`），不用宏在同一文件切换这两个版本的 body、锁操作或 spec。保留原 C symbol，以“函数 + OC/IC 版本”标识 canonical 位置；每个验证输入只选一个版本，分别映射 VC、构建目标和证明记录，避免重复 symbol 或产物覆盖。拆文件本身不授权删除锁操作，IC 源码适配仍须符合源码处理规则。
+同一个函数同时维护 OC、IC 两个验证版本时，分别命名为 `<函数名>OC.c`、`<函数名>IC.c`（例如 `KSemaphoreDeleteOC.c`、`KSemaphoreDeleteIC.c`），不用宏在同一文件切换这两个版本的 body、锁操作或 spec。保留原 C symbol，以“函数 + OC/IC 版本”标识 canonical 位置；每个验证输入只选一个版本，分别映射 VC、构建目标和证明记录，避免重复 symbol 或产物覆盖。拆文件本身不授权删除锁操作，IC 源码适配仍须符合源码处理规则。
 
 每个 OC/IC 版本都可以有多个具名 spec。已有单版本文件不因增加模块 instance 改名或复制 body；同时维护两个版本时采用上述命名，并同步引用和构建入口。
 
@@ -104,7 +104,7 @@ spec 的逻辑关系与文件边界分别判断：
 
 ### 3.4 新增场景特化与独立契约
 
-General spec 描述函数在相应调用上下文下的完整行为，禁止按照单个 caller 的场景生成。设计依据是函数自身实现及原始源码中的被调用情况；没有可用 general 时先建立 general，再按模块需要派生 instance。前提来自安全执行、资源及协议需要，不能将当前 caller 恰好满足的特例当作通用前提，也不能为降低前提而丢掉有用后置保证。例如删除接口支持非空等待链时，不能因为一个 caller 没有等待者，就把“无等待者”作为通用要求。不按内部 if/return 分支机械拆 spec。
+General spec 描述函数在相应调用上下文下的完整行为，禁止按照单个 caller 的场景生成。设计依据是函数自身实现及原始源码中的被调用情况；没有可用 general 时先建立 general，再按模块需要派生 instance。前提来自安全执行、资源及协议需要，不能将当前 caller 恰好满足的特例当作通用前提，也不能为降低前提而丢掉有用后置保证。例如删除接口支持非空等待链时，不能因为一个 caller 没有等待者，就把“无等待者”作为通用要求。一般不按内部 if/return 分支机械拆 spec；函数入口判空时，默认直接提供非空与空指针两个具名 spec，共同构成 general 契约，无需先建立合并 spec。两者共用同一版本的函数体，caller 按已知入口条件选择。
 
 派生特化将 general spec 实例化为具体模块对象、参数和资源。以 `instance_spec <= general_spec` 表示推导时，须证明前提、后置及资源的对应关系。不同 instance 不必互相蕴含；无法由 general spec 推导的契约独立承担证明义务，不能仅标记 `<=`。推导证明与函数体证明分别记录。
 

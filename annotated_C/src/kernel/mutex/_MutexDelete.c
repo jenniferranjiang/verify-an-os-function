@@ -20,19 +20,29 @@ void CriticalAreaUnLock(x_base lock)
  */;
 
 
+/* Canonical: mutex/LinklistResumeAll.c; queue = ResumeMutex(p). */
 x_err_t LinklistResumeAll(DoubleLinklistType *list)
-/*@ mutex_waiters_oc
-    With (sg : StableGlobalState) (before : VarGlobalState) (p : addr) X
-    Require (list == NULL_PTR ||
-      (list == mutex_pending_head(p) &&
-       safeExec(LastSeen(before), abs_linklist_resume_all(sg, p), X))) &&
+/*@ published_waiters_oc
+    With (sg : StableGlobalState) (before : VarGlobalState) (queue : ResumeAllQueue) X
+    Require list != NULL_PTR && list == resume_all_queue_head(queue) &&
+      safeExec(LastSeen(before), abs_resume_all_queue(sg, queue), X) &&
       OutsideCritical(sg, before)
-    Ensure
-      (list == NULL_PTR && __return == -INVALID && OutsideCritical(sg, before))
-      ||
-      (list != NULL_PTR && __return == KOK && exists after,
-        safeExec(LastSeen(after), return(__return), X) &&
-        OutsideCritical(sg, after))
+    Ensure __return == KOK && exists after,
+      safeExec(LastSeen(after), return(__return), X) &&
+      OutsideCritical(sg, after)
+ */
+/*@ null_oc
+    Require list == NULL_PTR && emp
+    Ensure __return == -INVALID && emp
+ */
+/*@ mutex_waiters_oc <= published_waiters_oc
+    With (sg : StableGlobalState) (before : VarGlobalState) (p : addr) X
+    Require list != NULL_PTR && list == mutex_pending_head(p) &&
+      safeExec(LastSeen(before), abs_linklist_resume_all(sg, p), X) &&
+      OutsideCritical(sg, before)
+    Ensure __return == KOK && exists after,
+      safeExec(LastSeen(after), return(__return), X) &&
+      OutsideCritical(sg, after)
  */;
 
 /* Reused-spec: root annotated_C/src/kernel/id/IdRemoveObj.c, low_level_spec. */
@@ -69,13 +79,18 @@ void x_free(void *ptr)
 
 /* Pointer-based API; non-null observation checks remain in the abstract program. */
 void _MutexDelete(struct Mutex *mutex)
-/*@ outside_critical
+/*@ nonnull_oc
     With (sg : StableGlobalState) (before : VarGlobalState) X
-    Require safeExec(LastSeen(before), abs_mutex_delete(sg, mutex), X) &&
+    Require mutex != NULL_PTR &&
+      safeExec(LastSeen(before), abs_mutex_delete(sg, mutex), X) &&
       OutsideCritical(sg, before)
     Ensure exists after,
       safeExec(LastSeen(after), return(tt), X) &&
       OutsideCritical(sg, after)
+ */
+/*@ null
+    Require mutex == NULL_PTR && emp
+    Ensure emp
  */
 {
     x_base lock = 0;

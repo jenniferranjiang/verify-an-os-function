@@ -1,6 +1,6 @@
 # QCP 工具使用与适配指南
 
-处理 QCP 输入适配时使用本指南；设计阶段的公共定义与记法见 [公共定义与记法复用](../../predicate-and-spec-design/references/qcp-definition-guide.md#公共定义与记法复用)。源码提取、OS 特定处理和 trusted specs 见[源码处理指南](source-processing-guide.md)。用户源码处理规则的优先级、原始源码只读及未覆盖情况的处理沿用该指南。
+处理 QCP 输入适配时使用本指南；设计阶段的公共定义与记法见 [公共定义与记法复用](../../predicate-and-spec-design/references/qcp-definition-guide.md#公共定义与记法复用)。源码提取和 OS 特定处理见[源码处理指南](source-processing-guide.md)；可信契约及工具模型假设统一读取配置 `trust_base` 指向的 trustbase。用户源码处理规则的优先级、原始源码只读及未覆盖情况的处理沿用该指南。
 
 ## C 输入与工具适配
 

@@ -31,11 +31,21 @@ int IsDoubleLinkListEmpty(const DoubleLinklistType *linklist)
 x_err_t LinklistResume(DoubleLinklistType *list)
 /*@ general_ic
     With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z)
-    Require (list == 0 || (waiting != nil &&
-      linklist_pending_nodes(list, before, waiting))) && os_inv(sg, before)
-    Ensure (list == 0 && __return == -INVALID && os_inv(sg, before)) ||
-      (list != 0 && __return == KOK && exists after,
-        linklist_resume_head_effect(list, before, after) && os_inv(sg, after))
+    Require list != NULL_PTR && waiting != nil &&
+      linklist_pending_nodes(list, before, waiting) && os_inv(sg, before)
+    Ensure __return == KOK && exists after,
+      linklist_resume_head_effect(list, before, after) && os_inv(sg, after)
+ */
+/*@ null_ic
+    Require list == NULL_PTR && emp
+    Ensure __return == -INVALID && emp
+ */
+/*@ mutex_head_ic <= general_ic
+    With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z) (mutex : addr)
+    Require list != NULL_PTR && list == mutex_pending_head(mutex) &&
+      waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before)
+    Ensure __return == KOK && exists after,
+      linklist_resume_head_effect(list, before, after) && os_inv(sg, after)
  */;
 
 /* Source: crtoslatest 531ac18e2, kernel/thread/mutex.c.
@@ -43,11 +53,15 @@ x_err_t LinklistResume(DoubleLinklistType *list)
  * Diagnostics/test counter and KPrintf are omitted under source-processing.
  * FOR_EACH expands to the same node_next traversal; no object is deleted. */
 void KMutexReleaseAllByHolder(struct TaskDescriptor *task)
-/*@ inside_critical
+/*@ nonnull_ic
     With (sg : StableGlobalState) (before : VarGlobalState)
-    Require os_inv(sg, before)
+    Require task != NULL_PTR && os_inv(sg, before)
     Ensure exists after,
       mutex_release_all_by_holder_effect(task, before, after) && os_inv(sg, after)
+ */
+/*@ null
+    Require task == NULL_PTR && emp
+    Ensure emp
  */
 {
     struct SysDoubleLinklistNode *node = NONE;
@@ -65,7 +79,7 @@ void KMutexReleaseAllByHolder(struct TaskDescriptor *task)
             mutex->holder = waiter;
             mutex->origin_prio = waiter->task_dync_sched_member.cur_prio;
             mutex->recursive_cnt++;
-            LinklistResume(&mutex->pend_list) /*@ where (general_ic) sg = sg */;
+            LinklistResume(&mutex->pend_list) /*@ where (mutex_head_ic) sg = sg, mutex = mutex */;
         } else {
             mutex->val++;
             mutex->holder = NONE;

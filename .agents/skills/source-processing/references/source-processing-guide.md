@@ -83,16 +83,10 @@ void KTASK_ASSIGN()
 
 - 不能把整个模块的函数规约集中放进一个 *_specs.h。
 
-- 按本轮目标提取必要代码。新建切片默认一函数一文件；同一函数的 OC/IC 双版本分别命名为 `<函数名>oc.c`、`<函数名>ic.c`，不得用宏在同一文件切换，详见[版本组织](../../os-verification-coordinator/references/project-maintenance-guide.md#31-函数体canonical-文件与公共-header)。每个版本允许多个 spec；拆版本不自动授权改变锁操作。其他已有canonical文件和用户指定组织方式沿用，准确标识本轮目标函数及版本。
+- 按本轮目标提取必要代码，切片文件的组织与命名遵循[工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#3-annotated-c-与契约的组织与维护)。
 
 如果不清楚应如何将源代码转换为可供验证的切片代码，应先查看并参考已验证函数所采用的转换方法。如果没有适用的示例，应停止并咨询人类专家以获得确认。
 
-## Trusted specs
+## 信任基础
 
-本节是可信的契约清单，保留既有授权范围。信任的是适用配置下采用的具体 contract，不是该函数的任意规格。本节的信任授权由用户维护；agent 不得自行新增或扩大。
-
-- `CriticalAreaLock`、`CriticalAreaUnLock` 的 specs。
-- `KERNEL_MALLOC`、`KERNEL_FREE` 的 specs。
-- `CONTAINER_OF` 作为特定函数处理，其人工 spec 未作函数体证明。
-
-采用 trusted spec 时，本轮不证明该函数体，假设这些spec成立，调用者仍须满足其前置条件，才能使用后置条件。
+可信契约及上述模型适配的信任范围统一由配置 `trust_base` 指向的 trustbase 维护，见[信任基础配置](../../os-verification-coordinator/CONFIGURATION.md#信任基础)。本指南只说明源码处理方法，不另设信任清单。

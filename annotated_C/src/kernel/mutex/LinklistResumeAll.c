@@ -51,21 +51,31 @@ x_err_t KTaskWakeup(int32 id)
  */
 ;
 
-/* Fresh mutex scenario, not imported from any prior LinklistResumeAll spec.
+/* Published IPC queues: mutex_waiters_oc instantiates published_waiters_oc
+ * with queue = ResumeMutex(p). Both contracts share this existing OC body.
  * The public operation denotes the whole batch, not its loop trace. */
 x_err_t LinklistResumeAll(DoubleLinklistType *list)
-/*@ mutex_waiters_oc
-    With (sg : StableGlobalState) (before : VarGlobalState) (p : addr) X
-    Require (list == NULL_PTR ||
-      (list == mutex_pending_head(p) &&
-       safeExec(LastSeen(before), abs_linklist_resume_all(sg, p), X))) &&
+/*@ published_waiters_oc
+    With (sg : StableGlobalState) (before : VarGlobalState) (queue : ResumeAllQueue) X
+    Require list != NULL_PTR && list == resume_all_queue_head(queue) &&
+      safeExec(LastSeen(before), abs_resume_all_queue(sg, queue), X) &&
       OutsideCritical(sg, before)
-    Ensure
-      (list == NULL_PTR && __return == -INVALID && OutsideCritical(sg, before))
-      ||
-      (list != NULL_PTR && __return == KOK && exists after,
-        safeExec(LastSeen(after), return(__return), X) &&
-        OutsideCritical(sg, after))
+    Ensure __return == KOK && exists after,
+      safeExec(LastSeen(after), return(__return), X) &&
+      OutsideCritical(sg, after)
+ */
+/*@ null_oc
+    Require list == NULL_PTR && emp
+    Ensure __return == -INVALID && emp
+ */
+/*@ mutex_waiters_oc <= published_waiters_oc
+    With (sg : StableGlobalState) (before : VarGlobalState) (p : addr) X
+    Require list != NULL_PTR && list == mutex_pending_head(p) &&
+      safeExec(LastSeen(before), abs_linklist_resume_all(sg, p), X) &&
+      OutsideCritical(sg, before)
+    Ensure __return == KOK && exists after,
+      safeExec(LastSeen(after), return(__return), X) &&
+      OutsideCritical(sg, after)
  */
 {
     x_ubase lock = 0;

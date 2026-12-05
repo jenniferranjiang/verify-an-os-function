@@ -22,6 +22,8 @@
 | `.agents/skills/verify-an-os-function/references/TrustBase.md` | `a2201e7277938c1c45f3570c4224fa26724bc7d4f27027077f00d6d384ad35f7` |
 | `.agents/skills/verify-an-os-function/references/ReviewWhitelist.md` | `936815c7f167b58e50dc3e4332133bea94146b91cc75b47781100743487313b4` |
 
+上述旧 skill 路径与哈希仅记录当时的输入，文件现已移除，不作为当前任务的配置入口。现行信任项和审阅白名单分别按 `.agents/verify-os.config.json` 及当前 skill 读取，不能从这份历史记录自动继承授权。
+
 源码内容版本（本轮读取，原仓库不修改）：
 
 - `thread/data_queue.c`：`a8b12c43c3f2061df08320f50daaabda7ada033e40670c2d37ea2d8ef774f601`

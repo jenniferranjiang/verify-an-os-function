@@ -1,4 +1,4 @@
-/* OC verification slice of KSemaphoreDelete; paired with KSemaphoreDeleteic.c.
+/* OC verification slice of KSemaphoreDelete; paired with KSemaphoreDeleteIC.c.
  * Retains the original critical-region entry/exit and OC contract.
  */
 /* Source: /home/xinra/crtoslatest/Ubiquitous/XiZi_IIoT_Macro/kernel/thread/semaphore.c; SHA-256 dafd02bf7c6fa5a7324c6e0f824d9a1ddc1544c43f9e71aabeb902d832f30ab8.

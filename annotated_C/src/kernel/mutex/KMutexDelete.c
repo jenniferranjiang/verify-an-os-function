@@ -38,13 +38,18 @@ struct Mutex *CONTAINER_OF_MUTEX_ID(struct IdNode *idnode)
       addr_aligned(__return, ALIGN_SIZE)
  */;
 void _MutexDelete(struct Mutex *mutex)
-/*@ outside_critical
+/*@ nonnull_oc
     With (sg : StableGlobalState) (before : VarGlobalState) X
-    Require safeExec(LastSeen(before), abs_mutex_delete(sg, mutex), X) &&
+    Require mutex != NULL_PTR &&
+      safeExec(LastSeen(before), abs_mutex_delete(sg, mutex), X) &&
       OutsideCritical(sg, before)
     Ensure exists after,
       safeExec(LastSeen(after), return(tt), X) &&
       OutsideCritical(sg, after)
+ */
+/*@ null
+    Require mutex == NULL_PTR && emp
+    Ensure emp
  */;
 
 /* Non-null lifetime/empty-pending observations use the existing checked
@@ -75,6 +80,6 @@ void KMutexDelete(int32 id)
     mutex = CONTAINER_OF_MUTEX_ID(idnode);
     CriticalAreaUnLock(lock);
     /* done.MutexDelete initializer resolves uniquely to _MutexDelete. */
-    _MutexDelete(mutex) /*@ where (outside_critical) sg = sg */;
+    _MutexDelete(mutex) /*@ where (nonnull_oc) sg = sg */;
 }
 

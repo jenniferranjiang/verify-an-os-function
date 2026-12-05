@@ -7,9 +7,7 @@ description: 基于 OS 验证切片设计或修改模块 Rocq predicate、抽象
 
 沿用主编排的[共用约束](../os-verification-coordinator/SKILL.md#通用验证约束)与[环境配置](../os-verification-coordinator/CONFIGURATION.md)，复用已有上下文及有效授权。
 
-以下步骤组成统一的设计与审阅 workflow；接续任务从已有进度进入，只请求设计或审阅时执行对应步骤。
-
-审阅作为本阶段的一部分，按用户或项目选择 Human / AI；记录实际结论。人审已明确批准相同 revisions 时复用授权，AI 审阅不代替用户批准。
+本 skill 基于 OS 源码及验证切片，分析函数调用上下文与资源，设计或修改 Rocq predicate、抽象操作和 QCP 函数 spec，并完成设计审阅、记录审阅结论。以下步骤组成整体 workflow；若接续任务从已有进度进入。
 
 ## 1. 接续上下文与已有设计
 
@@ -17,27 +15,25 @@ description: 基于 OS 验证切片设计或修改模块 Rocq predicate、抽象
 
 文件位置、imports、canonical 输入及依赖维护统一遵循[工程维护指南](../os-verification-coordinator/references/project-maintenance-guide.md)。沿用用户指定和项目已有布局；仅供资源分析的函数直接读源码，不因此复制函数体。
 
-## 2. 分析调用上下文与资源
+## 2. 确定验证范围与调用依赖
 
-新写或修改函数 spec 前，在当前配置的原始源码中检索该函数的被调用情况，结合函数实现归纳各调用场景的 OC/IC、对象类型、资源状态和用途，并在设计说明中记录源码依据。不能只分析当前 caller；这些调用者属于设计分析上下文，不因此纳入函数体证明范围。
+开始新写或修改 spec 前，完整阅读 [Spec 编写指南](references/spec-writing-guide.md)及 [Spec 设计经验](references/spec-experience.md)，仅采用适用经验。先按当前配置和[源码处理规则](../source-processing/references/source-processing-guide.md)完成适配，再从目标函数沿保留的直接调用、已解析的 function pointer/done-table dispatch 和宏展开调用处理依赖。
+
+先确定目标和依赖分析规则，具体调用闭包随后续契约复用情况逐步确定。以下步骤对目标函数及需要继续分析的 callee 逐一执行。配置 `trust_base` 指向的 trustbase 中已明确规定且适用的模型或可信契约，以及[第 4 节](#4-查找并选择-callee-spec)规定的 `reused-spec`，是递归边界；其余调用继续至叶子。不能自行把复杂函数列为 trusted。无法唯一解析的调用应定位原因，解决前阻塞 review。
+
+## 3. 分析调用上下文、OC/IC 与资源
+
+新写或修改函数 spec 前，在当前配置的原始源码中检索该函数的全部调用位置。优先根据调用点上下文确定所需的 OC/IC 契约；调用点信息不足时，再结合函数本身行为判断。比如，如果函数内部执行加锁、解锁操作的情况，则判为 OC 调用。存在 OC、IC 两类调用场景时，分别设计相应契约；仍无法确定时，在设计说明中记录待明确的入口条件，报告用户。不能只分析当前 caller。
 
 沿用源码分析结果，识别各函数实际访问的对象、所属模块、生命周期、资源归属及未修改部分。按后续步骤处理调用依赖，确定所需的 predicate 接口；predicate 与 spec 草案可以往返补充，不要求先一次性设计完全部 predicate。
 
 开始新写或修改 predicate 前，阅读 [Predicate 与 lemma 设计指南](references/predicate-lemma-design-guide.md)和 [Predicate 设计经验](references/predicate-experience.md)，只采用适用当前 C 形态的经验。已有定义直接复用，缺少的状态、store、抽象操作与引理等写回所属模块；系统集成遵循 [Predicate 指南第 7.4.2 节](references/predicate-lemma-design-guide.md#742-构造与扩展-os_inv)。重要定义旁写中文说明，文件中先定义、后引理与证明。
 
-## 3. 确定验证范围
+## 4. 查找并选择 callee spec
 
-开始新写或修改 spec 前，完整阅读 [Spec 编写指南](references/spec-writing-guide.md)及 [Spec 设计经验](references/spec-experience.md)，仅采用适用经验。先按当前配置和[源码处理规则](../source-processing/references/source-processing-guide.md)完成适配，再从目标函数沿保留的直接调用、已解析的 function pointer/done-table dispatch 和宏展开调用处理依赖。
+禁止按照单个 caller 的场景生成函数的 general spec。General spec 应依据函数自身实现和第 3 步归纳的源码调用情况设计，描述相应调用上下文下的完整行为；当前 caller 的需求可以用于选择契约或派生模块化 instance，不能反过来裁剪 general 的行为范围或决定其通用前提。
 
-以下步骤对目标函数及需要继续分析的 callee 逐一执行。文档规定且适用的模型/API contract、下述 `reused-spec`、用户批准的 `trusted` 是递归边界；其余调用继续至叶子。不能自行把复杂函数列为 trusted。无法唯一解析的调用应定位原因，解决前阻塞 review。
-
-## 4. 确定当前调用点的 OC/IC 上下文
-
-普通 kernel 对外函数默认采用临界区外（OC）入口和出口；目标明确要求已持锁调用，或控制流与协议提供证据时采用临界区内（IC）接口。沿本轮闭包中每条到达调用点的路径检查 Lock/Unlock 状态，：尚未进入或已退出临界区使用 OC spec；已进入且尚未退出使用 IC spec；两类调用点都存在时分别选择。
-
-## 5. 查找并选择 callee spec
-
-禁止按照单个 caller 的场景生成函数的 general spec。General spec 应依据函数自身实现和第 2 步归纳的源码调用情况设计，描述相应调用上下文下的完整行为；当前 caller 的需求用于选择契约或派生模块化 instance，不能反过来裁剪 general 的行为范围或决定其通用前提。
+函数开头检查指针是否为空时，默认直接写两个具名 spec，分别 Require 指针非空、指针为空；二者共同构成 general 契约，不要求先写一个合并 spec。根据全部调用位置的分析，由 caller 选择满足前提的版本；已知非空时直接复用非空 spec。每个 spec 只要求对应路径实际使用的资源，并描述该路径的 effect。
 
 先在当前工程的 annotated C 中按函数名查找已有 general spec 及模块化 instance，核对其覆盖范围和来源。再检查当前调用的 OC/IC、前提和所需后置保证，选择适用契约；没有适用契约时按下面的分支处理。
 
@@ -48,7 +44,7 @@ description: 基于 OS 验证切片设计或修改模块 Rocq predicate、抽象
 
 选中的已有契约及可由其推导的特化，作为 `reused-spec` 边界，不递归安排其内部调用的实现证明；用户明确指定的函数体证明目标仍保留。证明缺失、Admitted 或证明模型不适配单独记录，不因此把旧契约改列本轮新增或扩大函数体范围。caller 结论须说明对未证契约的依赖。确实新写且无法从既有契约推导的函数体契约属于本轮新增目标，不能因刚写入全局目录就追认为复用边界。
 
-## 6. 补齐 predicate 并写出契约
+## 5. 补齐 predicate 并写出契约
 
 接口不足时返回 predicate 草案补充，再继续写 spec；已批准接口的修改须记录语义变化并重新审阅受影响部分。资源展开与恢复按 [Spec 指南第 3.4 节](references/spec-writing-guide.md#34-predicate-的展开更新与恢复)，OC/IC 的资源接口选择与契约表达按[第 4 节](references/spec-writing-guide.md#4-临界区内外的契约表达)，完整结果路径按[第 5 节](references/spec-writing-guide.md#5-覆盖所有结果路径)。
 
@@ -63,18 +59,18 @@ Predicate/spec 及本轮库改动共同记入长期保留的[设计说明](../ve
 - Spec review 遵循 [验证记录指南](../verification-report/references/reporting-guide.md)，不要求套用统一模板。
 - 修改已批准 predicate/spec 时，按 [验证记录指南](../verification-report/references/reporting-guide.md)结合 C 路径和新旧规格记录语义变化，供人类专家审阅；新版本确认后再恢复受影响的证明；只有变更由真实源码缺陷触发时才链接源码错误报告。
 
-## 7. 闭包检查与审阅准备
+## 6. 闭包检查与审阅准备
 
 草案完成、准备审阅时必须从适配后的目标函数重新扫描完整可达闭包。目标函数及每个递归可达 symbol 都必须
-恰好满足一项：属于《源代码处理》规定且适用的模型/API 边界，并记录规则及 contract；
+恰好满足一项：属于 trustbase 中规定且适用的模型/API 边界，并记录条目及 contract；
 属于 `reused-spec` 边界，并记录原 spec 来源、revision 及一致的导入 contract；
-由用户批准为 `trusted` 并记录 contract；或者具有明确的canonical位置、唯一active body、canonical spec和一致的caller-local contracts。
+属于 trustbase 中经用户批准的 `trusted` 并记录条目及 contract；或者具有明确的canonical位置、唯一active body、canonical spec和一致的caller-local contracts。
 模型/API 与 `reused-spec` 边界的 caller-local contracts 同样须与所采用接口一致；已按规则删除、替换或由复用 spec 覆盖的内部调用不作为实现闭包缺失。
 任何缺失、裸 call、未解析 dispatch/宏调用或多重归类都是 blocker。本流程只设计和审阅 predicate/spec，
 不启动 QCP verification-orchestrator。Predicate `review-passed`
 前不得进入 spec review 或请求用户批准。
 
-按步骤 5 分别检查契约适用性与证明状态；仅缺少实现证明不阻塞设计审阅，语义不适用或不一致仍须解决。
+按步骤 4 分别检查契约适用性与证明状态；仅缺少实现证明不阻塞设计审阅，语义不适用或不一致仍须解决。
 
 Spec review-ready 条件：引用的 predicate revision 为 `review-passed`；已按 spec writing guide 完成
 scope-faithfulness 检查；完整可达闭包及目标函数全部 return/blocking path 已列出；正式 contract 与
@@ -82,7 +78,7 @@ annotated C `With/Require/Ensure` 已写出且直接可读；每个 load/store �
 Rocq predicate 文件通过 compile/typecheck，annotated C 已完成人工结构和源码等价性检查；没有影响
 路径、effect、ownership、frame 或依赖结论的已知未解决问题，才达到 review-ready。
 
-## 8. 审阅与交接
+## 7. 审阅与交接
 
 审阅是对照当前配置下的项目 C 源码，检查 predicate/spec 是否准确描述了验证对象和行为。默认只读，只检查用户指定的文件和版本；除非用户同时要求修改，不实施修复或代替用户批准。Predicate 和 spec 分别给出结论；设计审阅通过不表示 C 实现已经得到证明。
 

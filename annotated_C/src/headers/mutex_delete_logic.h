@@ -10,6 +10,7 @@
 /*@ Extern Coq
  (StableGlobalState :: *) (VarGlobalState :: *) (TaskDescriptorAbs :: *)
  (TaskSchedMemberAbs :: *) (TaskStatus :: *) (TaskState :: *)
+ (ResumeAllQueue :: *)
  (MutexAbs :: *) (StableIdmanager :: *) (VarIdmanager :: *)
  (DL_Node :: * => *) (option :: * => *) (unit :: *) (program :: * => * => *)
  */
@@ -49,6 +50,11 @@
   (current_task_running : VarGlobalState -> Prop)
  (Crtos_GTrans : VarGlobalState -> VarGlobalState -> Prop)
  (os_inv : StableGlobalState -> VarGlobalState -> Assertion)
+ (ResumeMutex : addr -> ResumeAllQueue)
+ (ResumeSemaphore : addr -> ResumeAllQueue)
+ (ResumeEvent : addr -> ResumeAllQueue)
+ (resume_all_queue_head : ResumeAllQueue -> addr)
+ (abs_resume_all_queue : StableGlobalState -> ResumeAllQueue -> program (VarGlobalState -> Prop) Z)
  (abs_linklist_resume_all : StableGlobalState -> addr -> program (VarGlobalState -> Prop) Z)
  (abs_mutex_delete : StableGlobalState -> addr -> program (VarGlobalState -> Prop) unit)
  (abs_kmutex_delete : StableGlobalState -> Z -> program (VarGlobalState -> Prop) unit)

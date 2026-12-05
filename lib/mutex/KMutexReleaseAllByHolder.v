@@ -57,25 +57,25 @@ Definition mutex_release_task_map
 (** 公开批量效果直接描述前后态：管理顺序/ID集合不变，仅更新目标对象与队首任务，
     取消这些任务的delay，并按遍历顺序插入ready。嵌套replace精确保留running、
     tick、其他IPC对象及所有未涉及的系统分量；不包含环境转换或调度。
+    holder 非空由调用 spec 的 Require 保证；空指针另用无操作契约。
     不额外假定 holder 非空时 val=0，也不假定 holder 不会出现在某等待链中。 *)
 Definition mutex_release_all_by_holder_effect (holder : addr)
     (before after : VarGlobalState) : Prop :=
-  (holder = NULL_PTR /\ after = before) \/
-  (holder <> NULL_PTR /\
-   let tasks := before.(os_tasks).(task_desc_map) in
-   let waiting := mutex_release_waiters holder before.(os_mutexes) in
-   exists ready,
-     resume_all_ready tasks waiting before.(os_assign).(assignReadyVector) ready /\
-     after = replace_mutexes
-       (map (mutex_release_object holder tasks) before.(os_mutexes))
-       (replace_global_ready_vector ready
-         (replace_global_delays (resume_all_delays tasks waiting before.(os_delays))
-           (replace_task_desc_map (mutex_release_task_map tasks waiting) before)))).
+  let tasks := before.(os_tasks).(task_desc_map) in
+  let waiting := mutex_release_waiters holder before.(os_mutexes) in
+  exists ready,
+    resume_all_ready tasks waiting before.(os_assign).(assignReadyVector) ready /\
+    after = replace_mutexes
+      (map (mutex_release_object holder tasks) before.(os_mutexes))
+      (replace_global_ready_vector ready
+        (replace_global_delays (resume_all_delays tasks waiting before.(os_delays))
+          (replace_task_desc_map (mutex_release_task_map tasks waiting) before))).
 
 (** 类型化待证义务，非公理：合法共享状态上批量效果有后继。
     它及空间重建由后续实现证明完成，本阶段不宣称已证。 *)
 Definition mutex_release_all_total_obligation : Prop :=
   forall sg holder before,
+    holder <> NULL_PTR ->
     os_inv sg before |--
       “ exists after, mutex_release_all_by_holder_effect holder before after ” &&
       os_inv sg before.

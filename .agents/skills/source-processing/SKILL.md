@@ -15,7 +15,7 @@ description: 将 CRTOS 等非 SMP OS 原始源码按配置和用户规则处理�
 
 处理源码到验证切片的转换时，按照 [源代码处理](references/source-processing-guide.md) 执行，并结合当前配置与适用的工具适配及信任授权 核对适用条件。源码处理同时参考默认的 [源代码处理](references/source-processing-guide.md) 和可选配置 `source_processing` 指定的用户规则文件。两个文件分别保留，无需合并；冲突条目以用户规则为准，其余规则共同生效。未配置用户文件时使用默认文件。用户在当前任务中明确指定的规则同样优先于默认规则，具体配置见[用户源码处理规则](../os-verification-coordinator/CONFIGURATION.md#用户源码处理规则)。本 skill 各处引用《源代码处理》时均遵循此约定。
 
-开始时读取[源码处理指南中的 Trusted specs](references/source-processing-guide.md#trusted-specs)及[QCP 工具适配](references/qcp-tool-guide.md#c-输入与工具适配)。若配置了 `trust_base`，同时读取该用户信任说明；未配置时查看项目已有说明，未获得的外部授权不得继承。信任授权由用户维护，agent 不得自行修改或扩大；已有授权核对适用条件后使用，一致性检查仍须执行。Main agent 可以建议将复杂函数设为 `trusted`，用户明确批准具体函数及采用的 contract 后才能跳过其函数体的递归验证，并记录授权。
+开始时读取配置 `trust_base` 指向的统一 trustbase，按其中条目核对可信契约、模型边界及工具假设，再按[QCP 工具适配](references/qcp-tool-guide.md#c-输入与工具适配)实施。配置解析及缺失处理见[信任基础](../os-verification-coordinator/CONFIGURATION.md#信任基础)。用户批准的新增 trusted 函数及具体 contract 同步记入 trustbase 后采用；agent 不自行扩大信任范围。
 
 ### C 源码分析
 

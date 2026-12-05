@@ -29,12 +29,18 @@ Agent 可以为当前验证环境增量修改 workspace 内的 `CONFIGURE`、Mak
 | 配置项 | 约定 |
 |---|---|
 | `source_processing` | 可选，用户维护的源码处理规则文件；省略或为空时只使用 skill 默认规则，填写后必须可读。与默认规则冲突的条目以用户规则为准，其余共同生效。 |
-| `trust_base` | 可选，用户维护的补充信任说明；配置后必须可读，未配置不继承外部授权。默认信任边界见源码处理指南的 Trusted specs、QCP 工具指南及 Spec 审阅章节。 |
+| `trust_base` | 项目统一信任基础文件，集中维护可信契约、模型/API 边界及工具建模假设；路径相对 workspace 根目录，配置后必须可读。未配置时不能从 skill 或旧报告隐式继承信任清单。 |
 | `review_whitelist` | 可选，用户维护的 predicate/spec 审阅补充白名单；配置后必须可读。省略或为空时只使用 skill 默认白名单；冲突条目以用户规则为准，其余共同生效。 |
 | `annotated_c_dir` | 可选，annotated C 目录；为空时扫描根 `annotatedc/`、`annotated_C/`。都有且用途不明确时询问；都没有时新建 `annotatedc/`。 |
 | `references.vrtos`、`references.crtos_verify`、`references.los_verify` | 可选参考根目录，未填写或不可用时说明并跳过，不阻塞验证；实际导入成为构建依赖时须确认该依赖可用。 |
 
 目录扫描、沿用现有结构及验证过程中的编译检查见[工程组织与维护指南](references/project-maintenance-guide.md#13-目录命名与路径配置)。
+
+## 信任基础
+
+在 `.agents/verify-os.config.json` 中配置 `"trust_base": ".agents/trustbase.md"`。源码处理、设计审阅及证明交接均读取这一文件；可信契约、模型/API 边界和工具建模假设集中维护于此，各指南只引用对应条目或说明实施方法。
+
+未配置时先查找项目现有 trustbase；能唯一确定则补上配置，否则向用户确认所采用的信任基础。在确定前可继续不依赖信任项的分析，不能将其他文档中的描述自动当作信任授权。新增用户授权同步记入该文件，保留具体 contract、适用条件及结论限制。已有 spec 的复用与审阅白名单分别维护，不自动成为 trusted。
 
 ## 用户源码处理规则
 

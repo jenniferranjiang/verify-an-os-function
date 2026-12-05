@@ -68,5 +68,5 @@ Codex 配置中的两个服务分别使用 `launch-mcp` 加 `rocq` / `qcp` 参�
 本环境的执行沙箱曾使 stdio 握手停滞，正常本地进程测试可通过；若复现，应记录运输层失败，
 在允许的正常本地执行环境测试，不把停滞误报为证明通过或继续目标证明。
 
-正式门禁见 [Implement 工具就绪检查](../../.agents/skills/verify-c-function-with-qcp/references/toolchain-preflight.md)。
+正式门禁见 [实现证明的工具就绪条件](../../.agents/skills/vc-proof/references/implementation-and-validation-guide.md#证明前的工具就绪条件)。
 预检失败时先修环境；配置、工具或依赖变化后须重新验收。

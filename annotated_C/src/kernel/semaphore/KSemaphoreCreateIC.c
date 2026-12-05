@@ -1,4 +1,4 @@
-/* IC verification slice of KSemaphoreCreate; paired with KSemaphoreCreateoc.c.
+/* IC verification slice of KSemaphoreCreate; paired with KSemaphoreCreateOC.c.
  * Caller holds the critical region; nested lock/unlock operations follow the source-processing rule.
  */
 #include "crtos_constants.h"

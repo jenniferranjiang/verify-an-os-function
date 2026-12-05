@@ -27,4 +27,7 @@
 (tick_inv : StableGlobalState -> VarGlobalState -> Assertion)
 (ktask_set_delay_step : Z -> TaskDescriptorAbs -> Z -> Z -> VarGlobalState -> Z -> VarGlobalState -> Prop)
 */
+/* Mutex instance of the shared pending-list interface. */
+/*@ Import Coq Require Import CRTOS_Verify.lib.mutex.MutexDeleteState */
+/*@ Extern Coq (mutex_pending_head : addr -> addr) */
 #endif
