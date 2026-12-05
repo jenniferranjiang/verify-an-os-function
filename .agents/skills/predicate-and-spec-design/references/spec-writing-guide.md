@@ -312,17 +312,132 @@ program、总状态提升或协议已表达的 effect 无需重复；未表达�
 
 ### 4.2 临界区内函数
 
-函数在临界区内被调用，或者被无中断嵌套的 ISR 调用时，如果入口能提供、出口能恢复 `os_inv`，使用基于 `os_inv` 的 spec，并描述实际操作结果。
+设计 IC 版本函数的 spec 时，根据函数自身行为、实际资源需求及源码调用情况，依次考虑以下四种内存表示。
 
-若前状态或后状态不满足 `os_inv`，则称为中间态函数。是否属于中间态函数按调用时的上下文区分，同一函数可以有不同的调用情况。中间态函数根据实际操作的资源编写 spec：
+这里的“对象”指 `task_inv`、`event_inv`、`delay_inv`、`assign_inv` 等表示的模块或资源抽象单元。访问多个任务实例仍可能只涉及一个 task 模块。下述“1～3 个 store”“不超过两个模块”等是选择接口粒度的经验标准，不是硬性规定。
 
-- 操作跨越多个模块：将 `os_inv` 中的 `wf` 条件与内存资源分离，构造较弱的 `os_heap`，用它描述函数的前后态及跨模块更新。
-- 只操作单个模块内部资源：直接使用该模块的 store 谓词描述对象、字段和结构变化，其余资源由 caller frame 保留。
+#### 4.2.1 少量基础 store：局部资源 spec
 
-例如，一个临界区内函数同时更新 task 的任务字段和 readyvector 的就绪队列、bitmap，就属于跨模块操作。如果该函数入口或出口不满足相关 `wf` 条件，便使用 `os_heap` 描述这些模块的资源及前后状态变化。如果只更新task相关字段，只需直接使用该模块的 store 谓词描述即可。
+如果约 1～3 个基础 store 谓词就能完整、清楚地表达访问和修改的资源，优先使用局部资源 spec。这适合字段读写、节点初始化等底层操作；不能为了满足数量限制遗漏资源，也不应拆散已有的、适合函数层次的对象抽象。
 
-`os_heap` 的构造方法见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为中间态函数构造-os_heap)。
-使用 `os_heap` 时，配合相应纯条件描述函数行为，条件的设计方法见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为中间态函数构造-os_heap)。
+“局部资源接口”表示本次调用只交接所需资源，不意味着这些内存原本就是私有内存。它们也可以由 caller 从共享 invariant 中拆出，调用后再归还；其余资源由 caller frame 保留。
+
+例如，当前工程 `annotated_C/src/kernel/list/InitDoubleLinkList.c` 的契约为：
+
+```c
+void InitDoubleLinkList(DoubleLinklistType *linklist_head)
+/*@ Require
+      undef_data_at(&(linklist_head->node_prev)) *
+      undef_data_at(&(linklist_head->node_next))
+    Ensure
+      linklist_head != 0 && store_node_self_linked(linklist_head)
+ */
+{
+    linklist_head->node_next = linklist_head;
+    linklist_head->node_prev = linklist_head;
+}
+```
+
+函数只覆写两个指针槽，不读取旧值，入口提供两个可写槽即可；出口用自环节点谓词概括结果，无需引入完整 `os_inv`。Caller 仍须保证改写该节点符合自身数据结构和资源归属要求。
+
+#### 4.2.2 少量模块：模块 inv 或 heap spec
+
+如果局部 store 不适合表达函数层次，而不超过两个模块的 `[object]_inv` 就能清楚描述资源和行为，优先使用这些模块谓词；必要时可以组合少量独立字段资源。使用 `inv` 时，入口必须能够提供它，出口必须能够恢复与后态对应的它。
+
+如果某个模块的 `[object]_world_wf` 在入口或出口不成立，或者对通用接口而言过强，考虑使用该模块的 `[object]_heap`，配合函数实际需要的纯条件：
+
+- 只需要少量条件时，直接列出；需要完整模块条件时，复用 `[object]_world_wf`。
+- 需要中间态条件时，定义含义明确的 `*_wf_adapted`，并注释调整条款及依据。
+- 条件根据函数行为及调用情况选择，不能把某个 caller 恰好满足的全部条件提升为通用前提。
+
+模块 heap 尚不存在时，应先完成正式拆分及其与 inv 的关系设计，不能只在注解中使用未定义的名称。
+
+例如，当前 `annotated_C/src/kernel/semaphore/_SemaphoreObtain.c` 导入的 `KTaskSetDelay` 具名契约组合两个模块谓词和一个 task 字段：
+
+```c
+x_err_t KTaskSetDelay(KTaskDescriptorType task, x_ticks_t ticks)
+/*@ for_null_inactive
+    With (sg : StableGlobalState)
+         (st_before : VarGlobalState) (desc : TaskDescriptorAbs)
+    Require 0 <= ticks && ticks < KTICK_HALF_RANGE &&
+      st_before.os_tasks.task_desc_map(task) == Some(desc) &&
+      os_global_context(sg) &&
+      (desc.tdDelay != 0 =>
+        st_before.os_delays.delay_inactive_map(desc.tdDelay) != None) &&
+      delay_list_window(st_before.os_tick,
+                        st_before.os_delays.delay_active_nodes) &&
+      store_ptr(&(task->task_dync_sched_member.delay), desc.tdDelay) *
+      delay_inv(sg, st_before) * tick_inv(sg, st_before)
+    Ensure exists st_after delay_after,
+      ktask_set_delay_step(task, desc, ticks, delay_after,
+                          st_before, __return, st_after) &&
+      store_ptr(&(task->task_dync_sched_member.delay), delay_after) *
+      delay_inv(sg, st_after) * tick_inv(sg, st_after)
+ */;
+```
+
+#### 4.2.3 更多模块且 invariant 适用：os_inv spec
+
+如果需要两个以上模块，例如 task、assign、delay，逐项列出资源会明显增加接口及 caller 的组合成本，并且入口能提供、出口能恢复 `os_inv`，优先使用基于 `os_inv` 的 spec。
+
+`os_inv` 组织资源及一致性条件，spec 仍须描述返回值、实际状态更新、资源转移和未修改部分；仅保证执行前后都有 `os_inv` 不足以描述行为。
+
+例如，当前 `annotated_C/src/kernel/mutex/KMutexReleaseAllByHolder.c` 的契约为：
+
+```c
+void KMutexReleaseAllByHolder(struct TaskDescriptor *task)
+/*@ nonnull_ic
+    With (sg : StableGlobalState) (before : VarGlobalState)
+    Require task != NULL_PTR && os_inv(sg, before)
+    Ensure exists after,
+      mutex_release_all_by_holder_effect(task, before, after) &&
+      os_inv(sg, after)
+ */
+/*@ null
+    Require task == NULL_PTR && emp
+    Ensure emp
+ */;
+```
+
+释放互斥量并唤醒等待任务涉及 mutex、task、ready queue、delay 等资源，使用 `os_inv` 统一组织；具体更新和其余状态保持由 `mutex_release_all_by_holder_effect` 描述。空指针路径直接返回，不访问 OS 内存，因此单独使用 `emp` 契约，caller 已持有的资源通过 frame 保留。
+
+#### 4.2.4 跨模块中间态：os_heap 配合必要纯条件
+
+函数在临界区内被调用，或者被无中断嵌套的 ISR 调用时，若入口状态或出口状态不满足完整的 `os_inv`，则称该调用场景下的函数为中间态函数。
+如果上一类操作的入口或出口不满足完整 `os_inv`，基于统一的 `os_heap` 描述内存，并补充函数实际需要的合法性及关联条件。是否属于中间态取决于调用上下文，同一函数可以支持不同场景。
+
+`os_heap` 不表示删除所有约束：它仍保留内存表示需要的地址有效性、字段值、链表和数组结构及 ownership 等约束。放宽的是不适用于当前交接状态的逻辑一致性条件。前后纯条件可以不同，分别说明函数依赖什么、保持或建立什么，以及 caller 继续恢复完整 invariant 所需的保证。
+
+例如，caller 已把任务从等待队列摘出，但尚未加入就绪队列，调度节点的归属可能暂时不满足当前 `os_world_wf` 对已发布任务的覆盖要求。若下一步函数还需更新 task、delay、assign，可以采用下面的接口形状：
+
+```c
+/* 设计示意：不是工程已有或已证明的接口。
+ * os_heap、两个阶段条件及 effect 须先按实际源码正式定义。 */
+void FinishWakeup(struct TaskDescriptor *task)
+/*@ With (sg : StableGlobalState) (before : VarGlobalState)
+    Require
+      wakeup_stage_pre(task, before) && os_heap(sg, before)
+    Ensure exists after,
+      finish_wakeup_effect(task, before, after) &&
+      wakeup_stage_post(task, after) && os_heap(sg, after)
+ */;
+```
+
+此例要求 `os_heap` 确实能表示该中间态，并拥有被摘出节点的内存。`wakeup_stage_pre` 给出当前操作必需的条件；`finish_wakeup_effect` 明确状态更新和未修改部分；`wakeup_stage_post` 提供后续恢复 invariant 所需的保证。若函数完成了全部恢复，出口可以直接保证 `os_inv`。如果节点直接由 caller 独立持有，应在接口中另外列出相应资源，避免遗漏或重复归属。
+
+具体拆分及条件适配见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为中间态函数构造-os_heap)。拆分关系中的 `wf` 汇总拆出的模块条件和系统条件，不能仅理解为当前名为 `os_world_wf` 的那部分条件：
+
+```text
+os_inv(sg, st) <--> 完整良定义条件(sg, st) && os_heap(sg, st)
+```
+
+#### 4.2.5 最终衡量标准与共同要求
+
+最终以使用 spec 验证 callers 的效果衡量设计：在准确描述函数行为的前提下，兼顾可复用性、caller 验证效率和可读性。
+
+可复用性至少体现为：`Require` 根据函数执行并满足所承诺 `Ensure` 所需的条件设计，适当弱化某个调用点恰好成立的较强假设，同时保留必要的安全性、结构和协议条件。这不要求追求形式上的绝对最弱前提；若弱化后缺少 caller 所需保证，迫使 callers 重复重建大量事实，同样不利于复用。需要不同使用层次时，可提供通用契约及可由其推导的具名特化；推导或独立实现证明义务按设计流程记录。
+
+例中的现有契约仅作为设计参考，其存在不表示本次已核验实现证明。函数体内部暂时破坏 invariant，不等于公开接口必须使用 heap；只要入口成立、出口恢复，仍可使用 inv。资源拆分和恢复按第 3.4 节处理。
 
 无论使用 `os_inv`、`os_heap` 还是模块 store 谓词，spec 都应明确操作前后的状态变化及未修改部分。操作需要的事实尚未由所用谓词保证时，将必要条件写入前提。
 
