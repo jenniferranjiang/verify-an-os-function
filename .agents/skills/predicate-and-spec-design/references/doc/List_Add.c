@@ -1,3 +1,4 @@
+/* LOS 历史示例：用于参考状态、资源组织和注解思路；使用时按当前项目约定核对语法、契约和证明状态。 */
 #include "../verification_stdlib.h"
 #include "../verification_list.h"
 #include "../los_sortlink_0.h"

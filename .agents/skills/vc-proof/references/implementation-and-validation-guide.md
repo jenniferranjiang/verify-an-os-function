@@ -5,6 +5,8 @@
 将验证工作目录指向验证工程根目录，沿用现有工程，从它指定的
 `verification-orchestrator` 入口启动 QCP workflow，并把批准的 predicate/spec 当作冻结输入。
 
+交接配置 `trust_base` 指向的文件路径、版本及实际采用的可信契约、模型边界和工具假设，注明适用条件与结论限制。
+
 交接时附默认审阅白名单及已配置的用户补充文件路径、版本、冲突处理结果和本轮适用条目，
 指出对应 formal symbols/revisions 与结论限制。QCP annotation owner 及后续涉及设计检查的任务
 沿用这些例外，不因同一白名单中已豁免问题要求重新设计；所有实际生成的 VC 仍须证明。
@@ -37,7 +39,13 @@ Main 交接 annotation 任务时须明确传达本节的 OS 适配规则。
 
 交接时分开列出按spec设计确定的本轮实现证明目标与从根 annotated_C 或其他证明工程导入的 `reused-spec` 边界，附复用来源、revision、caller-local contract位置及已知证明状态。旧证明未完成或不能移植不自动扩大本轮目标。
 按[工程组织与维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#32-已有-spec-的导入与语义保持)，导入 spec 只放在 caller 定义前，不为其新建独立函数文件，也不生成本轮实现 VC 或重新证明函数体；工具的闭包检查须识别这类边界，不得因缺少同名 `.c`、proof文件或发现未证依赖而补建文件。依赖契约未获实现证明时，报告caller结论相对于该契约成立，不宣称整个调用链已证，也不自动改标trusted。
-之后只执行 controller 返回的 action，直到 controller 报告 `done`、明确 blocker 或达到下述时间预算；不要在本 skill
+用户指定的函数体证明目标仍保留。Trusted 和 reused-spec contract 不作为本轮新完成的函数体证明计数。
+
+本轮采用的具名特化若尚无有效推导证明，由 QCP 工作流完成原契约到特化契约的证明，包括前提、后置条件和资源的对应关系。推导证明与函数体证明分别记录；复用原契约作为边界时，仍需完成本轮特化的推导证明。
+
+手工完成 VC 证明只修改 `*_proof_manual.v`，`*_goal.v`、`*_proof_auto.v` 和 `*_goal_check.v` 由 QCP 工作流管理。采用本轮新增或修改的 strategy 时，按[资源展开与恢复](../../predicate-and-spec-design/references/spec-writing-guide.md#34-predicate-的展开更新与恢复)核对同版本 StrategyCheck 结果和 soundness 证明；Stage 1 已写好、Stage 2 采用的规则同样适用。
+
+获准版本内的注解、VC 和证明诊断、修正与重试由 QCP 工作流处理；涉及 predicate/spec 语义变化时按设计变更要求复审。之后只执行 controller 返回的 action，直到 controller 报告 `done`、明确 blocker 或达到下述时间预算；不要在本 skill
 中复制 QCP 的阶段、命令、返回状态或 final-check。
 
 
@@ -45,7 +53,7 @@ Main 交接 annotation 任务时须明确传达本节的 OS 适配规则。
 
 ## VC 证明顺序
 
-VC 证明按实际依赖从底层往上推进：在本轮实现证明范围内，先完成callee函数的 VC证明，再证明依赖它们的上层 caller。这一顺序不扩大既定验证范围。已有适用且有效的证明直接复用；`reused-spec` 和
+VC 证明按实际依赖从底层往上推进：在本轮实现证明范围内，先完成所需 lib 引理及 callee 函数的 VC 证明，再证明依赖它们的上层 caller，由 QCP controller 安排执行。这一顺序不扩大既定验证范围。已有适用且有效的证明直接复用；`reused-spec` 和
 已获授权的 trusted 边界仍按前述范围规则处理，并保留其证明状态和结论限制。
 
 ## VC 证明时间预算

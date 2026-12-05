@@ -1,3 +1,4 @@
+(* LOS 历史示例：用于参考状态、资源组织和注解思路；使用时按当前项目约定核对语法、契约和证明状态。 *)
 Require Import Coq.ZArith.ZArith.
 Require Import Coq.Bool.Bool.
 Require Import Coq.Lists.List.

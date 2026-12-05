@@ -22,19 +22,19 @@ CRTOS 源码可由独立的上游仓库 `https://www.gitlink.org.cn/chos/crtos` 
 
 ### 1.3 目录、命名与路径配置
 
-本指南中的lib、annotated C和VC目录结构、文件名模板及路径示例都只是默认方案，不是要求用户工程满足的固定格式。三类产物分别按以下优先级确定实际位置：
+lib、annotated C 和 VC 的目录、命名及文件组织分别按以下优先级确定：
 
 1. **用户明确指定的目录、命名及文件组织方式。** 即使与本文默认示例不同，也按用户要求执行。
-2. **项目已有的组织方式和配置。** 用户未另作指定时，沿用实际布局；新增文件也遵循同类文件的约定，不因新增模块就改用另一套默认结构。
+2. **项目已有的组织方式和配置。** 用户未另作指定时，沿用实际布局；新增文件遵循同类文件的约定。
 3. **本文默认示例。** 仅在用户未指定、项目也没有对应约定时采用，按实际需要创建目录与文件。
 
-因此，`lib/common/`、`lib/<module>/`、`annotated_C/src/kernel/<module>/`、`VC/<module>/`、header位置和文件名模板均可由用户布局替代。文中的路径、imports、构建命令和工具参数须映射到实际位置，不能为了套用示例移动、重命名、拆分或合并现有文件。三类目录不必采用相同层次；例如lib平铺、annotated C按模块、VC按函数组织，也应分别沿用。
+将文中的路径、imports、构建命令和工具参数映射到实际位置，保留现有文件组织。例如 lib 平铺、annotated C 按模块、VC 按函数组织时，分别沿用各自布局。
 
-“直接维护全局工程”指直接维护当前验证工程中权威的库、注解C及证明文件，不要求它们必须采用字面上的目录名 `lib`、`annotated_C`、`VC`。目录布局可变，源码对应、契约一致性、依赖检查和证明完整性要求仍须满足。通过项目配置和外部工具已支持的接口映射实际布局；若接口无法表达必要映射，记录受阻的具体路径和检查。
+“直接维护全局工程”指在当前工程的权威库、注解 C 及证明文件中工作。任何布局均须满足源码对应、契约一致性、依赖检查和证明完整性要求。通过项目配置和外部工具已支持的接口映射实际布局；若接口无法表达必要映射，记录受阻的具体路径和检查。
 
-在用户 workspace 中扫描 `lib/`、解析后的 annotated C 目录、`VC/`、根 `_CoqProject`、构建文件及 imports，记录实际布局和逻辑前缀。首次使用时的路径确认见[环境与路径配置](../CONFIGURATION.md#路径配置)。
+在用户 workspace 中扫描 `lib/`、解析后的 annotated C 目录、`VC/`、根 `_CoqProject`、构建文件及 imports，记录实际布局和逻辑前缀。首次使用时的路径核对见[环境与路径配置](../CONFIGURATION.md#路径配置)。
 
-从设计阶段起就在这些全局目录读写。已有布局优先：分模块、平铺或其他结构均沿用，不为任务重组现有文件。下文路径是新建工程的默认示例；例如已有平铺工程可直接维护 `lib/TaskInv.v` 和 `annotatedc/KTaskCreate.c`。按实际产物创建目录，不预建空模块或设计阶段不需要的VC目录。
+从设计阶段起就在这些全局目录读写，按实际产物创建目录，不预建空模块或设计阶段不需要的 VC 目录。
 
 ### 1.4 工作树基线与已有改动
 
@@ -46,7 +46,7 @@ CRTOS 源码可由独立的上游仓库 `https://www.gitlink.org.cn/chos/crtos` 
 
 ### 2.1 目录与模块职责
 
-本节仅给出没有用户指定或项目约定时的默认方案，优先级遵循[文件组织以用户为准](#13-目录命名与路径配置)。默认结构为 `lib/common/`、`lib/<module>/` 和已有索引，模块名使用稳定小写名，例如event、mutex、semaphore、task、assign、delay。已有平铺或其他分层方式时直接沿用；以下目录分工和文件名模板也按实际约定对应，不强制新建common或模块子目录。
+默认结构为 `lib/common/`、`lib/<module>/` 和已有索引，模块名使用稳定小写名，例如 event、mutex、semaphore、task、assign、delay。实际布局按[第 1.3 节](#13-目录命名与路径配置)确定。
 
 - 模块目录保存state/operations、函数抽象program、专用lemmas和proof support；按职责拆分，不为凑名称创建空文件。
 - common保存通用基础、系统组合、统一critical/IRQ协议、共享predicate接口。
@@ -72,9 +72,7 @@ CRTOS 源码可由独立的上游仓库 `https://www.gitlink.org.cn/chos/crtos` 
 
 ### 3.1 函数体、canonical 文件与公共 header
 
-本节仅为默认示例，用户指定及现有项目布局优先。无其他约定时，canonical位置为 `annotated_C/src/kernel/<module>/`，跨模块且不属于具体模块的kernel helper放 `src/kernel/common/`。已有annotatedc平铺、其他模块层次或不同header位置时直接沿用，不强制增加src/kernel层。每个函数的权威body位置应明确，已有多函数文件不以单函数切片覆盖。
-
-公共header沿用既有位置，默认 `annotated_C/src/headers/`，配置include沿用 `src/include/`。目录名使用解析结果，例如annotatedc，不硬编码用户布局。
+默认 canonical 位置为 `annotated_C/src/kernel/<module>/`，跨模块且不属于具体模块的 kernel helper 放 `src/kernel/common/`；公共 header 默认放 `annotated_C/src/headers/`，配置 include 放 `src/include/`。实际布局按[第 1.3 节](#13-目录命名与路径配置)确定。每个函数的权威 body 位置应明确，已有多函数文件不以单函数切片覆盖。
 
 仅供模块 predicate 分析的函数直接读取源码，不另存函数体。已有 canonical 文件不因本轮未选中而删除，也不自动纳入本轮证明。gen/dep等工具生成临时目录不自动成为权威输入；不自行新增scenarios来替代用户已有组织方式。
 
@@ -104,21 +102,17 @@ spec 的逻辑关系与文件边界分别判断：
 
 ### 3.4 新增场景特化与独立契约
 
-General spec 描述函数在相应调用上下文下的完整行为，禁止按照单个 caller 的场景生成。设计依据是函数自身实现及原始源码中的被调用情况；没有可用 general 时先建立 general，再按模块需要派生 instance。前提来自安全执行、资源及协议需要，不能将当前 caller 恰好满足的特例当作通用前提，也不能为降低前提而丢掉有用后置保证。例如删除接口支持非空等待链时，不能因为一个 caller 没有等待者，就把“无等待者”作为通用要求。一般不按内部 if/return 分支机械拆 spec；函数入口判空时，默认直接提供非空与空指针两个具名 spec，共同构成 general 契约，无需先建立合并 spec。两者共用同一版本的函数体，caller 按已知入口条件选择。
+General spec 的行为范围与入口判空拆分见 [Spec 指南第 5 节](../../predicate-and-spec-design/references/spec-writing-guide.md#5-覆盖所有结果路径)。本节说明特化与原契约的关系、存放位置和版本维护。
 
-派生特化将 general spec 实例化为具体模块对象、参数和资源。以 `instance_spec <= general_spec` 表示推导时，须证明前提、后置及资源的对应关系。不同 instance 不必互相蕴含；无法由 general spec 推导的契约独立承担证明义务，不能仅标记 `<=`。推导证明与函数体证明分别记录。
+派生特化将 general spec 实例化为具体模块对象、参数和资源，用 `instance_spec <= general_spec` 表示它由 general spec 推导。设计时注明来源契约和特化内容，推导证明交由 QCP 实现证明阶段完成。不同 instance 不必互相蕴含；无法由 general spec 推导的契约按独立契约处理。
 
-例如通用 pendlist 操作可实例化为 semaphore、event 等对象的操作，复用相同抽象效果与资源转换，不按每个 caller 重写一套通用接口。
-
-保留已有 spec，在本轮实现目标的 canonical 文件增补具名特化；复用边界的特化与原 spec 一起放在 caller 定义前，记录来源和推导义务，不复制 body。新增独立契约或修订已有契约时，记录各自版本与证明状态；不能因新增契约就宣称新的函数体证明已经完成。
-
-仅新增具名特化且原 spec 及依赖未变时，不使使用原 spec 的 caller 失效。
+保留已有 spec，在本轮实现目标的 canonical 文件增补具名特化；复用边界的特化与原 spec 一起放在 caller 定义前，记录来源和推导义务，不复制 body。新增独立契约或修订已有契约时，记录各自版本与证明状态；不能因新增契约就宣称新的函数体证明已经完成。仅新增具名特化且原 spec 及依赖未变时，使用原 spec 的 caller 无需重新证明。
 
 ## 4. VC 与证明文件的组织与维护
 
 ### 4.1 目录、命名与产物对应
 
-本节的 `VC/<module>/` 和 `VC/common/` 也是默认示例，用户指定及项目现有布局优先。没有其他约定时，按模块保存goal、proof_auto、proof_manual、goal_check及函数辅助文件，共享strategy放VC/common。已有按函数、code_proof、平铺或其他组织方式时沿用，新目标放入对应位置，不要求统一成模块目录，也不迁移无关证明。文件名按实际工具与项目约定解析，需完整保留各类目标和证明之间的对应关系。
+默认在 `VC/<module>/` 保存 goal、proof_auto、proof_manual、goal_check 及函数辅助文件，共享 strategy 放 `VC/common/`。实际布局按[第 1.3 节](#13-目录命名与路径配置)确定，文件名按工具与项目约定解析，完整保留各类目标和证明之间的对应关系。
 
 ### 4.2 QCP 输入范围与输出位置
 
@@ -136,7 +130,7 @@ VC生成和更新由批准后的QCP workflow管理。只提交本轮目标，不
 
 ### 5.1 构建入口、逻辑路径与工具配置
 
-构建配置优先沿用用户指定和项目已有写法，只增量修改本轮必要的输入、路径和依赖，不为套用默认模板重写 Makefile 或替换构建系统。编辑器、QCP与Rocq使用同一套路径和现有逻辑名称，不将两个物理目录映射为同一前缀来隐式替换定义。
+只增量修改本轮必要的构建输入、路径和依赖。编辑器、QCP 与 Rocq 使用同一套路径和现有逻辑名称，不将两个物理目录映射为同一前缀来隐式替换定义。
 
 构建从工程根目录执行，例如 `make lib/<module>/<File>.vo` 构建所需目标及依赖，`make lib -j2` 构建共享库。采用下述默认手写结构时，新增输入或修改映射编辑 `Makefile` 中的 `lib_FILES`、`VC_code_proof_FILES`、`COQ_FLAG`；构建自动更新 `_CoqProject` 和 `.depend`，不要再用 `coq_makefile` 覆盖手写入口。工具链沿用 workspace 的构建配置。默认保留.vo，其他缓存按[产物保留边界](../../verification-report/SKILL.md#临时产物与保留边界)处理。提交时确保所提交构建配置引用的输入一并提供，不提交指向未提供文件或任务临时目录的必需依赖。
 
@@ -157,7 +151,7 @@ VC生成和更新由批准后的QCP workflow管理。只提交本轮目标，不
 
 ### 5.4 默认 Makefile 示例
 
-仅在用户未指定、项目也没有构建约定时采用以下默认方案。已有手写 Makefile、`coq_makefile` 生成规则或其他构建方式均优先沿用，以最小增量维护，不强制迁移。
+项目没有构建约定且用户未指定时，可采用以下方案。
 
 - 集中配置 `COQC`、`COQDEP`、`COQ_FLAG`，沿用实际工具链与逻辑路径，避免父子目录重复映射。
 - `lib_FILES` 列共享库；按模块定义 <module>_code_name 并汇总到 `VC_code_FILE_NAME`，统一展开 `_goal.v`、`_proof_auto.v`、`_proof_manual.v`、`_goal_check.v`。辅助证明单列 `VC_lib_FILES`，策略证明按实际布局登记，最终汇总到 `FILES`。只登记实际正式文件，不假设所有函数都有四类文件。

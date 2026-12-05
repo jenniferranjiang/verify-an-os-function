@@ -1,6 +1,6 @@
 # 根据 C 代码设计 Predicate 和 Lemma
 
-本指南用于 Stage 1 的源码分析、Rocq predicate 设计及审阅。Predicate 和 spec 分别给出审阅结论。用户确认 Stage 1 完成并指定进入 Stage 2 后，由 QCP verification-orchestrator 执行实现证明。
+本指南用于 Stage 1 的源码分析、Rocq predicate 设计及联合设计审阅中的 predicate 检查。用户确认 Stage 1 完成并指定进入 Stage 2 后，由 QCP verification-orchestrator 执行实现证明。
 
 本指南按设计问题分节。文件按对应阶段的 [工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#21-目录与模块职责)安排：各模块维护自己的状态与内存表示，全局状态和系统不变量导入并组合模块定义；按依赖需要分离模块纯状态与 store 谓词，避免循环依赖。具体函数的抽象操作与 `program` 可放在该函数的文件中，跨模块共享内容沿用共享库。
 
@@ -23,6 +23,8 @@
 简单任务由主 agent 直接分析，复杂任务可将独立的源码分析交给其他 agent。后续 predicate 设计复用同一轮分析结果。
 
 从用户指定的目标模块出发，确定当前配置下属于该模块的源码与函数集合，读取全部实现函数，以及相关类型、全局对象和条件编译分支。结合初始化、查询、修改、删除和回收代码，查明这些函数实际访问哪些 C 对象，以及对象怎样建立和变化。
+
+已有同版本模块分析可以复用；源码、配置或资源模型变化时，补查相关生命周期和跨模块使用。
 
 对模块中的函数分别记录控制流和返回路径、内存读写、访问的指针与字段、函数调用、副作用、循环不变式及必要假设。
 
@@ -102,9 +104,8 @@ DeleteTask
 
 ### 2.5 选择 Abstract State 的表示形式
 
-完成前面的内容取舍后，再选择 Abstract State 的表示方法：几个相关值可用 `Record`，互斥状态可用 `Inductive`，
-按 key 查找多个对象可用 map，需要顺序可用 list。它们可以组合，也可以直接复用项目已有类型；不是四选一，
-更不是每个 C struct 都必须对应一个 `Record`。
+完成内容取舍后，选择或复用合适的 Abstract State 类型：相关值可用 `Record`，互斥状态可用 `Inductive`，
+按 key 查找可用 map，需要顺序可用 list；按实际需要组合。
 
 ## 3. 组织 Predicate 使用的逻辑状态
 
@@ -206,7 +207,7 @@ crtos_inv sg st_aft
 
 这表示固定地址和固定配置在前后使用的是同一组逻辑值，而函数只需要说明 `st_bef` 如何变成 `st_aft`。
 
-这种拆分是一种可选的代码组织方式，不是验证框架的强制要求。Skill 不应默认要求先拆成 Stable/Mutable，而应先根据实际字段和函数行为判断是否有必要拆分。
+是否拆分 Stable/Mutable，由实际字段、函数行为及接口复用需要决定。
 
 也可以把两部分包装成一个总状态。这样做时，总状态的更新函数必须直接复用
 更新前的 stable 部分，只替换 mutable 部分；因此不需要在每个函数 Spec 中重复写
@@ -319,7 +320,7 @@ TaskStableContext sg : Prop
 | intrusive membership | B 的 link 挂入 A 的容器 | container 拥有 link；B object predicate 拥有其余内存 |
 | 可由其他状态推导的索引或缓存 | 作为缓存使用的 ID、bitmap、count | 用 pure relation 连接项目中的抽象状态，不复制 heap owner；若它是 C 行为的独立依据，则按第 2.3–2.4 节重新判断 |
 
-对每个 embedded link 单独画 owner 状态机。节点未入链时由 object-local standalone predicate 拥有；入链后由恰好
+明确每个 embedded link 在脱链、入链、迁移和回收时由谁持有；交接复杂、仅靠定义和注释难以说明时，再画状态图或列归属表。节点未入链时由 object-local standalone predicate 拥有；入链后由恰好
 一个 container predicate 拥有；删除时 container 返还 standalone link。不要让 object predicate 和 container 同时
 拥有 `prev/next`，也不要让两边同时 `emp`。
 
@@ -523,7 +524,7 @@ Definition abs_get_task_with_idnode_locked
   当前 OS 允许的更新。
 
 若项目使用 QCP `CriticalCSL`，这两个名字由 crtOS 自己的 `critical_STS_transition` 提供；若尚未定义，先在predicate草案中补齐，
-spec据此编写，spec审阅使用已通过审阅的predicate版本。项目采用其他临界区库时，使用其中表达相同含义的实际关系。纯关系在
+spec 据此编写，并在设计审阅中一起检查。项目采用其他临界区库时，使用其中表达相同含义的实际关系。纯关系在
 separation-logic spec 中不代替 `InsideCritical` 或 `OS_inv` 等资源谓词。
 QCP 当前接口可以让 `RTrans` 和 `GTrans` 指向同一个 `critical_STS_transition`；两个名字区分它在进入和退出临界区时的
 用途，并不要求项目一定维护两套不同的状态转换定义。
@@ -575,23 +576,16 @@ object predicate 仍应写 `owner |->_`。若完全省略，create 的 store 将
 
 #### 逐状态检查实际访问的内存由谁拥有
 
-为所有实际访问的内容填写：
-
-| C 对象状态 | 实际访问的内容 | 抽象含义 | 唯一 spatial owner | known/unknown/not-owned | 使用者 |
-|---|---|---|---|---|---|
-|  |  |  |  |  |  |
-
-验收条件是：
+对所有实际访问的内容，检查其在各状态下的内存归属、值关系和使用者；复杂交接可用归属表整理。验收条件是：
 
 ```text
 对验证边界内每个会被访问的字节：当前稳定状态下恰好有一个 owner。
 ```
 
-若 owner 列出现两次，存在重复权限；一次也没有，存在缺权限。whole-struct `memset/memcpy` 必须按整个访问范围
+同一处内存有两个 owner 表示重复权限，没有 owner 表示缺少权限。whole-struct `memset/memcpy` 必须按整个访问范围
 审计，不能只检查单独写出名字的内容。
 
-Owner ledger 之外再记录目标路径的 memory transition：load 所需前态值或关系、store 的 old/new 值或结构、
-以及 write footprint 之外必须保持的 frame。只有 ownership 而没有这些前后态约束，不能支持函数验证。
+同时检查 load 所需的前态值或关系、store 产生的新值或结构，以及写入范围之外保持不变的 frame。只有 ownership 而没有这些前后态约束，不能支持函数验证。
 
 ### 7.2 封装 Predicate
 
@@ -779,8 +773,7 @@ list、container 及其他相关 lemma；能直接复用时不增加 wrapper。
 循环不变式和 exact remainder 可以作为模块内部接口；不要为每一次字段 load/store 分别建立一套公开的
 `cursor/missing/remainder/focus/refold` 定义。
 
-确实需要新 lemma 时，只在定义相应数据结构或模块的正式 `.v` 文件中写可审阅的 statement，并记录哪个 C 操作会使用
-它。当前阶段只确认 statement 是否正确，不完成 lemma proof，也不使用 `Admitted`、`Axiom` 或未解释的 `Parameter`。
+确实需要新 lemma 时，在所属数据结构或模块的正式 `.v` 文件中维护，并说明哪个 C 操作会使用它。证明工作由 QCP 工作流处理。
 
 ## 9. 检查 Validity、初始化与生命周期
 
@@ -873,7 +866,7 @@ Definition 改变时必须同时更新相关注释。
 审阅前按[用户审阅白名单](../../os-verification-coordinator/CONFIGURATION.md#用户审阅白名单)读取默认及用户补充例外，
 对白名单中情况直接通过；下列一般要求不得用于重新阻塞已被明确豁免的问题。
 
-Predicate 审阅重点检查：源码访问的内存由谁持有，操作过程中如何交接，以及这些描述是否符合实际 C 行为。按目标代码选择适用内容，不要求逐项填表；函数 Require/Ensure 的具体写法由 spec 审阅检查。
+联合设计审阅中，predicate 部分重点检查源码访问的内存由谁持有、操作过程中如何交接，以及这些描述是否符合实际 C 行为。按目标代码选择适用内容，不要求逐项填表；同时按 [Spec 指南第 6 节](spec-writing-guide.md#6-spec-审阅)核对 Require/Ensure 与这些定义是否一致。
 
 1. **每块内存是否都有明确归属。** 对模块涉及的对象和仍然存活的链表节点，应能指出谁持有对应内存。正常共享状态下可以由共享不变量中的某个 predicate 持有；创建、受保护操作或回收期间，也可以暂时由当前操作的局部断言持有。
 2. **同一块内存是否被重复算给了两方。** 不同 predicate 可以提到同一个任务，但不能各自拥有同一组链指针或描述符字段。检查节点、所在对象及全局结构的描述是否重叠，也不能因避免重叠而漏掉实际访问的字段。
@@ -886,4 +879,4 @@ Predicate 审阅重点检查：源码访问的内存由谁持有，操作过程�
 
 正式 `.v` 定义和必要注释应一致，并通过编译或类型检查。影响正确性的假设或资源关系尚无依据时，说明缺少什么，不能把它当作已成立的事实给出通过结论。
 
-满足上述要求后，给出对应 predicate 版本的审阅结论。修复与重审按对应阶段的 [审阅与交接步骤](../SKILL.md#7-审阅与交接)处理，报告按 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)组织；本阶段不启动 QCP 证明流程。
+检查结果纳入同一份设计审阅结论。修复与重审按 [审阅与交接步骤](../SKILL.md#7-审阅与交接)处理，报告按 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)组织；本阶段不启动 QCP 证明流程。

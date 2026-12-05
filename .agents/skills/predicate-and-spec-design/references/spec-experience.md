@@ -4,7 +4,22 @@
 提示，不是要求所有模块采用相同接口的固定模板；最终仍以目标 C 的真实控制流、内存
 变化和模块协议为准。
 
-1. 模块或容器函数的 canonical spec 不要逐项展开 manager 字段、
+## 主题索引
+
+- [1. 保持模块接口的抽象层次](#1-保持模块接口的抽象层次)
+- [2. safeExec 与返回分支](#2-safeexec-与返回分支)
+- [3. 局部推导类型范围](#3-局部推导类型范围)
+- [4. 对象指针与内部 witness](#4-对象指针与内部-witness)
+- [5. 释放接口的资源表示](#5-释放接口的资源表示)
+- [6. 复用公共分配契约](#6-复用公共分配契约)
+- [7. 使用语义明确的常量](#7-使用语义明确的常量)
+- [8. 返回判断与量词作用域](#8-返回判断与量词作用域)
+- [9. 多出口临界区的后续流程](#9-多出口临界区的后续流程)
+- [10. 入口判空的契约拆分](#10-入口判空的契约拆分)
+
+## 1. 保持模块接口的抽象层次
+
+模块或容器函数的 canonical spec 不要逐项展开 manager 字段、
 bitmap bytes、数组元素和链表指针等表示细节。下面这种写法不应作为
 这类函数的 canonical spec：
 
@@ -35,7 +50,7 @@ int IdInsertObj(struct IdManager *manager, struct IdNode *idnode)
 contract 直接看出函数完成的操作。
 
 应参考 [Spec 编写指南的“保持函数层次的抽象边界”](spec-writing-guide.md#33-保持函数层次的抽象边界)：
-模块和容器函数使用与当前函数层次匹配的 reviewed predicate、abstract state 和按动作
+模块和容器函数使用与当前函数层次匹配的 predicate、abstract state 和按动作
 命名的 transition，把相关字段组合成真实的对象或模块状态。
 
 裸 `store` 通常留在 predicate 定义及函数体所需的局部资源断言中。可复用的资源展开和恢复优先用 strategy。当函数的接口
@@ -43,7 +58,9 @@ contract 直接看出函数完成的操作。
 predicate 不足以表达真实的对象状态、ownership view 或生命周期中间态，应回到
 predicate 设计步骤补充接口，而不是继续向 spec 中堆叠字段级 `store`。
 
-2. 采用 `safeExec` 和 atomic command 时，可以参考下面这个清楚展示调用条件和结果分支的 spec：
+## 2. safeExec 与返回分支
+
+采用 `safeExec` 和 atomic command 时，可以参考下面这个清楚展示调用条件和结果分支的 spec：
 
 ```c
 inline struct TaskDescriptor *GetTaskWithIdnodeInfo(int32 id)
@@ -76,7 +93,9 @@ inline struct TaskDescriptor *GetTaskWithIdnodeInfo(int32 id)
 具体分工见 [Spec 指南第 4 节](spec-writing-guide.md#4-临界区内外的契约表达)，
 program 的适用条件和设计见 [Predicate 指南第 5 节](predicate-lemma-design-guide.md#5-为临界区操作定义抽象-program)。
 
-3. 仅由 C 类型或已有存储资源即可推出的取值范围，可以在函数体中用 `by local`
+## 3. 局部推导类型范围
+
+仅由 C 类型或已有存储资源即可推出的取值范围，可以在函数体中用 `by local`
 提取，不必为了后续证明使用它而在 `Require` 中重复增加条件。例如，当前配置中的
 `uint16` 是 16 位无符号整数；若 `id` 是该类型的 C 值，可以局部推出
 `0 <= id && id <= 65535`。
@@ -95,7 +114,9 @@ program 的适用条件和设计见 [Predicate 指南第 5 节](predicate-lemma-
 `by local` 的范围结论仍须证明；具体注解可在 Annotation 阶段补充，见
 [Annotation 阶段适配](../../vc-proof/references/implementation-and-validation-guide.md#annotation-阶段适配)。
 
-4. 对于以对象指针等非 ID 参数直接确定操作对象、且采用 `safeExec` 与临界区
+## 4. 对象指针与内部 witness
+
+对于以对象指针等非 ID 参数直接确定操作对象、且采用 `safeExec` 与临界区
 协议的函数，优先参考下面的公开 spec：直接使用真实 C 形参，由抽象 program
 表达对象查找、有效域和操作行为，不在公开入口额外暴露对象描述符或内部 ID。
 
@@ -111,17 +132,7 @@ x_err_t _DeleteMsgQueue(struct MsgQueue *mq)
  */;
 ```
 
-`Require` 中不应出现 `exists` ，确实需要由 caller 提供的逻辑
-参数应放在 `With` 中，再在 `Require` 中写它与实际 C 参数、状态和资源的关联。
-如果某个对象描述符或内部 ID 只是抽象操作或函数体推理所需的 witness，就应留在
-内部，不要为去掉 `Require` 中的 `exists obj` 而机械地新增 `With obj`。
-上述示例中只需 `sg`、`before` 和 `X`，无需额外传入 `mq` 对应的对象描述符。
-
-这条入口规则不禁止 `Ensure` 中量化执行后才得到的状态或结果，例如示例中的
-`exists after`，也不禁止抽象 program 内部的存在量化。参考时应保持真实函数的
-返回类型、返回路径、资源和效果；例如返回 `void` 的删除函数使用 `return(tt)`，
-不能照搬示例的 `__return == KOK`。对象有效域必须由抽象语义及适用协议实际承担，
-不能仅删除入口条件而遗漏相应调用要求。
+公开参数与内部 witness 的处理见 [Spec 指南第 2.1 节](spec-writing-guide.md#21-c-形参逻辑参数与-continuation)。上述示例只需 `sg`、`before` 和 `X`；`mq` 对应的描述符留在抽象操作内部，执行后的状态在 `Ensure` 中量化。参考时保留真实返回类型与路径，例如 `void` 函数使用 `return(tt)`。
 
 `_MutexDelete(struct Mutex *mutex)` 的目标对象由 C 形参 `mutex`（逻辑地址
 `p`）直接确定。这类 canonical spec 不应在 `With` 中额外引入 `id`，也不应在
@@ -143,7 +154,9 @@ Require mutex != 0 && exists id,
 这条经验不适用于 `KMutexDelete(int32 id)` 这类真实以 `id` 为 C 形参的外层 API；
 该外层 spec 可以直接使用其 C 形参 `id`。也不适用于`_SemaphoreDelete(int32 id)`等本身传入`id` 为 C 形参的函数。
 
-5. 使用合适的谓词描述函数的操作对象。以 Dataqueue 的可信 `x_free` 接口为例，
+## 5. 释放接口的资源表示
+
+使用合适的谓词描述函数的操作对象。以 Dataqueue 的可信 `x_free` 接口为例，
 已有 `dataqueue_buffer(q)` 描述待释放 buffer，就直接使用该谓词，不必让 caller
 先把 FIFO 有效元素和空闲区重组成整块字节数组。
 
@@ -187,7 +200,9 @@ x_free(p_queue->base) /*@ where (dataqueue_free_buffer) q = q */;
 不能由此断言 `EventRaw` 等对象谓词不合适，也不能仅凭名称认为
 `store_event_free_ready` 比 `EventRaw` 拥有更少资源；判断应依据实际定义。
 
-6. 为调用方补充 `x_malloc` spec 时，应复用已有的公共分配契约。
+## 6. 复用公共分配契约
+
+为调用方补充 `x_malloc` spec 时，应复用已有的公共分配契约。
 
 本项目的 `InitDataqueue.c` 和 `_SemaphoreCreate.c` 的 IC 分支原来写成：
 
@@ -237,7 +252,9 @@ Record valid_malloc_addr (p size : Z) : Prop := {
 ```
 
 
-7. 源码用宏表示返回码、空指针或特殊等待值时，spec 和 abstract program 使用
+## 7. 使用语义明确的常量
+
+源码用宏表示返回码、空指针或特殊等待值时，spec 和 abstract program 使用
 语义明确的公共 Rocq 常量，不把它们直接写成难以区分含义的 `-1`、`0`、`1`。
 常量名全部大写，与对应 C 宏名称不同但含义相近，避免 QCP 处理时同名冲突或宏展开。
 先核对当前源码和配置下的宏值、类型及返回时的正负号，再复用或补充当前工程的公共定义。
@@ -263,7 +280,9 @@ Definition KWAIT_FOREVER : Z := -1.
 再用 `Extern Coq` 声明所需常量，使定义和声明在 spec 使用处可见。
 本文件示例中的 `KOK`、`NULL_PTR` 等名称以相应定义和声明已引入为前提。
 
-8. `Ensure` 按返回值区分结果分支时，将不依赖后态 witness 的返回值判断放在
+## 8. 返回判断与量词作用域
+
+`Ensure` 按返回值区分结果分支时，将不依赖后态 witness 的返回值判断放在
 该分支的 `exists after` 外面：先判断返回值，再引入该路径的后态和资源。
 这样证明时可先选择返回分支，再处理后态 witness，避免先拆存在量化才能看到分支条件。
 
@@ -303,7 +322,9 @@ Ensure
 保持真实返回路径、效果、frame 和原有资源，不为套用示例增加或删除分支。
 
 
-9. 多出口临界区函数可以用具名 action 表达锁内结果，顶层 monad 直接决定
+## 9. 多出口临界区的后续流程
+
+多出口临界区函数可以用具名 action 表达锁内结果，顶层 monad 直接决定
 解锁后返回或调度，见 [Predicate 经验第 20 条](predicate-experience.md)。
 公开 C spec 仍用整体 abstract program 与同一个 continuation `X` 连接，不必
 为每种 action 新增 C helper 或额外入口参数。
@@ -323,7 +344,9 @@ safeExec(LastSeen(st), task_atomic_cmd(semaphore_read_status(task)), X)
 assertS，也不能把调度前的 descriptor 当成调度后的 descriptor。此例依赖当前
 LastSeen 的定义，不是任意 safeExec 初态谓词都能采用的通用拆分规则。
 
-10. 函数开头就检查参数是否为空时，一般直接写两个 spec：一个 Require 指针非空，另一个 Require 指针为空，各自描述对应路径的资源和行为。先分析函数的被调用情况；调用上下文通常已经能够确定指针非空，此时 caller 直接使用非空 spec，定义和复用都会更清楚。非空 spec 的 effect 只描述实际操作，不再把空指针分支合进去。
+## 10. 入口判空的契约拆分
+
+入口判空的契约拆分按 [Spec 指南第 5 节](spec-writing-guide.md#5-覆盖所有结果路径)处理。下面展示如何把合并的 effect 改为供非空契约使用的效果关系。
 
 例如，下面的 `mutex_release_all_by_holder_effect` 把空指针时不做操作和非空时释放互斥量两种情况合在一起：
 
