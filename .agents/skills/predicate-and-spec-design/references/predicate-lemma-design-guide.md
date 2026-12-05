@@ -479,44 +479,30 @@ Definition abs_get_task_with_idnode_locked
 这些定义供 [Spec 指南第 4 节](spec-writing-guide.md#4-临界区内外的契约表达)的外层契约使用；
 它们表达操作语义，不代替具体内存 ownership 或临界区资源谓词。
 
-### 5.2 assertS 条件的来源、时点与示例
+### 5.2 assertS 条件的来源与检查时点
 
-assertS 的条件既不能过强，也不能晚于首次使用才成立。逐项标明来源：
-入口运行上下文、可信 Lock 保证、os_inv，或内部 callee 的效果。
-能从这些来源推出的事实不再作为 entry 假设；必要而无法推出的入口条件，
-才在对应观察边界由 assertS 承担。Lock 保证以配置 `trust_base` 指向的信任基础为准。
+`assertS P` 是抽象 program 中对当前抽象状态的检查：`P` 成立时继续执行且状态不变，不成立时进入错误语义。它不提供内存权限，也不把尚未成立的条件变成事实；spec 使用 `safeExec` 时，需要承担这项检查。
 
-**SemaphoreObtain：** 采用授权的 Lock 保证后，当前任务非空、published、
-RUNNING 来自进入临界区的观察，不应再重复放入 semaphore_obtain_entry。
-更不能写 forall desc suspended sd 来要求所有内部后态的 delay 条件。
-原先保留 RUNNING 的示例只适用于旧 Lock 契约，不再作为加强后的模板。
-ktask_not_os_service 和有限等待的 delay_list_window 仍须逐项核对来源；
-不能仅凭 RUNNING 一并删除。
+在本项目的临界区模型中，抽象状态可以是候选观察状态的集合。此时 `assertS` 可检查集合中的每个 `observed` 是否满足后续操作需要的条件，例如目标对象存在或等待链为空。宽松 `Rely=True` 下这类检查的审阅例外见[审阅白名单 001](review-whitelist.md#001asserts-描述临界区观察条件)，这里说明条件本身如何设计。
 
-**_MsgQueueRecv：** task = GetKTaskDescriptor() 后进入临界区时，就应建立
-task 已 published，不能推迟到 while 分支内或访问 task->exstatus 时才要求。
-若执行上下文保证缓存 task 等于当前任务，结合 Lock 即可取得 published/RUNNING；
-否则须补齐对应协议，必要的 published 检查应覆盖入口观察，不能仅要求
-“mq 为空时 task published”。while (mq->num_msgs <= 0) 只给出消息数量事实，
-不发布任务，也不提供 descriptor 的内存权限。零次循环路径也必须满足入口要求。
+设计条件时，先区分它应当从哪里得到。入口运行上下文、可信 Lock 契约和 `os_inv` 已经保证的事实，不再重复写入 entry 的 `assertS`；函数内部操作或 callee 才会建立的事实，应在操作完成后使用。只有后续操作确实需要、且不能由已有上下文推出的入口条件，才在相应观察边界检查。具体 Lock 保证以配置 `trust_base` 指向的信任基础为准。
+
+例如，`SemaphoreObtain` 采用任务入口 Lock 契约后，当前任务非空、已登记（published）且处于 RUNNING 状态，已经由加锁后的观察保证，无需在 `semaphore_obtain_entry` 中重复要求。`ktask_not_os_service` 和有限等待所需的 `delay_list_window` 则要分别核对，不能仅凭 RUNNING 推出。挂起操作之后才成立的 delay 条件，也不能写成 entry 对所有内部后态的要求。
+
+检查还必须放在首次使用条件之前。以 `_MsgQueueRecv` 为例，先执行 `task = GetKTaskDescriptor()`，再进入临界区。若执行上下文保证缓存的 `task` 就是新观察中的当前任务，可结合 Lock 契约取得它已登记且 RUNNING 的事实；否则需要补齐对应关系，不能仅凭加锁就认为任意缓存指针有效。随后读取任务字段所需的内存权限仍须从 `os_inv` 提取。
+
+因此，任务已登记的条件应在进入临界区时建立，不能只在“消息队列为空”的 while 分支中要求。while 判断只提供消息数量的信息，不会发布任务；即使循环执行零次，后续字段访问也必须有依据。进入等待分支后，条件按操作顺序更新：
 
 ```text
-获取 task → 入临界区：task published，当前任务 RUNNING
-  → while 判断：增加消息数量事实
-  → LinklistSuspend：从当前任务身份及 RUNNING 前态证明挂起成功
-  → 后态：SUSPEND，delay 为 NULL 或 inactive 且脱离 active 链
-  → KTaskSetDelay：使用挂起后 descriptor 与其余必要条件
+进入临界区：建立当前 task 的身份、登记关系和 RUNNING 状态
+  → while 判断：取得队列为空的事实
+  → LinklistSuspend：建立 SUSPEND 状态，并取消原有 delay
+  → KTaskSetDelay：使用挂起后的状态及设置新 delay 所需的条件
 ```
 
-LinklistSuspend 中的 suspend 设置 SUSPEND 并调用 unset-delay；active delay
-被摘链并变为 inactive，NULL/inactive 分支按原效果保留。脱链性质还须结合
-delay 不变量。调用后是 SUSPEND，不能继续使用调用前的 RUNNING。
-delay 的 NULL/inactive 条件由 callee 建立，不提前写入入口 assertS；
-KTaskSetDelay 使用其后态及另外所需的资源和时间窗口，不沿用旧 descriptor。
+`LinklistSuspend` 完成后，应使用它建立的 SUSPEND 后态，不能继续沿用入口的 RUNNING 状态。原 delay 为空或已 inactive 的情况按实际效果保留；active delay 被摘链并变为 inactive，脱链性质结合 delay 不变量取得。这些结果来自 callee 的效果，不提前塞进入口 `assertS`。后续 `KTaskSetDelay` 再使用新的任务状态和它自身需要的资源、时间窗口条件。
 
-每次解锁、调度、重新进入临界区，对新的 observed 重新建立 published 和
-当前任务对应关系，不能把锁内保持直接跨越 Rely=True。循环不变量必须在
-首次进入前建立、由回边保持，不能把它当作没有来源的假设。
+解锁、调度并重新进入临界区后，应针对新的 `observed` 重新建立当前任务对应关系及所需条件，不能把锁内事实直接跨越 `Rely=True` 保留。循环中需要持续使用的条件放入循环不变量，并分别检查首次进入和回边能否建立。
 
 ## 6. 为临界区定义状态关系
 
