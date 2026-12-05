@@ -4,7 +4,7 @@
   "coq_version": "8.20.1",
   "ocaml_version": "4.14.2",
   "coq_lsp_version": "0.2.5+8.20",
-  "qcp_root": "/home/xinra/qcp-binary-democases",
-  "compatibility_basis": "Existing QCP/CRTOS objects match this exact Coq core/stdlib build, not merely its version. pet/coq-lsp are built locally against this unchanged core. The switch name is historical; both MCP servers come from qcp_root.",
+  "qcp_root": "/home/xinra/QualifiedCProgramming",
+  "compatibility_basis": "QCP 2.2.0 libraries are built from QualifiedCProgramming using this exact Coq core/stdlib build. pet/coq-lsp remain linked against this unchanged core. Existing CRTOS proof objects require dependency-aware recompilation against the new QCP libraries. Both MCP servers come from qcp_root.",
   "backend_bin": ".local/bin"
 }

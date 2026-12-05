@@ -53,15 +53,17 @@ async def check():
                             data = json.loads(data['result'])
                         report['symbolic'] = data
                         # Require a structured QCP response, not just transport success.
-                        if (not isinstance(data, dict) or 'errormessage' not in data
-                                or data['errormessage'] or data.get('result') != 'success'):
+                        if (not isinstance(data, dict) or data.get('schema_version') != 1
+                                or data.get('status') != 'proved'
+                                or data.get('diagnostics')
+                                or not data.get('verification_conditions')):
                             raise RuntimeError(f'Unexpected symbolic result: {data}')
                     print(name, 'passed', flush=True)
 
 
 try:
     asyncio.run(check())
-    binary = Path(cfg['qcp_root']) / 'linux-binary/symexec'
+    binary = Path(cfg['qcp_root']) / 'bin/linux/symexec'
     command = [str(binary), '--input-file=' + str(source),
                '--goal-file=' + str(output / 'Smoke_goal.v'),
                '--proof-auto-file=' + str(output / 'Smoke_proof_auto.v'),
