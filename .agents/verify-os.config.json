@@ -1,5 +1,5 @@
 {
-  "qcp_root": "../qcp-binary-democases",
+  "qcp_root": "../QualifiedCProgramming",
   "source_root": "../crtoslatest",
   "coq_bin": "../.opam/pv-bench-8.20.1/bin",
   "symexec_bin": "",

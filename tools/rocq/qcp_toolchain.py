@@ -42,7 +42,7 @@ def launch(service, args):
             env['ROCQ_WORKSPACE'] = str(ROOT)
             env['ROCQ_COQC_BINARY'] = str(HERE / 'coqc')
         else:
-            env['QCP_MCP_CONFIG'] = str(directory / 'CONFIGURE')
+            env['QCP_MCP_BIN'] = str(Path(data['qcp_root']) / 'bin/linux/mcp')
     elif service == 'run' and args:
         command = args
     else:

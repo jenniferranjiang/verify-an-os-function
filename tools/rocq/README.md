@@ -20,10 +20,27 @@ make coq_clean                # 清理编译产物，保留证明源码
 含有占位证明的文件已经完成验证。
 
 `launch-mcp rocq` 和 `launch-mcp qcp` 都启动
-`/home/xinra/qcp-binary-democases/mcp/` 中的服务。`toolchain.json` 是唯一的环境选择入口；
+`/home/xinra/QualifiedCProgramming/mcp/` 中的服务。`toolchain.json` 是唯一的环境选择入口；
 `coqc` 适配器读取当前工程的 `_RocqProject` / `_CoqProject`，不固定到某个 trial。
 
-当前已有 QCP/CRTOS `.vo` 对应 `pv-bench-8.20.1` 中的 **确切 Coq core/stdlib 构建**。
+QCP 已迁移到 `QualifiedCProgramming` 的 2.2.0 版本。启动器通过
+`QCP_MCP_BIN` 直接指定新仓库的 `bin/linux/mcp`；符号执行预检使用
+`bin/linux/symexec`。首次安装或更新新库后，用同一工具链构建源目录旁的产物，
+以匹配本工程的 `SL_DIR` 和编辑器映射：
+
+```sh
+tools/rocq/launch-mcp run make -C ../QualifiedCProgramming/Rocq -j4 core
+```
+
+已有 CRTOS `.vo` 需要按依赖重新编译；路径迁移和工具检查不代表旧 VC 已通过新版验证。
+
+2026-12-05 迁移检查：上游提交 `3885d836`，Linux binary SHA256
+`43b6b1048120838b898530634190eaa8fad148609c91c469079f2b7ec7ce4106`。
+核心库 `make core`、QCP MCP 加载/符号执行/关闭、生成的 smoke VC 编译、
+Rocq MCP `Check Nat.add.` 查询及本工程 `StructFieldOffsetAxiom.vo` 构建均通过。
+本次未重跑全部 CRTOS 证明。已连接的客户端需重新连接 MCP 才会使用新服务。
+
+迁移前已有 QCP/CRTOS `.vo` 对应 `pv-bench-8.20.1` 中的 **确切 Coq core/stdlib 构建**。
 这个 switch 的名称是历史遗留，不表示使用 pvbench 的 MCP 服务。
 新建的 `qcp-rocq-8.20.1` 虽然同为 Coq 8.20.1 / OCaml 4.14.2，仍不能加载这些对象，
 因此没有用于当前证明。不能仅凭版本相同换掉工具链。
@@ -48,7 +65,7 @@ opam install --switch=pv-bench-8.20.1 cmdliner yojson uri dune-build-info tyxml 
 使用 QCP 目录中 rocq-mcp 的 venv Python 执行预检，输出必须是新的工作区目录：
 
 ```sh
-PYTHON=/home/xinra/qcp-binary-democases/mcp/rocq-mcp/.venv/bin/python
+PYTHON=/home/xinra/QualifiedCProgramming/mcp/rocq-mcp/.venv/bin/python
 $PYTHON tools/rocq/check-qcp.py \
   --project ksemaphoredelete-trial-261025-1/_CoqProject \
   --output .docs/checks/qcp-smoke-<run>

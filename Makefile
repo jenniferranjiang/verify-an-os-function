@@ -6,7 +6,7 @@
 CURRENT_DIR ?= .
 OPAM_EXEC ?= tools/rocq/launch-mcp run
 COQBIN ?=
-SL_DIR ?= ../qcp-binary-democases/Rocq/
+SL_DIR ?= ../QualifiedCProgramming/Rocq/
 
 -include CONFIGURE
 
