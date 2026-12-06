@@ -225,10 +225,10 @@ int32 _EventCreate(uint32 options)
     */
 
     DoubleLinkListInsertNodeAfter(&k_event_list, &event->link)
-      /*@ where (dispatch_case)
+      /*@ where (dispatch_case) {A = EventAbs}
           storeA = store_event(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map)),
           nodes = map(event_link_node, st_lock.os_events),
-          a = event_created(event, id, options@pre), head = &k_event_list; A = EventAbs */;
+          a = event_created(event, id, options@pre), head = &k_event_list*/;
     /*@ event != 0 && addr_aligned(event, 4) &&
         event_context(sg.os_event_stable) &&
         idmanager_min_free_id(sg.os_event_stable.event_manager_stable,

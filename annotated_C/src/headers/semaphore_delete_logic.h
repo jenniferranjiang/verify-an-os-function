@@ -142,10 +142,19 @@
   (semaphore_pending_head : addr -> addr)
   (semaphore_resume_all_effect : addr -> list addr -> VarGlobalState -> VarGlobalState -> Prop)
  */
+#ifndef CRTOS_PRINTING_PROGRAM
+#define CRTOS_PRINTING_PROGRAM
 /*@ Printing Coq Name program := MonadErr.M */
 /*@ Printing Strategy Name program := MonadErr.M */
+#endif
+#ifndef CRTOS_PRINTING_SAFEEXEC
+#define CRTOS_PRINTING_SAFEEXEC
 /*@ Printing Coq Name safeExec := monadesafe_lib.safeExec */
+#endif
+#ifndef CRTOS_PRINTING_RETURN
+#define CRTOS_PRINTING_RETURN
 /*@ Printing Coq Name return := MonadErr.ret */
+#endif
 /*@ Extern Coq
   (semaphore_delete_unreferenced : Z -> VarGlobalState -> Prop)
   (semaphore_delete_general_ic_effect : Z -> VarGlobalState -> VarGlobalState -> Prop)

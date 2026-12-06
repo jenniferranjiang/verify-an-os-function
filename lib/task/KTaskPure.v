@@ -21,6 +21,13 @@ Local Open Scope string.
 *)
 
 
+(** crtosverify/task ef082d86：等待链的 FIFO / PRIO 策略字节。
+    bitmap 仍保留本工程数值接口，供未迁移的 Assign/IPC 模块使用。 *)
+Definition FIFO_ORDER_FLAG : Z := 0.
+Definition PRIO_ORDER_FLAG : Z := 1.
+Definition valid_pendlist_order (flag : Z) : Prop :=
+  flag = FIFO_ORDER_FLAG \/ flag = PRIO_ORDER_FLAG.
+
 (**
   [TaskSchedMemberAbs] 是 C 嵌入结构 [TaskDyncSchedMember] 中八个调度
   字段的纯抽象。
@@ -112,7 +119,7 @@ Definition ktask_xubase_value (x : Z) : Prop :=
   0 <= x <= Int.max_unsigned.
 
 (** 当前 RISC-V 非 FPU 配置使用的任务栈初始化常量。 *)
-Definition OxFADEFACE : Z := 4208917198.
+Definition OxFADEFACE : Z := 0xFADEFACE.
 Definition CHAR_SHARP : Z := 35.
 Definition SAVED_MSTATUS : Z := 30848.
 Definition REG_LENGTH : Z := 4.

@@ -30,7 +30,7 @@ Record DelayState : Type := {
 Record delay_world_wf
     (task_desc_map : addr -> option TaskDescriptorAbs)
     (delay_inactive_map : addr -> option TaskDelayAbs)
-    (delay_active_nodes : list (DL_Node TaskDelayAbs)) : Prop := {
+    (delay_active_nodes : list (DL_Node TaskDelayAbs)) (now : Z) : Prop := {
   (** task对应的delay 节点可能所处的状态 *)
   delay_wf_zero_or_not: forall task desc,
     task_desc_map task = Some desc ->
@@ -64,6 +64,15 @@ Record delay_world_wf
   (** active 链表中的每个对象都具有 ACTIVE 状态。 *)
   delay_wf_active_status :
     Forall (fun node => (getData node).(tdStatus) = TASK_DELAY_ACTIVE_VALUE)
-      delay_active_nodes
+      delay_active_nodes;
+
+  (** 与 crtosverify/task 相同：锁可见稳定状态保存当前 tick 的前向窗口。 *)
+  delay_wf_window : delay_list_window now delay_active_nodes
 }.
 
+Arguments delay_wf_zero_or_not _ _ _ {now} _ _ _ _.
+Arguments delay_wf_inactive_owner _ _ _ {now} _ _ _ _.
+Arguments delay_wf_active_owner _ _ _ {now} _ _ _.
+Arguments delay_wf_ticks_sorted _ _ _ {now} _.
+Arguments delay_wf_active_status _ _ _ {now} _.
+Arguments delay_wf_window _ _ _ {now} _.

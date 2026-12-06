@@ -99,6 +99,7 @@ Module Crtos_C_Rules.
   Include MapLibSig Arch32 LittleEndian.
   Include StringLibSig Arch32 LittleEndian.
   Include CriticalCSL.
+  Export SimpleCtypeNotations.
 End Crtos_C_Rules.
 
 Export Crtos_C_Rules.

@@ -9,10 +9,10 @@ Require Import SetsClass.SetsClass.
 Import SetsNotation.
 From SimpleC.SL Require Import Mem SeparationLogic MapLib.
 Require Import Logic.LogicGenerator.demo932.Interface.
+Require Export CRTOS_Verify.lib.common.CrtosConstants.
 Require Export CRTOS_Verify.lib.task.KTaskStackSetup.
 Require Import CRTOS_Verify.lib.task.KTaskStackSetupProofAux.
 Require Import CRTOS_Verify.lib.common.CrtosRules.
-Require Export CRTOS_Verify.lib.common.CrtosConstants.
 
 Import ListNotations.
 
@@ -22,9 +22,14 @@ Local Open Scope string.
 Local Open Scope list.
 Local Open Scope sac.
 
+(** 保留已有 Spec 使用的限定名，均解析到同一公共定义。 *)
+Notation KOK := CrtosConstants.KOK (only parsing).
+Notation KERROR := CrtosConstants.KERROR (only parsing).
+Notation NOMEMORY := CrtosConstants.NOMEMORY (only parsing).
+Notation INVALID := CrtosConstants.INVALID (only parsing).
+
 (**
-  [_KTaskBaseInfoParse] 当前验证切片使用的名字长度常量。
-  返回码统一复用 CrtosConstants。
+  [_KTaskBaseInfoParse] 当前验证切片使用的宏常量。
 
   这些常量对应 `annotated_C/src/xs_base.h` 与 `annotated_C/src/xsconfig.h`
   在非 SMP、非隔离配置下的取值。把它们放在 Rocq 侧，是因为 C

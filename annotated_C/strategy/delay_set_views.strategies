@@ -68,7 +68,7 @@ action : left_erase(0);
 id : 7
 priority : core(1)
 left : store_delay_dll_frame(?head, ?prefix, Build_DL_Node{TaskDelayAbs}(?info, ?link), ?suffix) at 0
-right : store(field_addr(?base, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?value) at 1
+right : store(field_addr(?base, SysDoubleLinklistNode, node_next), PTR, ?value) at 1
 check : infer(base == link);
 action : left_erase(0);
          right_erase(1);

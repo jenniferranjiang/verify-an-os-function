@@ -118,7 +118,7 @@ void KTASK_ASSIGN(void)
 /* New current-source conversion canonical: kernel/common/CalculateTickFromTimeMs.c. */
 x_ticks_t CalculateTickFromTimeMs(uint32 ms)
 /*@ Require emp Ensure __return == tick_from_time_ms(ms) && emp */;
-/* reused-spec: VRTOS kernel/task/get_ktask_descriptor.c / inside_critical. */
+/* reused-spec: crtosverify/task ef082d86 kernel/task/get_ktask_descriptor.c / inside_critical. */
 KTaskDescriptorType GetKTaskDescriptor(void)
 /*@ inside_critical
     With (running_task : Z)
@@ -136,16 +136,15 @@ x_err_t LinklistSuspend(DoubleLinklistType *list, struct TaskDescriptor *task, u
  Ensure __return == KOK && exists after,
    linklist_suspend_prio(sem, task, before, after) && os_inv(sg, after)
 */;
-/* Reused for_null_inactive from VRTOS KTaskSetDelay: only the pure null-or-inactive
- * condition is logically rewritten using decidable integer equality; ownership
- * and Ensure are unchanged. This caller spelling is not textual alpha equality. */
+/* reused-spec: crtosverify/task ef082d86 kernel/delay/ktask_set_delay.c.
+ * The pure null-or-inactive condition is equivalently written as an implication.
+ * The current tick window now comes from delay_inv, as in the upstream contract. */
 x_err_t KTaskSetDelay(KTaskDescriptorType task, x_ticks_t ticks)
 /*@ for_null_inactive
     With (sg : StableGlobalState) (st_before : VarGlobalState) (desc : TaskDescriptorAbs)
     Require 0 <= ticks && ticks < KTICK_HALF_RANGE &&
       st_before.os_tasks.task_desc_map(task) == Some(desc) && os_global_context(sg) &&
       (desc.tdDelay != 0 => st_before.os_delays.delay_inactive_map(desc.tdDelay) != None) &&
-      delay_list_window(st_before.os_tick, st_before.os_delays.delay_active_nodes) &&
       store_ptr(&(task->task_dync_sched_member.delay), desc.tdDelay) *
       delay_inv(sg, st_before) * tick_inv(sg, st_before)
     Ensure exists st_after delay_after,
@@ -271,7 +270,6 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
         held.os_tasks.task_desc_map(held.os_assign.assignRunningTask) == Some(running_desc) &&
         running_desc.tdSchedMember.tsmStat == TSK_RUNNING) &&
       ktask_not_os_service(held.os_assign.assignRunningTask, held) &&
-      (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
       Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * os_inv(sg, held) */
     /*@ os_inv(sg, held) which implies
@@ -290,7 +288,6 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
       task != 0 && desc.tdSchedMember.tsmStat == TSK_RUNNING &&
       ktask_not_os_service(task, held) &&
-      (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
       Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * store_int(&task->exstatus, desc.tdExstatus) *
       wand(store_int(&task->exstatus, 0), os_inv(sg, semaphore_clear_status(task, desc, held))) */
@@ -304,7 +301,6 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       In(original, held.os_semaphores) && original.semaphore_id == id && original.semaphore_value == 0 &&
       task != 0 && desc.tdSchedMember.tsmStat == TSK_RUNNING &&
       ktask_not_os_service(task, held) &&
-      (0 < wait_time => delay_list_window(held.os_tick, held.os_delays.delay_active_nodes)) &&
       Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       semaphore_pending_nodes(sem, semaphore_clear_status(task, desc, held), map(sched_link_node, original.semaphore_pending_addrs)) &&
       linklist_suspend_admissible(task, 1, semaphore_clear_status(task, desc, held)) &&
@@ -321,11 +317,13 @@ int32 _SemaphoreObtain(int32 id, int32 msec)
       linklist_suspend_prio(sem, task, semaphore_clear_status(task, desc, held), suspended) &&
       (suspended.os_tasks.task_desc_map)(task) == Some(sd) && sd.tdSchedMember.tsmStat == TSK_SUSPEND &&
       (sd.tdDelay == 0 || suspended.os_delays.delay_inactive_map(sd.tdDelay) != None) &&
-      (0 < wait_time => delay_list_window(suspended.os_tick, suspended.os_delays.delay_active_nodes)) &&
       Crtos_RTrans(before, held) && current_task_running(held) && safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) &&
       InsideCritical(sg, held) * os_inv(sg, suspended) */
     /*@ Given suspended sd */
     if (wait_time > 0) {
+        /*@ os_inv(sg, suspended) which implies
+          delay_list_window(suspended.os_tick, suspended.os_delays.delay_active_nodes) &&
+          os_inv(sg, suspended) */
         /* The residual resource is fixed across the imported local Delay API.
          * Its restoration entailment is an actual generated VC, not a lemma assumption. */
         /*@ Assert exists (delay_frame : Assertion),

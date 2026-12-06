@@ -47,7 +47,7 @@ Definition heartbeat_ticks_addr : addr := &("heartbeat_ticks").
   [delay_nodes_wf] 描述 active delay DLL 的公共纯不变量：任意前后两项
   满足回绕次序，且每个 payload 都是 active。StronglySorted 避免把
   半区间比较误当成全域传递序。字段范围由 typed store 保证。
-  新节点能否与旧列表共同比较，由调用点的时间窗口条件另外约束。
+  当前 tick 与旧列表的前向窗口由 delay_world_wf 保存；新 deadline 仍须满足合法时长。
   此为 Stage 1 修订；旧数值排序证明尚不能作为本定义的验证证据。
 *)
 Definition delay_nodes_wf (nodes : list (DL_Node TaskDelayAbs)) : Prop :=
@@ -56,3 +56,10 @@ Definition delay_nodes_wf (nodes : list (DL_Node TaskDelayAbs)) : Prop :=
   Forall
     (fun node => (getData node).(tdStatus) = TASK_DELAY_ACTIVE_VALUE)
     nodes.
+
+(** crtosverify/task ef082d86：稳定状态 active deadline 的前向窗口。
+    delay_world_wf 保存该纯关系，os_inv 经 delay_inv 提供它。 *)
+Definition delay_list_window
+    (now : Z) (nodes : list (DL_Node TaskDelayAbs)) : Prop :=
+  tick_window now
+    (map (fun node => (getData node).(tdTicks)) nodes).

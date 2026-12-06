@@ -16,13 +16,13 @@ action : left_erase(0);
 id : 2
 priority : core(3)
 left : store_ktask_create_private_zeroed(?task) at 0
-right : store(field_addr(task, TaskDescriptor, Done), PTR(struct KTaskDone), ?value) at 1
+right : store(field_addr(task, TaskDescriptor, Done), PTR, ?value) at 1
 action : left_erase(0);
-         left_add(undef_data_at(field_addr(task, TaskDescriptor, stack_point), PTR(void)));
+         left_add(undef_data_at(field_addr(task, TaskDescriptor, stack_point), PTR));
          left_add(has_permission_ktask_base_info(task));
          left_add(has_permission_task_sched_member(task, TSK_INIT()));
          left_add(undef_data_at(field_addr(task, TaskDescriptor, exstatus), I32));
-         left_add(store(field_addr(task, TaskDescriptor, Done), PTR(struct KTaskDone), 0));
+         left_add(store(field_addr(task, TaskDescriptor, Done), PTR, 0));
          left_add(store_ktask_create_init_frame(task));
 
 // ID 分配失败时，未发布的节点及私有字段重新组成释放视图。
@@ -98,7 +98,7 @@ action : right_erase(0);
 // 初始化的两个失败分支按需求收拢，保留原优先级分支条件。
 id : 10
 priority : core(3)
-left : undef_data_at(field_addr(?task, TaskDescriptor, stack_point), PTR(void)) at 0
+left : undef_data_at(field_addr(?task, TaskDescriptor, stack_point), PTR) at 0
        has_permission_task_sched_member(task, ?status) at 1
        undef_data_at(field_addr(task, TaskDescriptor, exstatus), I32) at 2
        has_permission_ktask_base_info(task) at 3
@@ -109,7 +109,7 @@ action : left_erase(0); left_erase(1); left_erase(2); left_erase(3);
 
 id : 11
 priority : core(3)
-left : undef_data_at(field_addr(?task, TaskDescriptor, stack_point), PTR(void)) at 0
+left : undef_data_at(field_addr(?task, TaskDescriptor, stack_point), PTR) at 0
        has_permission_task_sched_member(task, ?status) at 1
        undef_data_at(field_addr(task, TaskDescriptor, exstatus), I32) at 2
        has_permission_ktask_base_info_start0(task) at 3

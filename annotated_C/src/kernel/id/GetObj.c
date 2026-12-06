@@ -3,12 +3,6 @@
 
 /* Source: /home/xinra/crtos/Ubiquitous/XiZi_IIoT_Macro/kernel/thread/id.c. Current 32-bit non-SMP configuration. */
 void InitDoubleLinkList(DoubleLinklistType *linklist_head)
-/*@ Require
-      undef_data_at(&(linklist_head->node_prev)) *
-      undef_data_at(&(linklist_head->node_next))
-    Ensure
-      linklist_head != 0 && store_node_self_linked(linklist_head)
- */
 ;
 
 struct IdNode *CONTAINER_OF_IDNODE_LINK(DoubleLinklistType *link_ptr)
@@ -18,16 +12,7 @@ struct IdNode *CONTAINER_OF_IDNODE_LINK(DoubleLinklistType *link_ptr)
  */;
 
 struct IdNode *GetObj(struct IdManager *manager, uint16 id)
-/*@ With (sm: StableIdmanager) (m: VarIdmanager)
-    Require 0 <= id && id < sm.idmax && store_idmanager(sm, m, manager)
-    Ensure (__return == NULL_PTR &&
-            idmanager_query(m, id) == false &&
-            store_idmanager(sm, m, manager))
-           ||
-           (__return != 0 &&
-            idmanager_query(m, id) == true &&
-            store_idmanager_found(sm, m, manager, __return, id))
-*/
+/*@ default */
 {
     if (manager == NONE) { while (1) { } }
 

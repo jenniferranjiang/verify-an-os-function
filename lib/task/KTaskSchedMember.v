@@ -28,6 +28,11 @@ Definition has_permission_sched_link
   &(task # "TaskDescriptor" ->ₛ
     "task_dync_sched_member" .ₛ "sched_link" .ₛ "node_next") # Ptr |->_.
 
+(** crtosverify/task ef082d86：两个等待登记槽与 DLL 节点的所有权分开。 *)
+Definition store_task_pend_fields (task head flag : Z) : Assertion :=
+  &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_list") # Ptr |-> head **
+  &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_flag") # UChar |-> flag.
+
 (**
   [store_task_sched_member sched_link sched_info] 从嵌入式链表节点地址
   恢复外围
@@ -69,10 +74,7 @@ Definition store_task_sched_member
     &(task # "TaskDescriptor" ->ₛ
       "task_dync_sched_member" .ₛ "bitmap_column")
       # UInt |-> sched_info.(tsmBitmapColumn) **
-    &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_list")
-      # Ptr |-> sched_info.(tsmPendList) **
-    &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "pend_flag")
-      # UChar |-> sched_info.(tsmPendFlag).
+    store_task_pend_fields task sched_info.(tsmPendList) sched_info.(tsmPendFlag).
 
 (**
   [has_permission_task_sched_member task old_stat] 汇总

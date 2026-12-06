@@ -17,6 +17,10 @@
  (app : {A} -> list A -> list A -> list A)
  (linklist_priority_insert : (Z -> option TaskDescriptorAbs) -> Z -> list(DL_Node Z) -> list(DL_Node Z) -> Prop)
  (linklist_semaphore_enqueue : Z -> Z -> Z -> VarGlobalState -> VarGlobalState -> Prop)
+ (mutex_pending_nodes : Z -> VarGlobalState -> list(DL_Node Z) -> Prop)
+ (linklist_mutex_enqueue : Z -> Z -> Z -> VarGlobalState -> VarGlobalState -> Prop)
+ (linklist_mutex_suspend_step : Z -> Z -> Z -> VarGlobalState -> Z -> VarGlobalState -> Prop)
+ (linklist_mutex_suspend_prio : Z -> Z -> VarGlobalState -> VarGlobalState -> Prop)
 */
 /*@ Extern Coq Record VarGlobalState {
   os_tasks: TaskState;
@@ -94,6 +98,17 @@ x_err_t LinklistSuspend(DoubleLinklistType *list, struct TaskDescriptor *task, u
 */;
 
 x_err_t LinklistSuspend(DoubleLinklistType *list, struct TaskDescriptor *task, uint8 flag)
+/*@ mutex_prio_ic <= mutex_ic
+ With (sg : StableGlobalState) (before : VarGlobalState) (mutex : Z) (waiting : list Z)
+ Require list == mutex_pending_head(mutex) && flag == 1 &&
+   mutex_pending_nodes(mutex, before, map(sched_link_node, waiting)) &&
+   task == before.os_assign.assignRunningTask && current_task_running(before) &&
+   linklist_suspend_admissible(task, flag, before) && os_inv(sg, before)
+ Ensure __return == KOK && exists after,
+   linklist_mutex_suspend_prio(mutex, task, before, after) && os_inv(sg, after)
+*/;
+
+x_err_t LinklistSuspend(DoubleLinklistType *list, struct TaskDescriptor *task, uint8 flag)
 /*@ semaphore_ic
  With (sg : StableGlobalState) (before : VarGlobalState) (sem : Z) (waiting : list Z)
  Require list == semaphore_pending_head(sem) &&
@@ -101,6 +116,19 @@ x_err_t LinklistSuspend(DoubleLinklistType *list, struct TaskDescriptor *task, u
    linklist_suspend_admissible(task, flag, before) && os_inv(sg, before)
  Ensure exists after, linklist_suspend_step(sem, task, flag, before, __return, after) &&
    os_inv(sg, after)
+*/
+/*@ mutex_ic
+ With (sg : StableGlobalState) (before : VarGlobalState) (mutex : Z) (waiting : list Z)
+ Require list == mutex_pending_head(mutex) &&
+   mutex_pending_nodes(mutex, before, map(sched_link_node, waiting)) &&
+   linklist_suspend_admissible(task, flag, before) && os_inv(sg, before)
+ Ensure exists after,
+   linklist_mutex_suspend_step(mutex, task, flag, before, __return, after) &&
+   os_inv(sg, after)
+*/
+/*@ null_ic
+ Require (list == NULL_PTR || task == NULL_PTR) && emp
+ Ensure __return == -INVALID && emp
 */
 
 /* Updated to 531ac18: LinklistInsertLocked is inlined without changing its

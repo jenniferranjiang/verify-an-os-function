@@ -6,57 +6,11 @@
 
 ## TB-API：可信契约
 
-本文件是项目统一的信任基础，保留既有授权范围。信任的是适用配置下采用的具体 contract，不是该函数的任意规格。本文件的信任授权由用户维护；agent 不得自行新增或扩大。
-
 - `CriticalAreaLock`、`CriticalAreaUnLock` 的 specs。
 - `KERNEL_MALLOC`、`KERNEL_FREE` 的 specs。
 - `CONTAINER_OF` 作为特定函数处理，其人工 spec 未作函数体证明。
 
 采用 trusted spec 时，本轮不证明该函数体，假设这些spec成立，调用者仍须满足其前置条件，才能使用后置条件。
-
-## PC-002：任务执行入口的 RUNNING 保证
-
-**授权依据：** 用户于 2026-12-01 明确授权加强入临界区加锁的保证条件。
-**落地状态：** 2026-12-02 已接入正式 `lib/common/CrtosRules.v` 的
-`current_task_running` / `task_atomic_cmd` 及现有任务 Lock 声明。通用
-`os_atomic_cmd` 保留给未获此保证的 IRQ 边界；`Crtos_RTrans` 与 `LastSeen`
-保持原义。设计 revision、编译检查及旧实现证明失效范围记录于
-[PC-002 迁移记录](../.docs/Report/common/2026-12-02-PC002/2026-12-02-01-Lock入口保证迁移.md)。
-契约迁移不表示调度器或调用者 C 函数体已经重新证明。
-
-
-非 SMP 任务执行上下文采用以下可信契约加强。这是调度边界的建模妥协，不是锁指令
-修改任务状态的效果，也不表示调度器已经证明。契约示意中的 current_task_running
-是语义缩写，正式接入须复用工程词汇：
-
-```c
-x_base CriticalAreaLock(void)
-/*@ ordinary
-    With (sg : StableGlobalState) (before : VarGlobalState)
-    Require OutsideCritical(sg, before)
-    Ensure exists observed,
-        Crtos_RTrans(before, observed) &&
-        current_task_running(observed) &&
-        InsideCritical(sg, observed) * os_inv(sg, observed)
-*/;
-```
-
-current_task_running(st) 表示当前 assignRunningTask 非空，且在 task_desc_map 中
-存在对应 descriptor，其 tsmStat 为 TSK_RUNNING。published 用该 map 成员关系表达；
-内存权限仍从 os_inv 提取，不能由纯事实代替。
-
-依据：kernel/thread/assign.c 的主动调度和中断抢占切换路径设置新任务 RUNNING 并
-更新 os_running_task，同任务分支也设置 RUNNING。抢占并发不是任意交错执行；
-不能构造“旧任务已 SUSPEND，其他任务获得执行权，却没有更新 running 指针/状态”
-的反例。该保证只在任务进入边界成立；锁内 SuspendKTask 合法地将其变为 SUSPEND，
-因此不能把始终 RUNNING 加入 os_inv。启动、中断处理程序、嵌套锁等上下文须核对
-适用性，不能自动套用任务入口保证；嵌套锁沿用既有适配规则。
-
-缓存 task 与 observed 中当前任务的相等关系须由执行上下文/恢复协议建立；
-RUNNING 保证不能证明任意缓存指针已发布。正式接入时同步 canonical Lock、
-caller-local contracts 和抽象 critical/atomic observation 的候选状态约束，
-不能只加强 C 声明而保留抽象程序任意 Rely=True 观察后直接删除 entry 条件。
-本授权属于可信契约加强，与 assertS 的审阅白名单分开记录。
 
 ## TB-MODEL：源码模型边界
 
@@ -69,7 +23,7 @@ caller-local contracts 和抽象 critical/atomic observation 的候选状态约�
 
 ## TB-TOOL：布局与工具模型假设
 
-沿用[QCP 工具适配指南](skills/source-processing/references/qcp-tool-guide.md)中的既有范围：
+沿用[源码处理与 QCP 适配指南](skills/source-processing/references/source-processing-guide.md#3-qcp-c-输入与工具适配)中的既有范围：
 
 - 使用适用的结构体对齐公理，例如 `StackRegisterContext`；记录实际公理和目标 ABI，不授权任意新增公理。
 - task descriptor 的两个位域按两个普通 `uint32` 建模，不保持原位域物理布局。

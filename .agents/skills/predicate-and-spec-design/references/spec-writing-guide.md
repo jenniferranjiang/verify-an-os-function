@@ -1,13 +1,8 @@
 # Spec 编写指南
 
-本指南说明契约的语义与表达方法；调用闭包、复用选择及 OC/IC 判断按 [设计流程](../SKILL.md#2-确定验证范围与调用依赖)执行，文件和版本按[工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#32-已有-spec-的导入与语义保持)组织。正式契约使用当前 predicate revision 提供的状态、资源、抽象操作与临界区协议。
+本指南说明契约的语义、表达方法与技术审阅要点；调用闭包、复用选择与 OC/IC 判断按[设计流程](../SKILL.md#2-确定验证范围与调用依赖)执行，文件与导入规则见[工程维护指南第 3 节](../../os-verification-coordinator/references/project-maintenance-guide.md#3-annotated-c-与契约的组织与维护)。
 
-Spec 是验证前写出的正式目标，不是验证结果：它规定调用所需资源、返回或非终止路径、abstract effect、
-具体内存 ownership 与值/结构的前后态、ownership 转移以及 frame；后续 proof 才证明 C 实现满足该 spec。
-写完或批准 spec 都不能称为“函数已验证”。
-
-本指南的审阅项与 predicate 检查共同组成设计审阅，覆盖验证范围、内存与 ownership、函数行为、路径和 frame。此阶段不运行 QCP；
-用户确认 Stage 1 完成并明确指定进入 Stage 2 后，才在 `implement` 中进行 QCP 解析、符号执行、VC 生成和证明。
+Spec 规定调用所需资源、返回或非终止路径、abstract effect、具体内存 ownership 与值/结构前后态、ownership 转移以及 frame，使用当前 predicate revision 提供的状态、资源、抽象操作与临界区协议。
 
 ## 目录
 
@@ -36,9 +31,7 @@ Spec 是验证前写出的正式目标，不是验证结果：它规定调用所
 
 ### 单函数切片的等价转换
 
-除按 [源码错误报告](../../verification-report/references/reporting-guide.md#源码错误报告)批准并记录的副本修复外，完整源码模式下，`annotated_C/src` 只增加或修改注解。缺陷修复只作用于验证工程全局annotated C中的源码副本，验证针对修复版本，不属于等价转换。单函数切片为适配工具可进行有源码与配置依据的等价转换，例如拆分赋值或逗号表达式、展开函数式宏、解析固定函数表分派，或把原编译单元中的 static 对象以外部声明形式提供给切片。
-
-本节的等价转换必须保留求值顺序、执行路径、返回值、副作用、对象身份和实际访问字段的布局。外部声明须对应原对象，不能创建新的对象代替它。每项转换在 spec review 中说明位置、理由及源码/config 依据；不得换算法、隐藏函数体或凭空简化数据布局。《源代码处理》明确规定的抽象适配按对应阶段的专门规则执行，不要求将其表述为逐语句等价转换。
+单函数切片的等价转换规则与边界统一见[源码处理与 QCP 适配指南第 2 节](../../source-processing/references/source-processing-guide.md#2-单函数切片的等价转换边界)。
 
 ## 2. 确定参数和 effect
 
@@ -52,13 +45,7 @@ Spec 是验证前写出的正式目标，不是验证结果：它规定调用所
 - `args/ret`：明确 C handle、错误码、buffer 与抽象值的对应。
 - caller resources：输入/输出 pointer、私有对象和 buffer 单独列出并在出口返还。
 
-Stable/Mutable 是否拆分由当前 predicate revision 决定，在 spec 中不另写一套。若已拆分，同一个 `sg` 从
-`Require` 传到 `Ensure`，Mutable state 再按真实协议使用 `st_bef`、`st_lock`、`st_aft`；若采用 combined state，
-则使用当前 predicate revision 的 stable-projection 保持关系。
-
-每个 C load/store 必须由当前 predicate revision 的 `data_at`、object/module predicate 或 `OS_inv` 支持；抽象 state
-本身不提供访问权限。函数 spec 还必须表达 load 所需的前态值、store 产生的新值或结构，以及 write footprint
-之外保持不变的 frame。
+每个 C load/store 必须由当前 predicate revision 的 `data_at`、object/module predicate 或 `OS_inv` 支持；抽象 state、锁 token 及 `RTrans/GTrans` 均为逻辑值或纯关系，不提供访问权限。函数 spec 还须表达 load 所需前态值、store 产生的新值/结构，以及 write footprint 之外的 frame。
 
 ### 2.1 C 形参、逻辑参数与 continuation
 
@@ -82,9 +69,9 @@ Stable/Mutable 是否拆分由当前 predicate revision 决定，在 spec 中不
 
 ### 2.2 Stable/Mutable 在 Spec 中的使用
 
-Stable/Mutable 如何划分由当前 predicate revision 决定，Spec 中不另写一套。对于初始化完成后正常运行的函数，如果状态已经拆成 `sg : StableGlobalState` 和 `st : VarGlobalState`，应在函数前后复用同一个 `sg`，用不同的 `st` 表示共享内容的变化。不要因为目标函数没有修改某个字段，就在 Spec 阶段临时把它移入 `sg`；也不要为了套用统一格式，让每个函数都同时携带 `st_bef`、`st_lock` 和 `st_aft`。只有实际执行过程确实区分函数入口、取得锁和修改完成这几个时刻，才需要这些状态参数。
+Stable/Mutable 的划分沿用当前 predicate revision（不在 Spec 阶段另写一套或临时将未修改字段移入 `sg`）。已拆分为 `sg`/`st` 时，在函数前后复用同一个 `sg`，仅在执行确实区分入口、取锁与修改完成时刻时才引入 `st_bef`/`st_lock`/`st_aft`；使用总 state 时沿用其更新函数或 stable-projection 保持关系；初始化/重配置/销毁重建函数可按接口单独处理 Stable 部分。
 
-例如，`KTaskCreate` 的外层 Spec 可以采用下面的形式：
+例如 `KTaskCreate` 的外层 Spec 形状：
 
 ```c
 /*@ With (sg : StableGlobalState)
@@ -121,10 +108,7 @@ exists st_lock,
 - `st_lock` 是真正取得锁和共享内存时看到的状态；
 - `st_aft` 是 C 代码修改完成、准备解锁时的状态；
 - `sg` 在整个过程中保持为同一个参数；
-- `operation_effect` 说明当前函数实际修改了什么；
-- `TaskRTrans/TaskGTrans` 只判断这些前后状态是否符合当前并发规则，不提供内存权限，也不执行修改。
-
-如果函数不使用锁，或者当前配置保证入口到执行期间共享状态不会被其他执行改变，就不必机械引入 `st_lock`。初始化、动态重配置或销毁重建函数可能建立或改变 Stable 部分，应按照当前 predicate revision 和函数接口单独编写 Spec。若使用一个总 state，则沿用当前 predicate revision 的更新函数或保持条件，保证固定地址和固定配置不会被普通状态更新替换。
+- `operation_effect` 说明当前函数实际修改了什么，`TaskRTrans/TaskGTrans` 判断前后状态是否符合并发规则。
 
 ### 2.3 Local/Glob 在 Spec 中的使用
 
@@ -148,9 +132,6 @@ Local * OutsideCritical(before)
 - 临界区内的真实 C 操作可以把 `Local` 更新为 `Local'`；
 - Unlock 前必须以 `after` 状态重建 Glob memory；
 - Unlock 后不能继续单独持有已经归还协议的 Glob memory。
-
-`sg`、`st_bef`、`st_lock`、`st_aft` 和 `RTrans/GTrans` 都只是逻辑值或
-纯关系，不提供具体内存权限。
 
 例如，现有 Task 验证定义在取得任务临界区后使用：
 
@@ -264,7 +245,7 @@ predicate 设计步骤补齐相应 predicate 和引理接口，再继续写 spec
 
 ### 4.1 临界区外函数
 
-使用项目给定的 Lock/Unlock 契约和临界区协议表达资源交接。外层函数负责进入、更新并退出临界区时，以抽象 program 描述结果与状态变化，通过 `safeExec` 接入契约；program 的定义见 [Predicate 指南第 5 节](predicate-lemma-design-guide.md#5-为临界区操作定义抽象-program)。
+使用项目给定的 Lock/Unlock 契约和临界区协议表达资源交接。外层函数负责进入、更新并退出临界区时，以抽象 `program` 描述结果与状态变化，通过 `safeExec` 接入契约（program 定义见 [Predicate 指南第 5 节](predicate-lemma-design-guide.md#5-为临界区操作定义抽象-program)）。
 
 下面合并展示一个查询接口的入口和出口，名称及返回码仅为表达示例：
 
@@ -285,9 +266,7 @@ Ensure
     OutsideCritical(sg, st_aft))
 ```
 
-`id` 是 C 形参，`X` 是入口至出口的同一个 continuation；对象指针接口及内部 ID 的处理见第 2.1 节。实际函数的 caller-owned 资源须按真实 ownership 组合、保持或返还。没有 abstract-command 层的函数直接表达效果与资源变化。
-
-program、总状态提升或协议已表达的 effect 无需重复；未表达的保证必须补齐，包括未修改模块的保持。查询本身不改变状态，不意味着外层入口与出口状态相等：环境是否允许变化由既有协议决定。解锁前满足给定 Unlock 契约；恢复中断开关不会把修改后的共享状态改回旧状态。
+`id` 是 C 形参，`X` 是入口至出口的同一个 continuation；对象指针接口及内部 ID 的处理见第 2.1 节。实际函数的 caller-owned 资源须按真实 ownership 组合、保持或返还；没有 abstract-command 层的函数直接表达效果与资源变化。program、总状态提升或协议已表达的 effect 无需重复，未表达的保证（包括未修改模块的保持）必须补齐。查询本身不改变状态，不意味着外层入口与出口状态相等（取决于既有协议是否允许环境推进）。解锁前满足给定 Unlock 契约；恢复中断开关不会把修改后的共享状态改回旧状态。
 
 ### 4.2 临界区内函数
 
@@ -382,12 +361,9 @@ void KMutexReleaseAllByHolder(struct TaskDescriptor *task)
 
 #### 4.2.4 跨模块中间态：os_heap 配合必要纯条件
 
-函数在临界区内被调用，或者被无中断嵌套的 ISR 调用时，若入口状态或出口状态不满足完整的 `os_inv`，则称该调用场景下的函数为中间态函数。
-如果上一类操作的入口或出口不满足完整 `os_inv`，基于统一的 `os_heap` 描述内存，并补充函数实际需要的合法性及关联条件。是否属于中间态取决于调用上下文，同一函数可以支持不同场景。
+当跨模块操作在入口或出口不满足完整 `os_inv`（即中间态调用场景）时，基于统一的 `os_heap` 描述内存，并按需补充前后纯条件（说明依赖什么、保持/建立什么及恢复 `os_inv` 所需保证）；`os_heap` 与 `os_inv` 的拆分规则见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为中间态函数构造-os_heap)。
 
-`os_heap` 保留内存表示需要的地址有效性、字段值、链表和数组结构及 ownership 等约束，只放宽不适用于当前交接状态的逻辑一致性条件。前后纯条件可以不同，分别说明函数依赖什么、保持或建立什么，以及 caller 继续恢复完整 invariant 所需的保证。
-
-例如，caller 已把任务从等待队列摘出，但尚未加入就绪队列，调度节点的归属可能暂时不满足当前 `os_world_wf` 对已发布任务的覆盖要求。若下一步函数还需更新 task、delay、assign，可以采用下面的接口形状：
+例如，caller 已把任务从等待队列摘出但尚未加入就绪队列，调度节点归属暂不满足 `os_world_wf` 的覆盖要求，下一步操作涉及 task、delay、assign 时：
 
 ```c
 /* 设计示意：不是工程已有或已证明的接口。
@@ -403,12 +379,6 @@ void FinishWakeup(struct TaskDescriptor *task)
 ```
 
 此例要求 `os_heap` 确实能表示该中间态，并拥有被摘出节点的内存。`wakeup_stage_pre` 给出当前操作必需的条件；`finish_wakeup_effect` 明确状态更新和未修改部分；`wakeup_stage_post` 提供后续恢复 invariant 所需的保证。若函数完成了全部恢复，出口可以直接保证 `os_inv`。如果节点直接由 caller 独立持有，应在接口中另外列出相应资源，避免遗漏或重复归属。
-
-具体拆分及条件适配见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为中间态函数构造-os_heap)。拆分关系中的 `wf` 汇总拆出的模块条件和系统条件，不能仅理解为当前名为 `os_world_wf` 的那部分条件：
-
-```text
-os_inv(sg, st) <--> 完整良定义条件(sg, st) && os_heap(sg, st)
-```
 
 #### 4.2.5 最终衡量标准与共同要求
 
@@ -428,7 +398,7 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 
 General spec 依据函数实现及当前配置下的源码调用情况，描述相应调用上下文中的完整行为。前提来自安全执行、资源和协议需要；当前 caller 的特例用于选择契约或派生 instance，不用于裁剪 general 的行为范围。例如删除接口支持非空等待链时，不能因为一个 caller 没有等待者，就把“无等待者”作为通用要求。没有可用 general 时先建立 general，再按需要派生 instance；通用性与 caller 所需的后置保证应同时保留。
 
-General 契约可以由多个具名 spec 组成，整体覆盖函数支持的成功、失败和早返回路径，包括 NULL、非法参数、空容器、未命中等情况。通常按接口场景组织，不按内部 if/return 机械拆分。函数入口判空时，默认提供非空和空指针两个具名 spec，共享同一版本的函数体，无需先建立合并 spec；caller 按已知入口条件选择。非空 spec 的 effect 只描述非空路径，空指针行为由空指针 spec 表达。
+General 契约可以由多个具名 spec 组成，整体覆盖函数支持的成功、失败和早返回路径，包括 NULL、非法参数、空容器、未命中等情况。通常按接口场景组织，不按内部 if/return 机械拆分。函数入口判空时，默认提供非空和空指针两个具名 spec，共享同一版本的函数体，无需先建立合并 spec；caller 按已知入口条件选择。非空 spec 使用的 effect / abstract program 只描述非空路径，空指针条件及其行为由空指针 spec 单独表达，不把空指针无操作分支混入非空效果关系。
 
 各路径只要求其实际需要的资源；无访问的早返回路径不应被其他路径的对象权限要求排除，并应明确返回值、状态变化及调用者资源的保持。
 
@@ -441,39 +411,17 @@ General 契约可以由多个具名 spec 组成，整体覆盖函数支持的成
 
 ## 6. Spec 审阅
 
-先按[用户审阅白名单](../../os-verification-coordinator/CONFIGURATION.md#用户审阅白名单)读取默认及用户补充例外，
-冲突条目以用户规则为准，其余共同生效。符合白名单条件的例外在 predicate 和 spec 检查中一致应用。
+审阅时按[用户审阅白名单](../../os-verification-coordinator/CONFIGURATION.md#用户审阅白名单)应用豁免，根据目标代码选择适用项检查（影响正确性的未解决问题不能留到 proof 阶段）：
 
-从以下方面检查，根据目标代码选择适用的具体情形，不要求逐项写检查结论。验证范围、资源与行为一致性、产物完整性仍须保证，影响正确性的未解决问题不能留到 proof 阶段。
-
-1. 检查验证范围。
-   核对适配后的目标函数在当前配置下保留的调用、dispatch 和宏处理结果。复用同版本调用分析，变化时补查受影响部分；审阅者核对分析依据和覆盖范围。模型/API 边界核对
-   配置 `trust_base` 指向的 trustbase 条目、contract 及结论限制，并按《源代码处理》核对具体适配，不要求递归被替换部分的原始内部调用。
-   按 [SKILL 的闭包检查](../SKILL.md#6-闭包检查与审阅准备)核对本轮目标和边界分类，按工程维护指南检查 canonical 输入、caller 声明和来源版本。
-   除文档规定且适用的适配外，切片提取和调用归一不能改变原 C 的控制流、返回值或副作用；
-
-   调用者使用的 callee spec，必须与被调用函数对应的 spec 一致。复用的原 contract 保持语义；新增特化检查来源契约、特化内容、调用点前提的依据及资源安排。函数体证明和特化推导证明由 QCP 实现证明阶段完成。
-
-   将每个切片与当前配置下对应的原始 C 函数核对，包括函数体、实际生效的宏和调用目标，以及用到的类型、字段布局和全局对象声明。只比较函数体文本不足以确认一致性；普通等价转换说明为何不改变行为，按《源代码处理》采用的抽象转换说明规则依据、适用条件和结论限制。审阅记录注明原源码、配置和切片版本，保留足以比较后续变化的依据。QCP 检查提交给它的 C，不能替代切片与原源码的核对。
-
-2. 检查 spec 的两部分。
-
-   按第 5 节检查 general spec 的行为范围与前提依据，按[场景特化规则](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)核对特化与来源契约的关系；按第 4 节检查所选资源接口、效果及恢复义务。
-
-   - 内存与 ownership：`Require` 拥有 C 执行所需的全部内存，并给出足够的地址和下标条件；`Ensure`
-     描述实际写入后的内存，原样返还未修改的资源。函数使用 lock、IRQ 或 shared invariant 时，按项目
-     已有协议取得和归还相关资源。
-   - 函数行为：成功、失败、阻塞和早返回各路径的进入条件、返回值、abstract state 和 effect 都与真实
-     C 一致，既不遗漏实现行为，也不承诺实现没有保证的结果。
-
-   核对 spec 实际引用的 predicate 版本与本次共同审阅的设计一致。
-
-3. 检查产物完整性。
-   Rocq predicate 文件必须能够 compile/typecheck。Annotated C 必须完成验证范围、callee spec 一致性和源码等价性检查；文件组织按用户/项目约定检查，真实
-   函数体检查只针对本轮实现验证目标，导入 spec 按 `reused-spec` 边界检查。本阶段不运行 QCP parser/symbolic 或 closure script，
-   不生成 VC，也不开始 proof。
-
-4. 汇总设计审阅结论。
-   结合 predicate 检查结果及二者的一致性，按设计流程给出 `review-passed` 或 `needs-fix` 结论。
-
-审阅记录注明被审阅的 predicate/spec 文件和版本、结论，以及发现的问题和对应位置。写法见 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)，审阅与复查规则见 [审阅与交接步骤](../SKILL.md#7-审阅与交接)。设计审阅通过后，请用户确认对应版本。
+1. **验证范围与源码一致性**：
+   - 按[闭包检查](../SKILL.md#6-闭包检查与审阅准备)核对本轮目标、边界分类（`reused-spec`、`trust_base`）、canonical 输入与 caller 声明。
+   - 核对每个切片与当前配置下原始 C 的一致性：包括函数体、实际生效的宏与调用目标、类型、字段布局和全局对象声明（只比较函数体文本不足以确认一致性；QCP 检查不能替代此核对）。等价转换说明行为保持依据，模型抽象适配说明规则依据、适用条件与结论限制。
+   - 调用者使用的 callee spec 须与来源契约一致；新增特化检查来源契约、特化内容、调用点前提依据与资源安排。
+2. **Spec 语义与资源**：
+   - 按第 5 节检查 general spec 行为范围与前提依据，按[工程维护指南第 3.4 节](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)核对特化与来源关系，按第 4 节检查资源接口、效果与恢复义务。
+   - **内存与 ownership**：`Require` 拥有 C 执行所需全部内存并给出足够地址/下标条件；`Ensure` 描述实际写入后的内存并原样返还未修改资源；锁、IRQ 或 shared invariant 按项目协议取得与归还。
+   - **函数行为**：成功、失败、阻塞和早返回各路径的进入条件、返回值、abstract state 和 effect 与真实 C 一致，既不遗漏实现行为，也不承诺实现未保证的结果。
+   - 核对 spec 引用的 predicate 版本与本次联合审阅的设计一致。
+3. **产物完整性与结论**：
+   - Rocq predicate 通过编译/类型检查；本轮实现目标的真实函数体与导入 `reused-spec` 均按各自边界完成核对。
+   - 结合 [Predicate 指南第 11 节](predicate-lemma-design-guide.md#11-检查并审阅-predicates)给出联合设计审阅结论（流程与报告见[审阅与交接](../SKILL.md#7-联合审阅复查与交接)）。

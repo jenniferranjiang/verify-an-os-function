@@ -1,6 +1,14 @@
 #include "crtos_constants.h"
 #include "mutex_delete_types.h"
 #include "mutex_delete_logic.h"
+/*@ Extern Coq (MutexStable :: *) */
+/*@ Extern Coq (mutex_manager : MutexState -> VarIdmanager)
+ (wand : Assertion -> Assertion -> Assertion) (unsigned_last_nbits : Z -> Z -> Z)
+ (mutex_delete_find_id : Z -> MutexState -> option MutexAbs)
+ */
+/*@ Extern Coq Record StableGlobalState { os_mutex_stable : MutexStable; } */
+/*@ Extern Coq Record MutexStable { mutex_manager_stable : StableIdmanager; } */
+/*@ Extern Coq Record MutexAbs { mutex_addr : addr; } */
 
 /* TrustBase ordinary global critical contracts; no delete-specific variant. */
 x_base CriticalAreaLock(void)
@@ -69,17 +77,34 @@ void KMutexDelete(int32 id)
     x_base lock = 0;
     struct Mutex *mutex = NONE;
     struct IdNode *idnode = NONE;
+    /*@ NULL_PTR == 0 by local */
     if (id < 0)
         return;
     lock = CriticalAreaLock();
+    /*@ Given current */
+    /*@ os_inv(sg, current) which implies &k_mutex_id_manager != 0 &&
+        store_idmanager(sg.os_mutex_stable.mutex_manager_stable, mutex_manager(current.os_mutexes), &k_mutex_id_manager) *
+        wand(store_idmanager(sg.os_mutex_stable.mutex_manager_stable, mutex_manager(current.os_mutexes), &k_mutex_id_manager), os_inv(sg, current)) */
     idnode = IdGetObj(&k_mutex_id_manager, id);
     if (idnode == NONE) {
+        /*@ Assert exists saved, lock == saved && id == id@pre && idnode == 0 && mutex == 0 &&
+            safeExec(LastSeen(current), return(tt), X) && Crtos_GTrans(current, current) &&
+            InsideCritical(sg, current) * os_inv(sg, current) */
         CriticalAreaUnLock(lock);
         return;
     }
+    /*@ Assert exists (found : MutexAbs) saved, lock == saved && id == id@pre && id >= 0 && idnode != 0 && mutex == 0 &&
+        idnode == found.mutex_addr && addr_aligned(idnode, ALIGN_SIZE) &&
+        mutex_delete_find_id(unsigned_last_nbits(id, 16), current.os_mutexes) == Some(found) &&
+        Crtos_RTrans(before, current) && current_task_running(current) &&
+        safeExec(LastSeen(before), abs_kmutex_delete(sg, id), X) &&
+        InsideCritical(sg, current) * os_inv(sg, current) */
     mutex = CONTAINER_OF_MUTEX_ID(idnode);
+    /*@ Assert exists saved, lock == saved && id == id@pre && mutex == idnode && mutex != NULL_PTR &&
+        safeExec(LastSeen(current), abs_mutex_delete(sg, mutex), X) && Crtos_GTrans(current, current) &&
+        InsideCritical(sg, current) * os_inv(sg, current) */
     CriticalAreaUnLock(lock);
     /* done.MutexDelete initializer resolves uniquely to _MutexDelete. */
-    _MutexDelete(mutex) /*@ where (nonnull_oc) sg = sg */;
+    _MutexDelete(mutex) /*@ where (nonnull_oc) sg = sg, before = current, X = X */;
 }
 

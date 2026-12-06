@@ -29,7 +29,10 @@ Qed.
    [UInt] 内存表示，连续 4 个这样的字节对应数值
    [0x23232323]。该定义只用于证明循环写入前读取/覆盖一个
    [x_ubase] 槽位时的旧值存在，不改变核心谓词定义。 *)
-Definition ktask_stack_memset_uint_value : Z := 589505315.
+Definition KTASK_STACK_MEMSET_UINT_VALUE : Z := 0x23232323.
+
+(** Compatibility name retained for existing CRTOS proofs. *)
+Definition ktask_stack_memset_uint_value : Z := KTASK_STACK_MEMSET_UINT_VALUE.
 
 Lemma ktask_repeat_z_sublist : forall lo hi n (v : Z),
   0 <= lo <= hi ->
@@ -353,24 +356,18 @@ Proof.
   repeat rewrite UCharArray.seg_unfold.
   rewrite UCharArray.seg_empty.
   rewrite ktask_sizeof_uchar.
-  Exists ktask_stack_memset_uint_value.
-  change (store_uinteger 4 4 p ktask_stack_memset_uint_value)
-    with (p # UInt |-> ktask_stack_memset_uint_value).
-  rewrite (store_number_as_uchar_bytes 4 4 (valid_unsigned_value 4)
-    p ktask_stack_memset_uint_value ltac:(lia)).
-  rewrite byte_vector_ex_equiv.
-  cbn [byte_vector_ex store_bytes_as].
-  rewrite ?sepcon_emp_equiv.
+  replace (p + 0 * 1) with p by lia.
+  replace (p + 1 * 1) with (p + 1) by lia.
+  replace (p + (1 + 1) * 1) with (p + 2) by lia.
+  replace (p + (1 + 1 + 1) * 1) with (p + 3) by lia.
+  repeat sep_apply store_uchar_cast.
+  change (signed_last_nbits 35 8) with 35.
+  Exists KTASK_STACK_MEMSET_UINT_VALUE.
+  rewrite store_uint_store_char.
   Exists 35 35 35 35.
-  cbv [Vector.hd Vector.tl].
-  cbn [Vector.caseS].
   entailer!.
-  - replace (p + 0 * 1) with p by lia.
-    replace (p + 1 * 1) with (p + 1) by lia.
-    replace (p + (1 + 1) * 1) with (p + 1 + 1) by lia.
-    replace (p + (1 + 1 + 1) * 1) with (p + 1 + 1 + 1) by lia.
-    cancel.
-  - unfold valid_unsigned_value, ktask_stack_memset_uint_value; lia.
+  - vm_compute; congruence.
+  - vm_compute; congruence.
 Qed.
 
 (* 从剩余的 ['#'] 字节区中切出当前循环迭代要覆盖的一个 4 字节

@@ -46,6 +46,7 @@
   不使用 Rocq 普通的 `if ... then ... else`（if-then-else）表达
   abstract program 的条件控制流，也不手工展开为 `choice` 与守卫的组合。
   条件依赖 monad 状态时，直接使用接受状态谓词的 `if_else`。
+- 分支条件中的逻辑组合直接使用命题连接词 `\/`、`/\`、`~`，数值比较直接使用 `<`、`<=`、`=`、`<>`，不用 `orb`/`andb`/`negb` 或 `Z.ltb`/`Z.eqb` 组合后再与 `true` 比较（例如写 `IF (semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER)) (ret (-KERROR)) (...)`）。
 
 下面的例子同时遵守这两个要求（`result : bool`）：
 

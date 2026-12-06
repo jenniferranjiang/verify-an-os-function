@@ -5,7 +5,7 @@
 id : 1
 priority : core(2)
 left : store_task_base_info(?task, ?b) at 0
-right : store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR(void), ?v) at 1
+right : store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR, ?v) at 1
 action : left_erase(0);
          right_erase(1);
          left_add(store_task_base_info_except(task, b, 0));
@@ -14,7 +14,7 @@ action : left_erase(0);
 id : 2
 priority : post(1)
 left : store_task_base_info_except(?task, ?b, 0) at 0
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR(void), b.tbFuncEntry) at 1
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR, b.tbFuncEntry) at 1
 action : left_erase(0);
          left_erase(1);
          left_add(store_task_base_info(task, b));
@@ -22,7 +22,7 @@ action : left_erase(0);
 id : 3
 priority : core(2)
 left : store_task_base_info(?task, ?b) at 0
-right : store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR(void), ?v) at 1
+right : store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR, ?v) at 1
 action : left_erase(0);
          right_erase(1);
          left_add(store_task_base_info_except(task, b, 1));
@@ -31,7 +31,7 @@ action : left_erase(0);
 id : 4
 priority : post(1)
 left : store_task_base_info_except(?task, ?b, 1) at 0
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR(void), b.tbFuncParam) at 1
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR, b.tbFuncParam) at 1
 action : left_erase(0);
          left_erase(1);
          left_add(store_task_base_info(task, b));
@@ -73,7 +73,7 @@ action : left_erase(0);
 id : 9
 priority : core(2)
 left : store_task_base_info(?task, ?b) at 0
-right : store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR(void), ?v) at 1
+right : store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR, ?v) at 1
 action : left_erase(0);
          right_erase(1);
          left_add(store_task_base_info_except(task, b, 4));
@@ -82,7 +82,7 @@ action : left_erase(0);
 id : 10
 priority : post(1)
 left : store_task_base_info_except(?task, ?b, 4) at 0
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR(void), b.tbStackStart) at 1
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR, b.tbStackStart) at 1
 action : left_erase(0);
          left_erase(1);
          left_add(store_task_base_info(task, b));
@@ -90,23 +90,23 @@ action : left_erase(0);
 id : 11
 priority : core(2)
 left : has_permission_ktask_base_info(?task) at 0
-right : undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR(void)) at 1
+right : undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR) at 1
 action : left_erase(0);
          right_erase(1);
          left_add(CharArray::undef_full(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, name), NAME_MAX_SIZE()));
-         left_add(undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR(void)));
-         left_add(undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR(void)));
+         left_add(undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR));
+         left_add(undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR));
          left_add(undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, origin_prio), U8));
          left_add(undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_depth), U32));
 
 id : 13
 priority : post(2)
 left : store_string_n(field_addr(field_addr(?task, TaskDescriptor, task_base_info), TaskBaseInfo, name), 32, ?name) at 0
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR(void), ?v1) at 1
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR(void), ?v2) at 2
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR, ?v1) at 1
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR, ?v2) at 2
        store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, origin_prio), U8, ?v3) at 3
        store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_depth), U32, ?v4) at 4
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR(void), ?v5) at 5
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR, ?v5) at 5
 action : left_erase(0);
          left_erase(1);
          left_erase(2);
@@ -119,11 +119,11 @@ action : left_erase(0);
 id : 14
 priority : core(3)
 left : CharArray::undef_full(field_addr(field_addr(?task, TaskDescriptor, task_base_info), TaskBaseInfo, name), 32) at 0
-       undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR(void)) at 1
-       undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR(void)) at 2
+       undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR) at 1
+       undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR) at 2
        undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, origin_prio), U8) at 3
        undef_data_at(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_depth), U32) at 4
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR(void), ?zero) at 5
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR, ?zero) at 5
 right : has_permission_ktask_base_info_start0(task) at 6
 check : infer(zero == 0);
 action : left_erase(0);
@@ -137,11 +137,11 @@ action : left_erase(0);
 id : 15
 priority : core(3)
 left : store_string_n(field_addr(field_addr(?task, TaskDescriptor, task_base_info), TaskBaseInfo, name), 32, ?name) at 0
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR(void), ?v1) at 1
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR(void), ?v2) at 2
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_entry), PTR, ?v1) at 1
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, func_param), PTR, ?v2) at 2
        store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, origin_prio), U8, ?v3) at 3
        store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_depth), U32, ?v4) at 4
-       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR(void), ?v5) at 5
+       store(field_addr(field_addr(task, TaskDescriptor, task_base_info), TaskBaseInfo, stack_start), PTR, ?v5) at 5
 right : store_task_base_info(task, ?b) at 6
 action : left_erase(0);
          left_erase(1);

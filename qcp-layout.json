@@ -1,3 +1,17 @@
 {
-  "module_vc_layout": true
+  "module_vc_layout": true,
+  "source_root": "annotated_C/src/kernel",
+  "formal_root": "VC",
+  "logical_prefix": "CRTOS_Verify.VC",
+  "include_dirs": [
+    "annotated_C/src/include",
+    "annotated_C/src/headers",
+    "annotated_C/src"
+  ],
+  "strategy_dirs": [
+    {
+      "path": "annotated_C/strategy",
+      "logical_prefix": "CRTOS_Verify.VC.strategy"
+    }
+  ]
 }

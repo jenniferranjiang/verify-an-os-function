@@ -2,6 +2,15 @@
 #include "m_semaphore.h"
 #include "semaphore_runtime_logic.h"
 
+/*@ Import Coq Require Import CRTOS_Verify.VC.semaphore.LinklistResume_lib */
+
+/*@ Extern Coq
+    (store_ptr : addr -> addr -> Assertion)
+    (store_ushort : addr -> Z -> Assertion)
+    (wand : Assertion -> Assertion -> Assertion)
+    (os_world_wf : StableGlobalState -> VarGlobalState -> Prop)
+ */
+
 /* Source: crtoslatest 531ac18e2, kernel/thread/linklist.c:134-153.
  * IC adaptation removes nested lock/unlock; diagnostic NULL_PARAM_CHECK and
  * SYS_KDEBUG_LOG are omitted under the source-processing rules.
@@ -81,9 +90,50 @@ x_err_t LinklistResume(DoubleLinklistType *list)
  */
 {
     struct TaskDescriptor *task = NONE;
+    /*@ NULL_PTR == 0 by local */
     if (list == NONE)
         return -10; /* -EINVALED */
-    task = CONTAINER_OF_TASK_SCHED(list->node_next);
-    KTaskWakeup(task->id.id) /*@ where (registered_suspended_ic) sg = sg */;
+
+    /*@ list == semaphore_pending_head(sem) &&
+        semaphore_pending_nodes(sem, before, map(sched_link_node, waiting))
+        which implies linklist_pending_nodes(list, before, waiting)
+        $ (semaphore_head_ic) */
+    /*@ list == list@pre && waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before)
+        which implies exists (target : addr) (rest : list addr) (desc : TaskDescriptorAbs),
+        list == list@pre && waiting == cons(target, rest) && addr_aligned(target, ALIGN_SIZE) &&
+        os_world_wf(sg, before) &&
+        before.os_tasks.task_desc_map(target) == Some(desc) &&
+        desc.tdSchedMember.tsmStat == TSK_SUSPEND &&
+        store_ptr(&list->node_next, sched_link_of(target)) *
+        wand(store_ptr(&list->node_next, sched_link_of(target)), os_inv(sg, before))
+        $ (general_ic mutex_head_ic semaphore_head_ic) */
+    /*@ Given target rest desc $ (general_ic mutex_head_ic semaphore_head_ic) */
+    /*@ list == list@pre && store_ptr(&list->node_next, sched_link_of(target))
+        which implies list == list@pre && list->node_next == sched_link_of(target)
+        $ (general_ic mutex_head_ic semaphore_head_ic) */
+    task = CONTAINER_OF_TASK_SCHED(list->node_next)
+        /*@ where task_ptr = target $ (general_ic mutex_head_ic semaphore_head_ic) */;
+    /*@ list == list@pre && store_ptr(&list->node_next, sched_link_of(target)) *
+        wand(store_ptr(&list->node_next, sched_link_of(target)), os_inv(sg, before))
+        which implies list == list@pre && os_inv(sg, before)
+        $ (general_ic mutex_head_ic semaphore_head_ic) */
+    /*@ task == target && before.os_tasks.task_desc_map(target) == Some(desc) &&
+        desc.tdSchedMember.tsmStat == TSK_SUSPEND && os_inv(sg, before)
+        which implies exists (task_id : Z), task == target && 0 <= task_id && task_id < 65536 &&
+        get_task_with_idnode_success(sg, before, task_id, target) &&
+        store_ushort(&task->id.id, task_id) *
+        wand(store_ushort(&task->id.id, task_id), os_inv(sg, before))
+        $ (general_ic mutex_head_ic semaphore_head_ic) */
+    /*@ Given task_id $ (general_ic mutex_head_ic semaphore_head_ic) */
+    /*@ task == target && store_ushort(&task->id.id, task_id)
+        which implies task == target && task->id.id == task_id
+        $ (general_ic mutex_head_ic semaphore_head_ic) */
+    int32 resume_task_id = task->id.id;
+    /*@ task == target && store_ushort(&task->id.id, task_id) *
+        wand(store_ushort(&task->id.id, task_id), os_inv(sg, before))
+        which implies task == target && os_inv(sg, before)
+        $ (general_ic mutex_head_ic semaphore_head_ic) */
+    KTaskWakeup(resume_task_id) /*@ where (registered_suspended_ic) sg = sg, before = before,
+        task = target, desc = desc $ (general_ic mutex_head_ic semaphore_head_ic) */;
     return 0;
 }

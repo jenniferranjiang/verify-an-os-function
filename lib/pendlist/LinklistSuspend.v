@@ -4,6 +4,7 @@ From SimpleC.SL Require Import Mem CNotation.
 From SimpleC.StrategyLib Require Import Mapping.
 Require Export CRTOS_Verify.lib.task.KTaskSuspend.
 Require Export CRTOS_Verify.lib.delay.KTaskSetDelayState.
+Require Export CRTOS_Verify.lib.mutex.MutexDeleteState.
 Import ListNotations KTaskCNotation.
 Local Open Scope Z_scope.
 Local Open Scope string_scope.
@@ -96,6 +97,54 @@ Definition linklist_suspend_step (sem task flag : Z)
 Definition linklist_suspend_prio (sem task : Z) (before after : VarGlobalState) : Prop :=
  linklist_suspend_step sem task 1 before 0 after.
 
+(** Mutex 的等待节点仍来自本地对象序列；不引入上游独立对象 map。
+    nodes 与既有 Semaphore 接口一样是规范 sched_link 节点投影。 *)
+Definition mutex_pending_nodes (mutex : addr) (st : VarGlobalState)
+    (nodes : list (DL_Node addr)) : Prop :=
+  exists obj, In obj st.(os_mutexes) /\ obj.(mutex_addr) = mutex /\
+    map sched_link_node obj.(mutex_pending_addrs) = nodes.
+
+(** 只更新命中 Mutex 的等待序列，保留对象地址、ID、计数、holder、
+    原优先级、管理顺序及其余全局分量。复用已有的首个命中更新接口。 *)
+Definition mutex_enqueue_state (mutex : addr) (waiting : list addr)
+    (before : VarGlobalState) : VarGlobalState :=
+  replace_mutexes (mutex_delete_set_pending mutex waiting before.(os_mutexes)) before.
+
+(** 挂起成功后将自环 sched_link 交给指定 Mutex；同一任务描述符只写
+    pend_list/pend_flag。FIFO 尾插及 PRIO 首个较低优先级插入沿用通用关系。 *)
+Definition linklist_mutex_enqueue (mutex task : addr) (flag : Z)
+    (before after : VarGlobalState) : Prop :=
+  exists obj desc nodes,
+    In obj before.(os_mutexes) /\ obj.(mutex_addr) = mutex /\
+    before.(os_tasks).(task_desc_map) task = Some desc /\
+    desc.(tdSchedMember).(tsmStat) = TSK_SUSPEND /\
+    In task before.(os_tasks).(sched_owned_tasks) /\
+    ((flag = 0 /\ nodes = map sched_link_node (obj.(mutex_pending_addrs) ++ [task])) \/
+     (flag = 1 /\ linklist_priority_insert before.(os_tasks).(task_desc_map) task
+       (map sched_link_node obj.(mutex_pending_addrs)) nodes)) /\
+    after = replace_sched_owned_tasks
+      (remove Z.eq_dec task before.(os_tasks).(sched_owned_tasks))
+      (mutex_enqueue_state mutex (map (@getData addr) nodes)
+        (replace_task_desc_map
+          (update_task_desc_map task
+            (set_task_desc_pending desc (mutex_pending_head mutex) flag)
+            before.(os_tasks).(task_desc_map)) before)).
+
+(** 非空、已发布对象上的一般 Mutex 场景：非法 flag 原样返回；
+    SuspendKTask 失败原样传播结果和后态，成功才入队。NULL 分支由独立
+    C 契约表达，不因内存资源接口把它误判为成功挂起。 *)
+Definition linklist_mutex_suspend_step (mutex task flag : Z)
+    (before : VarGlobalState) (result : Z) (after : VarGlobalState) : Prop :=
+  ((flag <> 0 /\ flag <> 1) /\ result = -INVALID /\ after = before) \/
+  ((flag = 0 \/ flag = 1) /\ exists staged rc,
+    ktask_suspend_step task before rc staged /\
+    ((rc <> KOK /\ result = rc /\ after = staged) \/
+     (rc = KOK /\ result = KOK /\ linklist_mutex_enqueue mutex task flag staged after))).
+
+Definition linklist_mutex_suspend_prio (mutex task : Z)
+    (before after : VarGlobalState) : Prop :=
+  linklist_mutex_suspend_step mutex task 1 before KOK after.
+
 (** RUNNING 当前任务满足合法 flag 的挂起状态要求；角色限制单独由调用上下文提供。 *)
 Lemma linklist_suspend_running_admissible : forall task desc before,
   before.(os_tasks).(task_desc_map) task = Some desc ->
@@ -173,6 +222,51 @@ Proof.
     cbn [os_tasks task_desc_map os_tick os_delays replace_sched_owned_tasks
       semaphore_enqueue_state replace_semaphores replace_task_desc_map].
     exists (set_task_desc_pending d (&(sem # "Semaphore" ->ₛ "pend_list")) 1).
+    split.
+    + unfold update_task_desc_map.
+      destruct (Z.eq_dec task task); [reflexivity|contradiction].
+    + rewrite Htasks, Hmap in Hdesc_after.
+      unfold update_task_desc_map in Hdesc_after.
+      destruct (Z.eq_dec task task); [|contradiction].
+      inversion Hdesc_after; subst d.
+      split; [reflexivity|]. cbn [set_task_desc_pending update_sched_member].
+      split; [exact Hdelay|].
+      intro Hw. apply Hwindow. rewrite Htick, Hdelays. exact Hw.
+Qed.
+
+(** Mutex 挂起具有同样的 delay 取消及时间窗口保持后置；这是复用
+    ktask_suspend_step 的纯关系推导，不是 LinklistSuspend 函数体证明。 *)
+Lemma linklist_mutex_suspend_prio_running_post : forall mutex task before after desc,
+  before.(os_tasks).(task_desc_map) task = Some desc ->
+  desc.(tdSchedMember).(tsmStat) = TSK_RUNNING ->
+  linklist_mutex_suspend_prio mutex task before after ->
+  exists sd,
+    after.(os_tasks).(task_desc_map) task = Some sd /\
+    sd.(tdSchedMember).(tsmStat) = TSK_SUSPEND /\
+    (sd.(tdDelay) = 0 \/ after.(os_delays).(delay_inactive_map) sd.(tdDelay) <> None) /\
+    (delay_list_window before.(os_tick) before.(os_delays).(delay_active_nodes) ->
+     delay_list_window after.(os_tick) after.(os_delays).(delay_active_nodes)).
+Proof.
+  intros mutex task before after desc Hlookup Hrunning Hstep.
+  destruct Hstep as [[Hbad _]|[_ [suspended [ignored [Hs Hresult]]]]];
+    [exfalso; tauto|].
+  destruct Hresult as [[Hneq [Hresult _]]|[_ [_ He]]];
+    [unfold KOK in Hneq, Hresult; exfalso; congruence|].
+  destruct Hs as [Hnz [[Hother [Hrc Hsame]]|[Hcurrent [d [Hd Hs]]]]].
+  - subst suspended.
+    destruct He as [s [d [nodes [_ [_ [Hd [Hstatus _]]]]]]].
+    rewrite Hlookup in Hd. inversion Hd; subst d.
+    rewrite Hrunning in Hstatus. discriminate.
+  - rewrite Hlookup in Hd. inversion Hd; subst d.
+    destruct Hs as [[_ [Hbad _]]|[Hrc [staged [Hstage Hunset]]]];
+      [contradiction|].
+    pose proof (linklist_unset_delay_post _ _ _ Hunset) as [Htasks [Hdelay Hwindow]].
+    destruct Hstage as [Hlookup' Hstatus Hremove Hmap Howned Hids Hptrs
+      Hrun Hprio Hdelays Htick Hz Hr Hi Hsem Hmutex Hdq Hevent His Hx].
+    destruct He as [s [d [nodes [Hin [Haddr [Hdesc_after [Hstatus' [Howned' [Hinsert ->]]]]]]]]].
+    cbn [os_tasks task_desc_map os_tick os_delays replace_sched_owned_tasks
+      mutex_enqueue_state replace_mutexes replace_task_desc_map].
+    exists (set_task_desc_pending d (mutex_pending_head mutex) 1).
     split.
     + unfold update_task_desc_map.
       destruct (Z.eq_dec task task); [reflexivity|contradiction].

@@ -1,8 +1,6 @@
 # 根据 C 代码设计 Predicate 和 Lemma
 
-本指南用于 Stage 1 的源码分析、Rocq predicate 设计及联合设计审阅中的 predicate 检查。用户确认 Stage 1 完成并指定进入 Stage 2 后，由 QCP verification-orchestrator 执行实现证明。
-
-本指南按设计问题分节。文件按对应阶段的 [工程维护指南](../../os-verification-coordinator/references/project-maintenance-guide.md#21-目录与模块职责)安排：各模块维护自己的状态与内存表示，全局状态和系统不变量导入并组合模块定义；按依赖需要分离模块纯状态与 store 谓词，避免循环依赖。具体函数的抽象操作与 `program` 可放在该函数的文件中，跨模块共享内容沿用共享库。
+本指南说明如何从 C 源码设计模块 Rocq state、predicate、抽象 program 与 lemma，以及联合设计审阅中的 predicate 技术检查。文件按[工程维护指南第 2.1 节](../../os-verification-coordinator/references/project-maintenance-guide.md#21-目录与模块职责)组织，按依赖需要分离模块纯状态与 store 谓词，避免循环依赖。
 
 ## 目录
 
@@ -20,18 +18,7 @@
 
 ## 1. 确认源码与范围
 
-简单任务由主 agent 直接分析，复杂任务可将独立的源码分析交给其他 agent。后续 predicate 设计复用同一轮分析结果。
-
-从用户指定的目标模块出发，确定当前配置下属于该模块的源码与函数集合，读取全部实现函数，以及相关类型、全局对象和条件编译分支。结合初始化、查询、修改、删除和回收代码，查明这些函数实际访问哪些 C 对象，以及对象怎样建立和变化。
-
-已有同版本模块分析可以复用；源码、配置或资源模型变化时，补查相关生命周期和跨模块使用。
-
-对模块中的函数分别记录控制流和返回路径、内存读写、访问的指针与字段、函数调用、副作用、循环不变式及必要假设。
-
-为了理解模块资源的跨模块使用，还应读取必要的外部调用者或被调用者。这些上下文函数不因此归入目标模块，也不要求目标模块 predicate 拥有其他模块的内部资源。
-
-新增定义前，先搜索项目已有的 state、predicate、lemma 和 spec。所有设计以目标项目的 C 源码和配置为依据，
-不要只根据类型名、函数名或参考项目猜测。
+复用[源码处理阶段](../../source-processing/SKILL.md#2-c-源码分析)的模块源码分析结果（含对象生命周期、控制流、内存读写、跨模块上下文及激活配置）。新增定义前，先搜索项目已有的 state、predicate、lemma 和 spec；所有设计以目标项目的真实 C 源码与配置为依据，不凭类型名、函数名或参考项目猜测。
 
 ## 2. 为 C 对象定义抽象状态
 
@@ -209,29 +196,13 @@ crtos_inv sg st_aft
 
 是否拆分 Stable/Mutable，由实际字段、函数行为及接口复用需要决定。
 
-也可以把两部分包装成一个总状态。这样做时，总状态的更新函数必须直接复用
-更新前的 stable 部分，只替换 mutable 部分；因此不需要在每个函数 Spec 中重复写
-“更新前后的 stable 部分相等”。无论采用哪种写法，都必须保证合法的状态变化
-不会随意替换固定地址或固定配置。具体 record 和更新函数应使用目标项目实际定义，
-不要为了套用本指南另建一套 Task 风格的包装。
+也可以把两部分包装成一个总状态。这样做时，总状态的更新函数必须直接复用更新前的 stable 部分、只替换 mutable 部分，避免在每个函数 Spec 中重复写“stable 部分相等”。具体 record 和更新函数应使用目标项目实际定义，不要为了套用本指南另建包装。
 
-还要特别注意，`sg` 和 `st` 都只是 Rocq 中的逻辑值，本身不拥有任何 C 内存。
+**注意**：`sg`、`st`、`TaskStableContext sg` 以及 `RTrans`/`GTrans` 都只是 Rocq 逻辑值或纯命题/关系，本身不拥有任何 C 内存，也不主动修改内存。前后使用同一个 `sg` 只说明逻辑参数相同；C 内存的可读/可写权限及内容保持仍由内存谓词（如 `store_task_idmanager`、`crtos_inv`）、所有权和函数的 `Require`/`Ensure` 共同保证。
 
-前后使用同一个 `sg`，只能说明前后的逻辑参数相同，不能单独证明对应的 C 内存没有被写。C 内存是否可读、可写，以及函数执行后是否仍然保存原值，还要由以下内容共同保证：
-
-- 内存谓词；
-- 内存所有权；
-- 函数的 Require 和 Ensure；
-- 未被函数使用的内存是否被原样保留；
-- 实际 C 执行路径是否会修改这些位置。
-
-拆分 `sg` 和 `st` 也不表示必须把内存谓词拆成两份。同一个内存谓词可以同时使用 `sg` 和 `st`：由 `sg` 说明对象位于哪里、采用什么固定配置，由 `st` 说明对象当前保存什么内容。
-
-例如可以采用了这种拆分方式：
-
-- `StableGlobalState` 保存 manager、task-head 和 `Done` 的地址，ID manager 的固定容量和数组地址，以及静态 `Done` 函数表的内容；
-- `VarGlobalState` 保存当前已经分配的 ID、哈希桶内容、任务地址顺序、
-  `task_virtual_status` 和已经发布的 descriptor map。
+拆分 `sg` 和 `st` 也不要求把内存谓词拆成两份，同一个内存谓词可以同时接收 `sg` 和 `st`。例如：
+- `StableGlobalState` 保存 manager、task-head、`Done` 地址，ID manager 固定容量与数组地址，静态 `Done` 表内容；
+- `VarGlobalState` 保存已分配 ID、哈希桶内容、任务地址顺序、`task_virtual_status` 与已发布的 descriptor map。
 
 ```coq
 Definition store_task_idmanager
@@ -243,28 +214,9 @@ Definition store_task_idmanager
     sg.(task_idmanager_ptr).
 ```
 
-这里：
+这里 `sg` 给出固定地址与配置，`st` 给出当前可变内容，`store_idmanager` 给出实际内存所有权。
 
-- `sg.(task_idmanager_ptr)` 给出 C 全局 manager 的地址；
-- `sg.(stable_idmanager_abs)` 给出 manager 的固定容量、bitmap 地址和哈希表地址；
-- `st.(task_idmanager_abs)` 给出当前已经分配的 ID 和各个哈希桶的内容；
-- `store_idmanager` 给出这些 C 内存的实际所有权。
-
-因此，Stable/Mutable 的拆分只是把“固定信息”和“当前内容”分别保存，并不要求把它们对应的内存所有权也分开。
-
-以创建任务时发布新任务为例：
-
-现有 Task 验证定义使用 [task_publish_state] 组合已更新的 ID manager 和任务注册表。
-
-这个函数只构造一个新的 Rocq 逻辑值，不会直接修改 C 内存。它表示以下变化：
-
-- `sg` 保持不变；
-- 在 ID manager 中加入新分配的 `id`；
-- 在对应哈希桶中记录 `id` 与 `&(task->id)` 的关系；
-- 在任务链表表头加入 `task->link`；
-- 没有被更新的字段继续使用 `st_lock` 中的原值。
-
-实际 C 代码执行 `IdInsertObj` 和链表插入操作后，需要使用新的逻辑状态重新建立：
+以创建任务发布新任务为例：`task_publish_state` 只构造新的逻辑值（保持 `sg` 与未更新字段不变，在 ID manager 加入新 `id` 及哈希桶条目，在任务链表头加入 `task->link`）；实际 C 代码执行 `IdInsertObj` 和链表插入后，需用新逻辑状态重新建立 `crtos_inv`：
 
 ```coq
 crtos_inv
@@ -279,25 +231,7 @@ crtos_inv
     st_lock)
 ```
 
-这一步说明：修改后的 ID manager 和任务链表内存，确实与新的逻辑状态一致。
-
-还可以使用：
-
-```coq
-TaskStableContext sg
-```
-
-说明 `sg` 中保存的地址和固定配置与当前 CRTOS 的全局变量一致。但是：
-
-```coq
-TaskStableContext sg : Prop
-```
-
-只是一个纯逻辑条件，不拥有内存，也不提供读取或写入权限。真正的内存权限仍然来自 `store_task_idmanager`、`store_task_dll`、`store_task_desc_map` 和 `crtos_inv` 等内存谓词。
-
-当前临界区只把 `VarGlobalState` 作为允许发生变化的状态，因此 `RTrans` 和 `GTrans` 只描述 `st` 前后是否符合并发规则，不描述 `sg` 的变化。同一个 `sg` 由加锁和解锁的函数 Spec 原样传递。
-
-`RTrans` 和 `GTrans` 都只是 Rocq 中的关系，不会主动修改 C 内存。C 内存由实际 C 语句修改；验证过程需要用新的 `st` 描述修改后的内容，重新建立对应的内存谓词，并证明这次变化符合并发规则。具体的加锁、解锁和 transition 使用方式应放在函数 Spec 或并发验证部分说明。
+`TaskStableContext sg : Prop` 用于约束 `sg` 与 CRTOS 全局变量一致；临界区中 `RTrans`/`GTrans` 只描述 `st` 前后的并发允许变化，同一个 `sg` 由加锁和解锁契约原样传递。
 
 ## 4. 根据数据结构的操作设计表示与接口
 
@@ -429,8 +363,6 @@ store_dll 实际拥有链表头和每个 sched_link 的 prev/next 内存。因�
 可以用 `os_wf_sched_nodup` 检查不重复，用 `os_wf_sched_domain` 检查覆盖已发布任务；
 创建、回收中尚未纳入这个范围的节点，仍要说明由谁持有。（此处谓词均为举例）
 
-函数入口判空而按空与非空拆分 spec 时，非空契约使用的 effect / abstract program 只描述非空路径；空指针条件及其行为由空指针 spec 单独表达，不把空指针无操作分支混入非空效果关系。
-
 ## 5. 为临界区操作定义抽象 program
 
 对于进入临界区、完成共享状态操作并退出临界区的函数，应定义或复用抽象 `program`，说明这次
@@ -487,6 +419,26 @@ Definition abs_get_task_with_idnode_locked
 在当前临界区模型中，抽象状态可以是候选观察状态的集合。此时 `assertS` 可检查集合中的每个 `observed` 是否满足后续操作需要的条件，例如目标对象存在或等待链为空。宽松 `Rely=True` 下这类检查的审阅例外见[审阅白名单 001](review-whitelist.md#001asserts-描述临界区观察条件)。
 
 设计条件时，先区分它应当从哪里得到。入口运行上下文、可信 Lock 契约和 `os_inv` 已经保证的事实，不再重复写入 entry 的 `assertS`；函数内部操作或 callee 才会建立的事实，应在操作完成后使用。只有后续操作确实需要、且不能由已有上下文推出的入口条件，才在相应观察边界检查。具体 Lock 保证以配置 `trust_base` 指向的信任基础为准。
+
+在非 SMP 任务执行上下文中，任务入口 `CriticalAreaLock` 契约额外保证进入临界区时当前任务处于运行态（`current_task_running` / `task_atomic_cmd`；通用 `os_atomic_cmd` 保留给未获此保证的 IRQ 边界，`Crtos_RTrans` 与 `LastSeen` 保持原义）：
+
+```c
+x_base CriticalAreaLock(void)
+/*@ ordinary
+    With (sg : StableGlobalState) (before : VarGlobalState)
+    Require OutsideCritical(sg, before)
+    Ensure exists observed,
+        Crtos_RTrans(before, observed) &&
+        current_task_running(observed) &&
+        InsideCritical(sg, observed) * os_inv(sg, observed)
+*/;
+```
+
+其中 `current_task_running(st)` 表示当前 `assignRunningTask` 非空、在 `task_desc_map` 中存在对应 descriptor（即 published）且其 `tsmStat` 为 `TSK_RUNNING`（内存权限仍从 `os_inv` 提取，不能由纯事实代替）。建模时须注意以下边界：
+- **为什么不放进 `os_inv`**：该保证源于 `kernel/thread/assign.c` 的主动调度与中断抢占切换都会设置新任务 `RUNNING` 并更新 `os_running_task`，因此只在任务进入临界区边界成立；锁内 `SuspendKTask` 会合法地将当前任务改为 `SUSPEND`，不能把“始终 RUNNING”加入 `os_inv`。
+- **适用上下文**：启动、中断处理程序、嵌套锁等上下文须核对适用性，不能自动套用任务入口保证（嵌套锁沿用既有适配规则）。
+- **C 声明与抽象程序同步**：接入或复用该保证时，须同步 canonical Lock、caller-local contracts 与抽象 `task_atomic_cmd` 的候选观察约束，不能只加强 C 声明而保留抽象程序任意 `Rely=True` 观察后直接删除 entry 条件。
+- **缓存指针边界**：`RUNNING` 保证不能证明任意缓存指针已发布，缓存 `task` 与 `observed` 中当前任务的相等关系仍须由执行上下文/恢复协议建立。
 
 例如，`SemaphoreObtain` 采用任务入口 Lock 契约后，当前任务非空、已登记（published）且处于 RUNNING 状态，已经由加锁后的观察保证，无需在 `semaphore_obtain_entry` 中重复要求。`ktask_not_os_service` 和有限等待所需的 `delay_list_window` 则要分别核对，不能仅凭 RUNNING 推出。挂起操作之后才成立的 delay 条件，也不能写成 entry 对所有内部后态的要求。
 
@@ -589,73 +541,11 @@ object predicate 仍应写 `owner |->_`。若完全省略，create 的 store 将
 
 ### 7.2 封装 Predicate
 
-可以定义具名抽象操作、predicate 和辅助关系，分别表达操作语义、对象或模块资源，以及相关逻辑
-条件。
+可按需定义具名抽象操作、predicate 和辅助关系（即使只使用一次，只要表达清晰也可保留），但**不要命名每一个中间证明状态**。对连续执行、未改变抽象状态或 ownership 边界的语句，采用“稳定谓词 → 临时展开执行一组 load/store → 折叠回原谓词（只读）或下一个稳定谓词（状态/归属改变）”。例如 ID 查询后折叠回 `store_id_manager(manager, st)`；任务迁移则从 `store_ready_task` 折叠为 `store_pending_task`。
 
-不要命名每一个中间证明状态。对连续执行、属于同一逻辑阶段且没有改变抽象状态或 ownership 边界的语句，采用：
-
-```text
-稳定谓词
-  -> 临时展开
-  -> 连续执行一组逻辑相关的 load/store
-  -> 折叠回原稳定谓词，或折叠成下一个具有真实语义的稳定谓词
-```
-
-- 只读、查找或检查且不改变抽象状态时，折叠回`对象的内存表示谓词(old)`。
-- 对象语义状态或 ownership 关系改变时，折叠成`对象的内存表示谓词(new)`。
-- 为证明一次内存读取或写入，可以在证明过程中临时展开已有 predicate；不要只为描述“刚读完某个值”或“刚写完某个值”
-  而新增一个命名 predicate。操作完成后，应重新合回原来的或更新后的内存表示谓词。
-
-例如，ID 查询应在展开和读取后折叠回 `store_id_manager(manager, st)`；任务从 ready 队列迁移到 semaphore
-等待队列时，则从 `store_ready_task(task)` 折叠为 `store_pending_task(task, semaphore)`。
-
-常见的命名谓词包括：
-
-1. 对象、容器或模块 representation；
-2. 具有明确语义的对象状态，例如 `ready`、`running`、`pending`；
-3. 具有不同 ownership 边界的生命周期状态；
-4. 在循环迭代之间反复建立的循环不变式；
-5. 项目已有通用容器库需要公开的拆分接口；
-6. 具有明确业务含义的状态，或当前函数中有助于理解和证明的资源组合。
-
-禁止仅按程序计数器位置或一次内存访问命名，例如：
-
-```text
-manager_after_read_id
-manager_missing_prev_cell
-```
-
-容器拆分优先复用通用库。现有接口不足时，可以增加职责明确的模块内部接口，不要求有多个调用者；
-同时给出拆出和合回的 lemma，并把 `prefix/rest/first/last` 等实现细节留在内部。简单的局部访问也可以
-直接在证明中展开和合回稳定 predicate。
-
-新增或审查命名 predicate 时逐项检查：
-
-1. 它是否表达明确的对象状态、资源组合或逻辑条件，而不只是程序执行到某一行？
-2. 它能否从稳定对象、容器或模块 predicate 推出？
-3. 它是否隐藏链表、数组和遍历游标等内部表示？
-4. 它在当前函数或其他调用者中是否有明确用途，是否有助于理解或证明？
-5. 若是容器拆分接口，是否有成对 `split/merge` lemma？
-6. 上层是否可以完全忽略其内部结构？
-7. 是否会因读写 C 对象的不同内容而继续派生同类谓词？若会，保持这些状态为 proof-local。
-
-可以为函数定义一个抽象的 atomic 操作，用 program 表达这个函数做什么、返回什么，以及抽象状态
-如何变化。例如 `abs_get_task_with_idnode` 表达查询操作，再由函数 spec 中的 `safeExec` 引用；
-这样的函数行为封装是合理的。
-
-这里禁止的是把整个函数契约一起封装：把参数条件、`safeExec`、临界区资源、调用者资源等全部
-入口要求放进同一个 `pre`，再把返回分支和全部出口保证放进同一个 `post`，让注解只剩
-`Require pre(...)` 和 `Ensure post(...)`。抽象 atomic 操作可以单独定义，其他调用条件与资源
-仍应在 `Require/Ensure` 中显式组合，返回结果分支也应直接写出。
-
-具名抽象操作、predicate 和辅助关系应满足以下条件：
-
-- 名称指出具体对象、动作或路径，例如 semaphore allocation failure、ID insertion success、
-  critical-section exit，而不是只指出它位于调用前或调用后；
-- 定义对应明确的操作、对象状态、资源组合或逻辑条件，参数只包含表达这些内容所需的值，并在定义前用中文说明它拥有的
-  资源或约束的状态变化；
-- 即使只使用一次，也可以封装清楚的操作或资源组合。应避免没有明确用途的重复定义，以及层层
-  转发却不增加语义、抽象边界或证明价值的包装。
+- **适合命名的谓词**：对象/容器/模块 representation；有明确语义的对象状态（如 `ready`/`running`/`pending`）；不同 ownership 边界的生命周期状态；循环不变式；带成对 `split/merge` lemma 的容器拆分接口（内部隐藏 `prefix/rest/first/last` 等细节）；有助于理解与证明的资源组合或按动作命名的操作/路径关系。
+- **禁止的命名**：仅按程序位置或单次内存读写命名（如 `manager_after_read_id`、`manager_missing_prev_cell`），以及无语义增值的层层转发包装。
+- **新增/审查检查项**：① 表达明确状态/资源组合而非代码行号；② 可从稳定 predicate 推出；③ 隐藏内部表示细节；④ 有明确用途且参数仅含所需值；⑤ 容器拆分具备成对 `split/merge` lemma；⑥ 上层可忽略内部结构；⑦ 不会因读写不同字段而不断派生同类谓词（否则保持 proof-local）。
 
 #### 同一件事只定义一次
 
@@ -729,15 +619,11 @@ container predicate 和必要 lemma；仅凭类型名或习惯性实现不能构
 
 #### 7.4.2 构造与扩展 os_inv
 
-需要接入时，在全局状态中补齐实际 invariant 组合、状态更新和资源交接，不能只添加 import；这项集成直接在全局原文件完成，必要依赖适配与检查随当前改动处理。
+需要接入时，直接在全局原文件中补齐 invariant 组合、状态更新和资源交接（不要只加 import）。
 
-项目已有 OS 总状态和 `os_inv` 时，直接修改它们的全局原定义：在现有 state record 中增加模块分量，在现有 `os_inv` 定义体中组合模块 invariant 及必要的跨模块关系。按实际依赖识别受影响的模块、spec和证明，在全局原文件处理必要调整，不能依靠旧.vo保留不一致版本，也不无条件改造无关调用者。受影响结论失效时明确标记并复查；这不自动扩大本轮C函数体证明范围。模块自己的 `State`/`Inv` 文件可以新增，但不能另建一套系统级入口。例如 CRTOS 应修改 `CrtosGlobState.v` 中的全局状态和 `CrtosInv.v` 中的 `os_inv`，而不是新增 `CrtosDataqueue.State = { core : VarGlobalState; queues : ... }`，再用旧 token 的投影包装另一份系统不变量。文件名以实际工程为准。
-
-不得以保留旧 Assertion carrier、避免修改依赖库、减少编译工作或便于复用为由，采用上述外层包装。新增模块定义直接放入全局lib所属目录，已有共享定义及必要imports在原位置修改。无需修改的库直接引用；只需重编译的依赖不因此复制或重设计。接口调整以实际模型和使用点为依据。具体范围按[全局工作区与依赖维护](../../os-verification-coordinator/references/project-maintenance-guide.md#52-共享修改的依赖传播与结论失效)诊断，参与组合的定义须使用同一套状态及断言模型。
-
-模块全局 predicate 必须覆盖当前配置下该模块拥有或管理的全部内存。开发时可以按对象或容器逐步加入并编译，但要持续修改同一个正式 definition；在模块资源和生命周期尚未闭合时，它仍是 draft。每次加入资源时，检查其唯一 owner、与现有 footprint 不重叠，并追溯到使用它的真实模块函数；发现新的逻辑状态时返回第 2 节。
-
-项目尚无 `os_inv` 时，先根据当前配置下的共享资源及其访问方式，确定需要纳入系统不变量的模块，并建立相应的 OS 总状态。复用各模块完整的内存资源谓词，用分离合取组合它们，再加入模块状态合法性及跨模块一致性所需的 `wf` 条件，形成统一的 `os_inv`。组合时确认每块共享内存只有一个 owner，跨模块关系用纯条件表达，不重复拥有资源。
+- **项目已有总状态和 `os_inv`**：直接修改现有全局定义（在现有 state record 增加模块分量，在 `os_inv` 定义体中组合模块 invariant 与跨模块关系），模块自己的 `State`/`Inv` 文件可新增，但**不得另建外层包装的系统级入口**（例如 CRTOS 应修改 `CrtosGlobState.v` 与 `CrtosInv.v`，而不是新建 `CrtosDataqueue.State = { core : VarGlobalState; queues : ... }` 包装旧 token；不得以保留旧 Assertion carrier 或减少编译为由采用外层包装）。依赖传播与重编译按[工程维护指南第 5.2 节](../../os-verification-coordinator/references/project-maintenance-guide.md#52-共享修改的依赖传播与结论失效)处理。
+- **模块覆盖与演进**：模块全局 predicate 必须覆盖当前配置下该模块拥有或管理的全部内存；开发时可按对象/容器逐步增量修改同一正式 definition，每次加入资源检查唯一 owner、不重叠并追溯到真实函数，发现新逻辑状态时返回第 2 节。
+- **项目尚无 `os_inv`**：先根据共享资源与访问方式确定纳入系统不变量的模块并建立总状态，用分离合取组合各模块完整内存资源谓词，再加模块合法性与跨模块一致性 `wf` 条件形成统一 `os_inv`（跨模块关系用纯条件表达，不重复拥有资源）。
 
 #### 7.4.3 为中间态函数构造 os_heap
 
@@ -857,16 +743,11 @@ Definition update_task_id_map ids before := ...
 还可根据定义需要说明“做什么、保持什么、何时使用、何时不能折叠”等。不要求
 注释覆盖固定字段、固定行数或所谓完整 effect，也不要逐字翻译代码。显然的 projection 或
 private helper 不需重复说明。
-Definition 改变时必须同时更新相关注释。
-
-设计说明结合本次新增或修改的定义，解释为什么这样表示对象、怎样分配资源，以及如何接入系统不变量；函数规格部分在同一份说明中维护。篇幅按改动复杂度决定，已有内容只说明变化。定义自身的参数、地址、字段和使用限制仍在相邻的 `.v` 注释中解释。设计改变时同步更新说明；纯文字调整不产生新的predicate revision。
+Definition 改变时必须同时更新相关注释。跨定义与跨文件的设计原因、资源分配和 `os_inv` 集成说明记入与 spec 共用的[设计说明](../../verification-report/references/reporting-guide.md#设计说明)。
 
 ## 11. 检查并审阅 Predicates
 
-审阅前按[用户审阅白名单](../../os-verification-coordinator/CONFIGURATION.md#用户审阅白名单)读取默认及用户补充例外，
-对白名单中情况直接通过；下列一般要求不得用于重新阻塞已被明确豁免的问题。
-
-联合设计审阅中，predicate 部分重点检查源码访问的内存由谁持有、操作过程中如何交接，以及这些描述是否符合实际 C 行为。按目标代码选择适用内容，不要求逐项填表；同时按 [Spec 指南第 6 节](spec-writing-guide.md#6-spec-审阅)核对 Require/Ensure 与这些定义是否一致。
+审阅时按[用户审阅白名单](../../os-verification-coordinator/CONFIGURATION.md#用户审阅白名单)应用豁免，重点检查源码访问的内存归属、交接与真实 C 行为的一致性（按目标代码选择适用项，并结合 [Spec 指南第 6 节](spec-writing-guide.md#6-spec-审阅)核对一致性）：
 
 1. **每块内存是否都有明确归属。** 对模块涉及的对象和仍然存活的链表节点，应能指出谁持有对应内存。正常共享状态下可以由共享不变量中的某个 predicate 持有；创建、受保护操作或回收期间，也可以暂时由当前操作的局部断言持有。
 2. **同一块内存是否被重复算给了两方。** 不同 predicate 可以提到同一个任务，但不能各自拥有同一组链指针或描述符字段。检查节点、所在对象及全局结构的描述是否重叠，也不能因避免重叠而漏掉实际访问的字段。
@@ -877,6 +758,4 @@ Definition 改变时必须同时更新相关注释。
 7. **发布和回收的中间阶段是否安全。** 对象可能尚未完全初始化就已注册，某个节点摘链也不一定意味着整个对象已经可以释放。检查每个可能被其他执行方看到的阶段：哪些字段可以访问、内存由谁持有、什么时候才能交接或释放。
 8. **是否保留了合适的抽象并忠实于源码。** 不受操作影响的字段应保留，已有且适用的链表定义与已证明接口应复用，只展开当前操作需要的资源。发现 C 行为与模型不一致时应指出差异，不能为了让证明通过而自行修改程序；局部描述也不能冒充完整模块或系统描述。
 
-正式 `.v` 定义和必要注释应一致，并通过编译或类型检查。影响正确性的假设或资源关系尚无依据时，说明缺少什么，不能把它当作已成立的事实给出通过结论。
-
-检查结果纳入同一份设计审阅结论。修复与重审按 [审阅与交接步骤](../SKILL.md#7-审阅与交接)处理，报告按 [验证记录指南](../../verification-report/references/reporting-guide.md#审阅报告)组织；本阶段不启动 QCP 证明流程。
+正式 `.v` 定义和必要注释应一致，并通过编译或类型检查；影响正确性的假设或资源关系尚无依据时说明缺口，不给出通过结论。检查结果纳入联合设计审阅（流程见 [审阅与交接](../SKILL.md#7-联合审阅复查与交接)）。

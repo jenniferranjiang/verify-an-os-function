@@ -34,7 +34,17 @@ Definition delay_inv
     (st : VarGlobalState) : Assertion :=
   “ delay_world_wf
       st.(os_tasks).(task_desc_map) st.(os_delays).(delay_inactive_map)
-      st.(os_delays).(delay_active_nodes) ” &&
+      st.(os_delays).(delay_active_nodes) st.(os_tick) ” &&
   store_map store_inactive_delay st.(os_delays).(delay_inactive_map) **
   store_dll store_delay_info sg.(delay_head_ptr) st.(os_delays).(delay_active_nodes).
+
+(** 稳定锁内状态已经携带插入所需的当前时间窗口；保留全部 Delay 资源。 *)
+Lemma delay_inv_window sg st :
+  delay_inv sg st |--
+    “ delay_list_window st.(os_tick) st.(os_delays).(delay_active_nodes) ” &&
+    delay_inv sg st.
+Proof.
+  unfold delay_inv. Intros. entailer!.
+  eapply delay_wf_window; eauto.
+Qed.
 

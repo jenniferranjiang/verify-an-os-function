@@ -45,18 +45,7 @@ int IdInsertObj(struct IdManager *manager, struct IdNode *idnode)
    */;
 ```
 
-这些内存事实可能都是真的，但它们处于错误的接口层次：caller 必须了解并
-重复传递 ID manager、bitmap 和链表节点的实现布局，reviewer 也不能从
-contract 直接看出函数完成的操作。
-
-应参考 [Spec 编写指南的“保持函数层次的抽象边界”](spec-writing-guide.md#33-保持函数层次的抽象边界)：
-模块和容器函数使用与当前函数层次匹配的 predicate、abstract state 和按动作
-命名的 transition，把相关字段组合成真实的对象或模块状态。
-
-裸 `store` 通常留在 predicate 定义及函数体所需的局部资源断言中。可复用的资源展开和恢复优先用 strategy。当函数的接口
-语义本身就是具体 memory shape 时，canonical spec 可以暴露必要的最小 shape。若现有
-predicate 不足以表达真实的对象状态、ownership view 或生命周期中间态，应回到
-predicate 设计步骤补充接口，而不是继续向 spec 中堆叠字段级 `store`。
+这些内存事实可能都是真的，但处于错误的接口层次：caller 被迫了解并重复传递 ID manager、bitmap 和链表节点的实现布局，reviewer 也无法从 contract 看出函数完成了什么操作。裸 `store` 应留在 predicate 定义及局部资源断言中；模块/容器函数应使用匹配当前层次的 predicate、abstract state 和按动作命名的 transition（若现有 predicate 不足，回到 predicate 设计补充接口，而非在 spec 中堆叠字段级 `store`）。
 
 ## 2. safeExec 与返回分支
 
@@ -85,13 +74,7 @@ inline struct TaskDescriptor *GetTaskWithIdnodeInfo(int32 id)
 */
 ```
 
-操作语义由 `abs_get_task_with_idnode` 表达；注解直接展示调用条件、C 返回值与 `None/Some`
-抽象结果的对应、同一个 continuation `X`，以及临界区资源的归还。这个示例供采用相应抽象操作
-和协议的函数参考，不要求所有函数定义 program，也不要求创建函数使用 `option` 返回结果。
-此例中 `id` 是 `GetTaskWithIdnodeInfo` 的真实 C 形参，不是 `With` 引入的 ghost ID；只接收对象指针的
-函数应按 [Spec 指南第 2.1 节](spec-writing-guide.md#21-c-形参逻辑参数与-continuation)区分公开指针语义与内部身份 witness。
-具体分工见 [Spec 指南第 4 节](spec-writing-guide.md#4-临界区内外的契约表达)，
-program 的适用条件和设计见 [Predicate 指南第 5 节](predicate-lemma-design-guide.md#5-为临界区操作定义抽象-program)。
+操作语义由 `abs_get_task_with_idnode` 表达；注解直接展示调用条件、C 返回值与 `None/Some` 抽象结果的对应、同一个 continuation `X`，以及临界区资源的归还。此例中 `id` 是真实 C 形参而非 `With` 引入的 ghost ID；不要求所有函数都定义 program，也不要求创建函数使用 `option` 返回结果。
 
 ## 3. 局部推导类型范围
 
@@ -112,7 +95,7 @@ program 的适用条件和设计见 [Predicate 指南第 5 节](predicate-lemma-
 `uint16` 推出；它们仍需来自相应契约、predicate 或控制流。若 `id` 是逻辑整数，
 则须先有它与具体 C 值或 typed store 的关联，不能仅凭名字赋予类型范围。
 `by local` 的范围结论仍须证明；具体注解可在 Annotation 阶段补充，见
-[Annotation 阶段适配](../../vc-proof/references/implementation-and-validation-guide.md#annotation-阶段适配)。
+[Annotation 阶段适配](../../vc-proof/SKILL.md#3-os-annotation-阶段适配)。
 
 ## 4. 对象指针与内部 witness
 
@@ -325,7 +308,7 @@ Ensure
 ## 9. 多出口临界区的后续流程
 
 多出口临界区函数可以用具名 action 表达锁内结果，顶层 monad 直接决定
-解锁后返回或调度，见 [Predicate 经验第 20 条](predicate-experience.md)。
+解锁后返回或调度，见 [Predicate 经验第 18 条](predicate-experience.md#18-多出口临界区的抽象操作)。
 公开 C spec 仍用整体 abstract program 与同一个 continuation `X` 连接，不必
 为每种 action 新增 C helper 或额外入口参数。
 

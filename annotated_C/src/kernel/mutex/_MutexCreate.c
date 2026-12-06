@@ -234,9 +234,9 @@ int32 _MutexCreate(void)
         occupy_dll_node(&mutex->link)
     */
 	DoubleLinkListInsertNodeAfter(&k_mutex_list, &mutex->link)
-      /*@ where (dispatch_case)
+      /*@ where (dispatch_case) {A = MutexAbs}
           storeA = store_mutex(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map)), nodes = map(mutex_link_node, st_lock.os_mutexes),
-          a = mutex_created(mutex, id), head = &k_mutex_list; A = MutexAbs */;
+          a = mutex_created(mutex, id), head = &k_mutex_list*/;
     
     /*@ mutex != 0 && addr_aligned(mutex, 4) &&
         mutex_context(sg.os_mutex_stable) &&

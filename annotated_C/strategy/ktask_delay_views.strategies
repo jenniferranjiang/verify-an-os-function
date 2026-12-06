@@ -5,11 +5,11 @@ id : 1
 priority : core(3)
 left : os_inv(?sg, ?st) at 0
        task_desc_map(os_tasks(st), ?task) == Some{TaskDescriptorAbs}(?desc) at 1
-right : store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR(struct Delay), ?value) at 2
+right : store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR, ?value) at 2
 check : infer(q == task);
 action : left_erase(0);
          left_add(os_global_context(sg));
-         left_add(store(field_addr(field_addr(task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR(struct Delay), tdDelay(desc)));
+         left_add(store(field_addr(field_addr(task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR, tdDelay(desc)));
          left_add(delay_inv(sg, st));
          left_add(tick_inv(sg, st));
          left_add(ktask_set_delay_task_frame(sg, st, task, desc));
@@ -22,7 +22,7 @@ left : ktask_set_delay_task_frame(?sg, ?before, ?task, ?desc) at 0
        delay_global_frame(sg, before) at 1
        delay_inv(sg, ?after) at 2
        tick_inv(sg, after) at 3
-       store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR(struct Delay), ?delay) at 4
+       store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR, ?delay) at 4
        ktask_set_delay_step(task, desc, ?ticks, delay, before, ?result, after) at 5
        task_desc_map(os_tasks(before), task) == Some{TaskDescriptorAbs}(desc) at 6
        ktask_delete_not_service(task, before) at 7

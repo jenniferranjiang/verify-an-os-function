@@ -4,10 +4,7 @@
 
 
 void FreeId(struct IdManager *manager, uint16 id)
-/*@ With (sm: StableIdmanager) (m: VarIdmanager) (idnode: addr)
-    Require store_idmanager_found(sm, m, manager, idnode, id)
-    Ensure store_idmanager_remove_ready(sm, m, manager, idnode, id)
-*/
+/*@ default */
 {
     if (manager == NONE) { while (1) { } }
 
