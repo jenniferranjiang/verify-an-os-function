@@ -36,7 +36,7 @@ Import IDNode.
   - [idnode->link.node_prev] 和 [idnode->link.node_next] 是两个
     未初始化的指针单元。
 
-  [lib/idnode.v] 已经提供完全相同的参数化谓词
+  [lib/id/idnode.v] 已经提供完全相同的参数化谓词
   [store_idnode_insert_ready]。这里不复制其定义，而是在
   [Crtos_C_Rules] 实例 [TaskIDNode] 上提供符合 TaskDescriptor 命名
   习惯的薄包装。该谓词也继承 lib 定义中的 [idnode <> 0] 和

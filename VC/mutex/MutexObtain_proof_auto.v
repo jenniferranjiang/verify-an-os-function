@@ -1,0 +1,304 @@
+From SimpleC.Verification Require Import VCPrelude.
+From CRTOS_Verify.VC.mutex Require Import MutexObtain_goal.
+Require Import CRTOS_Verify.lib.common.CrtosConstants.
+Require Import Coq.ZArith.ZArith Coq.Lists.List.
+From SimpleC.SL Require Import Mem.
+Require Import CRTOS_Verify.lib.mutex.KMutexDelete.
+Import IDNode DLL Monad MonadNotation.
+Local Open Scope monad.
+Require Import CRTOS_Verify.lib.mutex.MutexRuntime.
+Require Import CRTOS_Verify.lib.mutex.KMutexObtain.
+Require Import CRTOS_Verify.VC.mutex.MutexObtain_lib.
+Local Open Scope sac.
+
+Lemma proof_of__MutexObtain_safety_wit_1_nonnull_oc : _MutexObtain_safety_wit_1_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_2_null : _MutexObtain_safety_wit_2_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_3_nonnull_oc : _MutexObtain_safety_wit_3_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_4_null : _MutexObtain_safety_wit_4_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_5_nonnull_oc : _MutexObtain_safety_wit_5_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_6_null : _MutexObtain_safety_wit_6_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_7_nonnull_oc : _MutexObtain_safety_wit_7_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_8_null : _MutexObtain_safety_wit_8_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_9_nonnull_oc : _MutexObtain_safety_wit_9_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_10_null : _MutexObtain_safety_wit_10_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_11_nonnull_oc : _MutexObtain_safety_wit_11_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_12_null : _MutexObtain_safety_wit_12_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_13_nonnull_oc : _MutexObtain_safety_wit_13_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_14_null : _MutexObtain_safety_wit_14_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_15_null : _MutexObtain_safety_wit_15_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_16_null : _MutexObtain_safety_wit_16_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_17_nonnull_oc : _MutexObtain_safety_wit_17_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_18_nonnull_oc : _MutexObtain_safety_wit_18_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_19_nonnull_oc : _MutexObtain_safety_wit_19_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_20_nonnull_oc : _MutexObtain_safety_wit_20_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_21_nonnull_oc : _MutexObtain_safety_wit_21_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_22_nonnull_oc : _MutexObtain_safety_wit_22_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_23_nonnull_oc : _MutexObtain_safety_wit_23_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_24_nonnull_oc : _MutexObtain_safety_wit_24_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_25_nonnull_oc : _MutexObtain_safety_wit_25_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_26_nonnull_oc : _MutexObtain_safety_wit_26_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_27_nonnull_oc : _MutexObtain_safety_wit_27_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_28_nonnull_oc : _MutexObtain_safety_wit_28_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_29_nonnull_oc : _MutexObtain_safety_wit_29_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_30_nonnull_oc : _MutexObtain_safety_wit_30_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_31_nonnull_oc : _MutexObtain_safety_wit_31_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_32_nonnull_oc : _MutexObtain_safety_wit_32_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_33_nonnull_oc : _MutexObtain_safety_wit_33_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_34_nonnull_oc : _MutexObtain_safety_wit_34_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_35_nonnull_oc : _MutexObtain_safety_wit_35_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_36_nonnull_oc : _MutexObtain_safety_wit_36_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_37_nonnull_oc : _MutexObtain_safety_wit_37_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_38_nonnull_oc : _MutexObtain_safety_wit_38_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_39_nonnull_oc : _MutexObtain_safety_wit_39_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_40_nonnull_oc : _MutexObtain_safety_wit_40_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_41_nonnull_oc : _MutexObtain_safety_wit_41_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_42_nonnull_oc : _MutexObtain_safety_wit_42_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_43_nonnull_oc : _MutexObtain_safety_wit_43_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_44_nonnull_oc : _MutexObtain_safety_wit_44_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_45_nonnull_oc : _MutexObtain_safety_wit_45_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_safety_wit_46_nonnull_oc : _MutexObtain_safety_wit_46_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_return_wit_5_nonnull_oc : _MutexObtain_return_wit_5_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_return_wit_6_nonnull_oc : _MutexObtain_return_wit_6_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_1_nonnull_oc : _MutexObtain_partial_solve_wit_1_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_2_nonnull_oc : _MutexObtain_partial_solve_wit_2_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_3_nonnull_oc : _MutexObtain_partial_solve_wit_3_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_4_nonnull_oc : _MutexObtain_partial_solve_wit_4_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_5_nonnull_oc : _MutexObtain_partial_solve_wit_5_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_6_nonnull_oc : _MutexObtain_partial_solve_wit_6_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_7_nonnull_oc : _MutexObtain_partial_solve_wit_7_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_8_nonnull_oc : _MutexObtain_partial_solve_wit_8_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_9_nonnull_oc : _MutexObtain_partial_solve_wit_9_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_10_nonnull_oc : _MutexObtain_partial_solve_wit_10_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_11_nonnull_oc : _MutexObtain_partial_solve_wit_11_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_12_nonnull_oc : _MutexObtain_partial_solve_wit_12_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_13_nonnull_oc : _MutexObtain_partial_solve_wit_13_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_14_nonnull_oc : _MutexObtain_partial_solve_wit_14_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_15_nonnull_oc : _MutexObtain_partial_solve_wit_15_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_16_nonnull_oc : _MutexObtain_partial_solve_wit_16_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_17_nonnull_oc : _MutexObtain_partial_solve_wit_17_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_18_nonnull_oc : _MutexObtain_partial_solve_wit_18_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_19_nonnull_oc : _MutexObtain_partial_solve_wit_19_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_20_nonnull_oc : _MutexObtain_partial_solve_wit_20_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_21_nonnull_oc : _MutexObtain_partial_solve_wit_21_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_22_nonnull_oc : _MutexObtain_partial_solve_wit_22_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_23_nonnull_oc : _MutexObtain_partial_solve_wit_23_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_24_nonnull_oc : _MutexObtain_partial_solve_wit_24_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_25_nonnull_oc : _MutexObtain_partial_solve_wit_25_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_26_nonnull_oc : _MutexObtain_partial_solve_wit_26_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_27_nonnull_oc : _MutexObtain_partial_solve_wit_27_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_28_nonnull_oc : _MutexObtain_partial_solve_wit_28_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_29_nonnull_oc : _MutexObtain_partial_solve_wit_29_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_30_nonnull_oc : _MutexObtain_partial_solve_wit_30_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_31_nonnull_oc : _MutexObtain_partial_solve_wit_31_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_32_nonnull_oc : _MutexObtain_partial_solve_wit_32_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_33_nonnull_oc : _MutexObtain_partial_solve_wit_33_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_34_nonnull_oc : _MutexObtain_partial_solve_wit_34_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_35_nonnull_oc : _MutexObtain_partial_solve_wit_35_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_36_nonnull_oc : _MutexObtain_partial_solve_wit_36_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_37_nonnull_oc : _MutexObtain_partial_solve_wit_37_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_38_nonnull_oc : _MutexObtain_partial_solve_wit_38_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_39_nonnull_oc : _MutexObtain_partial_solve_wit_39_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_40_nonnull_oc : _MutexObtain_partial_solve_wit_40_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_41_nonnull_oc : _MutexObtain_partial_solve_wit_41_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_42_nonnull_oc : _MutexObtain_partial_solve_wit_42_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_43_nonnull_oc : _MutexObtain_partial_solve_wit_43_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_44_nonnull_oc : _MutexObtain_partial_solve_wit_44_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_partial_solve_wit_45_nonnull_oc : _MutexObtain_partial_solve_wit_45_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_which_implies_wit_4 : _MutexObtain_which_implies_wit_4.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_which_implies_wit_7 : _MutexObtain_which_implies_wit_7.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_which_implies_wit_14 : _MutexObtain_which_implies_wit_14.
+Proof. Admitted.
+
+Lemma proof_of__MutexObtain_which_implies_wit_22 : _MutexObtain_which_implies_wit_22.
+Proof. Admitted.
+

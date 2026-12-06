@@ -4,7 +4,7 @@
 id : 1
 priority : core(2)
 left : assign_inv(?sg, ?st) at 0
-right : store(field_addr(?assign, Assign, os_running_task), PTR(struct TaskDescriptor), ?value) at 1
+right : store(field_addr(?assign, Assign, os_running_task), PTR, ?value) at 1
 check : infer(assign == sg.os_assign_stable.assign_ptr);
 action : left_erase(0); right_erase(1);
          left_add(assign_running_frame(sg, st));
@@ -13,7 +13,7 @@ action : left_erase(0); right_erase(1);
 id : 2
 priority : post(2)
 left : assign_running_frame(?sg, ?st) at 0
-       store(field_addr(?assign, Assign, os_running_task), PTR(struct TaskDescriptor), ?value) at 1
+       store(field_addr(?assign, Assign, os_running_task), PTR, ?value) at 1
 check : infer(assign == sg.os_assign_stable.assign_ptr);
         infer(value == st.os_assign.assignRunningTask);
 action : left_erase(0); left_erase(1);

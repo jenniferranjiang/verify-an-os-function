@@ -132,14 +132,14 @@ void IdRemoveObj(struct IdManager *manager, uint16 id)
               idmanager_link(sm, idmanager_add(m, id), id, idnode),
               manager)
     Ensure idnode != 0 &&
-           &(idnode->link) != 0 &&
+           field_addr(idnode, struct IdNode, link) != 0 &&
            store_idmanager(sm,
              idmanager_remove(sm,
                idmanager_link(sm, idmanager_add(m, id), id, idnode), id),
              manager) *
-           (idnode->id == 65535) *
-           (idnode->link.node_prev == &(idnode->link)) *
-           (idnode->link.node_next == &(idnode->link))
+           store(field_addr(idnode, struct IdNode, id), unsigned short, 65535) *
+           store(field_addr(field_addr(idnode, struct IdNode, link), struct SysDoubleLinklistNode, node_prev), void *, field_addr(idnode, struct IdNode, link)) *
+           store(field_addr(field_addr(idnode, struct IdNode, link), struct SysDoubleLinklistNode, node_next), void *, field_addr(idnode, struct IdNode, link))
 */
 /*@ low_level_spec
     With (sm: StableIdmanager) (m: VarIdmanager)
@@ -153,11 +153,11 @@ void IdRemoveObj(struct IdManager *manager, uint16 id)
               idmanager_query(m, id) == true &&
               idmanager_contains(sm, m, id, idnode) &&
               idnode != 0 &&
-              &(idnode->link) != 0 &&
+              field_addr(idnode, struct IdNode, link) != 0 &&
               store_idmanager(sm, idmanager_remove(sm, m, id), manager) *
-              (idnode->id == 65535) *
-              (idnode->link.node_prev == &(idnode->link)) *
-              (idnode->link.node_next == &(idnode->link)))
+              store(field_addr(idnode, struct IdNode, id), unsigned short, 65535) *
+              store(field_addr(field_addr(idnode, struct IdNode, link), struct SysDoubleLinklistNode, node_prev), void *, field_addr(idnode, struct IdNode, link)) *
+              store(field_addr(field_addr(idnode, struct IdNode, link), struct SysDoubleLinklistNode, node_next), void *, field_addr(idnode, struct IdNode, link)))
 */
 ;
 
@@ -313,8 +313,8 @@ CriticalAreaUnLock(lock) /*@ where (stable) sg = sg, st1 = st_lock, st2 = st_loc
 
     if (!IsDoubleLinkListEmpty(&sem->pend_list)
 
-/*@ where (dll) storeA = pure_suspend_sched_link(st_lock.os_tasks.task_desc_map),
-             nodes = map(sched_link_node, original.semaphore_pending_addrs); A = addr */
+/*@ where (dll) {A = addr} storeA = pure_suspend_sched_link(st_lock.os_tasks.task_desc_map),
+             nodes = map(sched_link_node, original.semaphore_pending_addrs)*/
 ) {
         resched = 1;
 
@@ -415,9 +415,9 @@ CriticalAreaUnLock(lock) /*@ where (stable) sg = sg, st1 = st_lock, st2 = st_loc
 
     DoubleLinkListRmNode(&sem->link)
 
-/*@ where (remove_member) storeA = store_semaphore(pure_suspend_sched_link(drained.os_tasks.task_desc_map)),
+/*@ where (remove_member) {A = SemaphoreAbs} storeA = store_semaphore(pure_suspend_sched_link(drained.os_tasks.task_desc_map)),
            head = &k_sem_list, a = current, prefix = map(semaphore_link_node, prefix),
-           suffix = map(semaphore_link_node, suffix); A = SemaphoreAbs */
+           suffix = map(semaphore_link_node, suffix)*/
 ;
 
 /*@ Assert exists (after : VarGlobalState),

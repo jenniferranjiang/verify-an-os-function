@@ -46,6 +46,7 @@ lib_FILES = \
 	event/EventOps.v \
 	event/EventLayoutABI.v \
 	common/CrtosInv.v \
+	common/CrtosHeap.v \
 	semaphore/KSemaphoreCreate.v \
 	mutex/KMutexCreate.v \
 	event/KEventCreate.v \
@@ -94,7 +95,11 @@ lib_FILES = \
 	semaphore/KSemaphoreObtain.v \
 	dataqueue/KPopDataqueue.v \
 	dataqueue/KPushDataqueue.v \
-	task/KTaskSuspend.v
+	task/KTaskSuspend.v \
+	task/GetKTaskDescriptor.v \
+	mutex/MutexRuntime.v \
+	mutex/KMutexObtain.v \
+	mutex/KMutexAbandon.v
 
 common_code_name = \
 	common/CalculateTickFromTimeMs
@@ -111,7 +116,15 @@ event_code_name = \
 
 mutex_code_name = \
 	mutex/KMutexCreate \
-	mutex/MutexCreate
+	mutex/MutexCreate \
+	mutex/KMutexDelete \
+	mutex/MutexDelete \
+	mutex/KMutexAbandon \
+	mutex/MutexAbandon \
+	mutex/KMutexObtain \
+	mutex/MutexObtain \
+	mutex/KMutexReleaseAllByHolder \
+	mutex/LinklistResumeAll
 
 pendlist_code_name = \
 	pendlist/LinklistSuspendSemaphore
@@ -122,6 +135,7 @@ semaphore_code_name = \
 	semaphore/KSemaphoreDeleteIC \
 	semaphore/KSemaphoreDelete \
 	semaphore/KSemaphoreObtainRuntime \
+	semaphore/LinklistResume \
 	semaphore/LinklistResumeAll \
 	semaphore/LinklistResumeSemaphore \
 	semaphore/SemaphoreAbandonRuntime \
@@ -137,7 +151,8 @@ VC_code_FILE_NAME = \
 	$(event_code_name) \
 	$(mutex_code_name) \
 	$(pendlist_code_name) \
-	$(semaphore_code_name)
+	$(semaphore_code_name) \
+	task/GetKTaskDescriptor
 
 VC_code_FOLDER_NAME = $(sort $(dir $(VC_code_FILE_NAME)))
 
@@ -146,8 +161,14 @@ VC_lib_FILES = \
 	event/KEventCreate_lib.v \
 	mutex/KMutexCreate_lib.v \
 	mutex/MutexCreate_lib.v \
+	mutex/MutexDelete_lib.v \
+	mutex/MutexAbandon_lib.v \
+	mutex/MutexObtain_lib.v \
+	mutex/KMutexReleaseAllByHolder_lib.v \
+	mutex/LinklistResumeAll_lib.v \
 	semaphore/KSemaphoreCreate_lib.v \
 	semaphore/KSemaphoreDelete_lib.v \
+	semaphore/LinklistResume_lib.v \
 	semaphore/LinklistResumeAll_lib.v \
 	semaphore/SemaphoreCreate_lib.v \
 	semaphore/SemaphoreDelete_lib.v \

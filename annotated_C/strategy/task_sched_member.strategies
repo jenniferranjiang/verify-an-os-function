@@ -4,8 +4,8 @@
 id : 0
 priority : core(1)
 left : has_permission_task_sched_member(?task, ?old_stat) at 0
-right : undef_data_at(field_addr(field_addr(field_addr(task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, sched_link), SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode)) at 1
-        undef_data_at(field_addr(field_addr(field_addr(task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, sched_link), SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode)) at 2
+right : undef_data_at(field_addr(field_addr(field_addr(task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, sched_link), SysDoubleLinklistNode, node_prev), PTR) at 1
+        undef_data_at(field_addr(field_addr(field_addr(task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, sched_link), SysDoubleLinklistNode, node_next), PTR) at 2
 action : left_erase(0);
          right_erase(1);
          right_erase(2);

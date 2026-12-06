@@ -23,7 +23,9 @@ Definition TASK_READY : Z := 1.
 Definition TASK_SUSPEND : Z := 2.
 Definition TASK_RUNNING : Z := 3.
 Definition TASK_CLOSE : Z := 4.
-Definition TASK_STAT_MASK : Z := 7.
+(** 状态占低三位；更新时保留原字节的高五位。 *)
+Definition TASK_STAT_MASK : Z := Zpos (1~1~1)%positive.
+Definition TASK_STAT_HIGH_MASK : Z := Zpos (1~1~1~1~1~0~0~0)%positive.
 
 Definition decode_task_status (raw : Z) : TaskStatus :=
   match Z.land raw TASK_STAT_MASK with
@@ -38,11 +40,11 @@ Definition decode_task_status (raw : Z) : TaskStatus :=
 (** 连接 C getter 的数值返回与语义状态；INVALID 不选择任意固定编码。 *)
 Definition task_status_matches (status : TaskStatus) (code : Z) : Prop :=
   match status with
-  | TSK_INIT => code = 0
-  | TSK_READY => code = 1
-  | TSK_RUNNING => code = 3
-  | TSK_SUSPEND => code = 2
-  | TSK_CLOSE => code = 4
+  | TSK_INIT => code = TASK_INIT
+  | TSK_READY => code = TASK_READY
+  | TSK_RUNNING => code = TASK_RUNNING
+  | TSK_SUSPEND => code = TASK_SUSPEND
+  | TSK_CLOSE => code = TASK_CLOSE
   | TSK_INVALID => 5 <= code <= 7
   end.
 
@@ -75,7 +77,7 @@ Qed.
 
 (** RMW 的低位语义：任意新字节的低三位决定结果，高位留在表示层。 *)
 Lemma decode_task_status_update : forall new old,
-  decode_task_status (Z.lor new (Z.land old 248)) = decode_task_status new.
+  decode_task_status (Z.lor new (Z.land old TASK_STAT_HIGH_MASK)) = decode_task_status new.
 Proof.
   intros; unfold decode_task_status, TASK_STAT_MASK.
   rewrite Z.land_lor_distr_l, <- Z.land_assoc.
@@ -87,7 +89,8 @@ Qed.
 
 Lemma task_status_update_preserves_high : forall code old,
   0 <= code < 8 ->
-  Z.land (Z.lor code (Z.land old 248)) 248 = Z.land old 248.
+  Z.land (Z.lor code (Z.land old TASK_STAT_HIGH_MASK)) TASK_STAT_HIGH_MASK =
+  Z.land old TASK_STAT_HIGH_MASK.
 Proof.
   intros code old Hcode.
   assert (Hcases : code = 0 \/ code = 1 \/ code = 2 \/ code = 3 \/

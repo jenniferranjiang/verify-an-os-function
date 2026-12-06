@@ -78,7 +78,7 @@ Definition abs_semaphore_obtain_locked (id ticks : Z)
 
 (** PC-002 已提供当前任务非空、published、RUNNING；entry 不重复承担这些事实。
     仅检查任务 Lock 允许的观察，且只约束实际阻塞路径：
-    服务任务不能移交 IPC 等待链。有限等待沿用 set-delay 所需的当前时间窗口。
+    服务任务不能移交 IPC 等待链。当前时间窗口已由 os_inv 内的 delay_inv 提供。
     挂起后的 NULL/inactive delay 由 LinklistSuspend 的效果建立，不作为入口假设。 *)
 Definition semaphore_obtain_entry (sg : StableGlobalState) (id ticks : Z)
     (states : VarGlobalState -> Prop) : Prop :=
@@ -86,9 +86,7 @@ Definition semaphore_obtain_entry (sg : StableGlobalState) (id ticks : Z)
     “ forall sem, In sem st.(os_semaphores) -> sem.(semaphore_id) = id ->
       sem.(semaphore_value) = 0 -> ticks <> 0 ->
       let task := st.(os_assign).(assignRunningTask) in
-      ktask_not_os_service task st /\
-      (0 < ticks ->
-        delay_list_window st.(os_tick) st.(os_delays).(delay_active_nodes)) ”.
+      ktask_not_os_service task st ”.
 (** 调度后只读缓存任务的exstatus，不把调度前后状态强行相等。
     调度可能不终止；缓存 task 与新当前任务的身份尚无恢复协议关联，
     因而仍由 assertS 检查该缓存任务在允许的锁观察中存在。 *)

@@ -14,6 +14,11 @@ Local Open Scope Z_scope.
 Local Open Scope string.
 Local Open Scope list.
 
+(** crtosverify/task ef082d86 的纯 map frame；不约束被更新的键。 *)
+Definition map_unchanged_except {K V : Type}
+    (key : K) (mapA mapB : K -> V) : Prop :=
+  forall p, p <> key -> mapA p = mapB p.
+
 (** 各子系统稳定上下文分组保存；每个翻译单元的静态回调表仍各自独立。 *)
 Record StableGlobalState : Type := {
   os_event_stable : EventStable;

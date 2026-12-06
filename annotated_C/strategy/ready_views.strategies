@@ -4,7 +4,7 @@
 id : 1
 priority : core(2)
 left : store_priority_ready_bucket(?head, ?nodes) at 0
-right : store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), ?v) at 1
+right : store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR, ?v) at 1
 check : infer(base == head);
 action : left_erase(0);
          right_erase(1);
@@ -46,7 +46,7 @@ action : left_erase(0);
 id : 9
 priority : core(2)
 left : store_priority_ready_bucket(?head, ?nodes) at 0
-right : store(field_addr(?base, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?v) at 1
+right : store(field_addr(?base, SysDoubleLinklistNode, node_next), PTR, ?v) at 1
 check : infer(base == head);
 action : left_erase(0);
          right_erase(1);
@@ -59,7 +59,7 @@ action : left_erase(0);
 id : 5
 priority : core(3)
 left : store_priority_ready_bucket(rrr_ready_bucket_head(?table, ?prio), ?nodes) at 0
-right : store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), ?v) at 1
+right : store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR, ?v) at 1
 check : infer(base == field_addr(table, OsAssignReadyVector, priority_ready_vector) + prio * sizeof(struct SysDoubleLinklistNode));
 action : left_erase(0);
          right_erase(1);
@@ -70,7 +70,7 @@ action : left_erase(0);
 id : 6
 priority : post(3)
 left : store_ready_dll_tail_frame(rrr_ready_bucket_head(?table, ?prio), ?nodes, ?tail) at 0
-       store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), tail) at 1
+       store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR, tail) at 1
 check : infer(base == field_addr(table, OsAssignReadyVector, priority_ready_vector) + prio * sizeof(struct SysDoubleLinklistNode));
 action : left_erase(0);
          left_erase(1);
@@ -92,7 +92,7 @@ action : left_erase(0);
 id : 2
 priority : post(2)
 left : store_ready_dll_tail_frame(?head, ?nodes, ?tail) at 0
-       store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), tail) at 1
+       store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR, tail) at 1
 check : infer(base == head);
 action : left_erase(0);
          left_erase(1);
@@ -101,7 +101,7 @@ action : left_erase(0);
 id : 3
 priority : core(2)
 left : store_ready_dll_tail_view(?head, ?nodes, ?tail) at 0
-right : store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), ?v) at 1
+right : store(field_addr(?base, SysDoubleLinklistNode, node_prev), PTR, ?v) at 1
 check : infer(base == head);
 action : left_erase(0);
          right_erase(1);
@@ -112,7 +112,7 @@ action : left_erase(0);
 id : 10
 priority : core(3)
 left : store_os_assign_ready_vector(?table, ?state) at 0
-right : store(field_addr(pointer_offset(field_addr(?actual_table, OsAssignReadyVector, priority_ready_vector), ?prio, struct SysDoubleLinklistNode), SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), ?value) at 1
+right : store(field_addr(pointer_offset(field_addr(?actual_table, OsAssignReadyVector, priority_ready_vector), ?prio, struct SysDoubleLinklistNode), SysDoubleLinklistNode, node_prev), PTR, ?value) at 1
 check : infer(actual_table == table);
         infer(0 <= prio);
         infer(prio < PRIORITY_MAX());
@@ -124,7 +124,7 @@ action : left_erase(0);
 id : 11
 priority : core(2)
 left : assign_ready_pending(?sg, ?st) at 0
-right : store(field_addr(pointer_offset(field_addr(?table, OsAssignReadyVector, priority_ready_vector), ?prio, struct SysDoubleLinklistNode), SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), ?value) at 1
+right : store(field_addr(pointer_offset(field_addr(?table, OsAssignReadyVector, priority_ready_vector), ?prio, struct SysDoubleLinklistNode), SysDoubleLinklistNode, node_prev), PTR, ?value) at 1
 check : infer(table == assign_ready_vector_addr(sg));
 action : left_erase(0);
          left_add(assign_ready_published(st));
@@ -164,7 +164,7 @@ action : left_erase(0); right_erase(1);
 id : 15
 priority : core(3)
 left : store_os_assign_ready_vector(?table, ?state) at 0
-right : store(field_addr(pointer_offset(field_addr(?actual_table, OsAssignReadyVector, priority_ready_vector), ?prio, struct SysDoubleLinklistNode), SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?value) at 1
+right : store(field_addr(pointer_offset(field_addr(?actual_table, OsAssignReadyVector, priority_ready_vector), ?prio, struct SysDoubleLinklistNode), SysDoubleLinklistNode, node_next), PTR, ?value) at 1
 check : infer(actual_table == table);
         infer(0 <= prio);
         infer(prio < PRIORITY_MAX());
@@ -175,7 +175,7 @@ action : left_erase(0);
 id : 16
 priority : core(3)
 left : store_priority_ready_bucket(rrr_ready_bucket_head(?table, ?prio), ?nodes) at 0
-right : store(field_addr(?base, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?v) at 1
+right : store(field_addr(?base, SysDoubleLinklistNode, node_next), PTR, ?v) at 1
 check : infer(base == field_addr(table, OsAssignReadyVector, priority_ready_vector) + prio * sizeof(struct SysDoubleLinklistNode));
 action : left_erase(0);
          right_erase(1);
@@ -187,7 +187,7 @@ action : left_erase(0);
 id : 17
 priority : core(2)
 left : assign_ready_pending(?sg, ?st) at 0
-right : store(field_addr(pointer_offset(field_addr(?table, OsAssignReadyVector, priority_ready_vector), ?prio, struct SysDoubleLinklistNode), SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?value) at 1
+right : store(field_addr(pointer_offset(field_addr(?table, OsAssignReadyVector, priority_ready_vector), ?prio, struct SysDoubleLinklistNode), SysDoubleLinklistNode, node_next), PTR, ?value) at 1
 check : infer(table == assign_ready_vector_addr(sg));
 action : left_erase(0);
          left_add(assign_ready_published(st));

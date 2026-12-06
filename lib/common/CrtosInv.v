@@ -31,7 +31,7 @@ Definition os_sched_owners (st : VarGlobalState) : list addr :=
   mutex_waiters st.(os_mutexes) ++
   event_waiters st.(os_events).
 
-(** 同步 VRTOS：NoDup 表示调度所有者互斥，定义域对应表示已发布任务的
+(** 同步 crtosverify/task：NoDup 表示调度所有者互斥，定义域对应表示已发布任务的
     完整覆盖；服务任务生命周期另由 service_slot_wf 约束。 *)
 Record os_world_wf (sg : StableGlobalState) (st : VarGlobalState) : Prop := {
   os_wf_context : os_global_context sg;
@@ -68,6 +68,16 @@ Definition os_inv (sg : StableGlobalState) (st : VarGlobalState) : Assertion :=
   mutex_inv wait sg.(os_mutex_stable) st.(os_mutexes) **
   event_inv wait sg.(os_event_stable) st.(os_events) **
   dataqueue_inv st.(os_semaphores) st.(os_dataqueues).
+
+(** 窗口条件来自 delay_inv，不再由各个阻塞操作重复要求 entry assertS。 *)
+Lemma os_inv_delay_window sg st :
+  os_inv sg st |--
+    “ delay_list_window st.(os_tick) st.(os_delays).(delay_active_nodes) ” &&
+    os_inv sg st.
+Proof.
+  unfold os_inv, delay_inv. Intros. entailer!.
+  eapply delay_wf_window; eauto.
+Qed.
 
 (** 保留本地调用者使用的引理名；对应上游 Record 的两个投影。 *)
 Lemma os_sched_owners_domain : forall sg st task,

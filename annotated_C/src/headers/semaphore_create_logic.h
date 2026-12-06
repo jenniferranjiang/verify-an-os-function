@@ -1,5 +1,8 @@
 #ifndef CRTOS_SEMAPHORE_CREATE_LOGIC_H
 #define CRTOS_SEMAPHORE_CREATE_LOGIC_H
+#ifndef ALIGN_SIZE
+/*@ Extern Coq (ALIGN_SIZE : Z) */
+#endif
 /* Formal semantic vocabulary only; function contracts remain caller-local. */
 /*@ Import Coq Require Import CRTOS_Verify.lib.semaphore.KSemaphoreCreate */
 /*@ Import Coq Require Import CRTOS_Verify.lib.common.CrtosInv CRTOS_Verify.lib.semaphore.SemaphoreInv */
@@ -39,14 +42,16 @@
       (occupy_dll_node : addr -> Assertion)
       (dll_insert_anchor : {A} -> addr -> list(DL_Node A) -> addr -> Prop)
       (dll_insert_after_dispatch : {A} -> addr -> list(DL_Node A) -> addr -> DL_Node A -> list(DL_Node A))
-      (ALIGN_SIZE : Z)
       (addr_aligned : Z -> Z -> Prop)
       (CharArray::undef_full : Z -> Z -> Assertion)
       (CharArray::full : Z -> Z -> list Z -> Assertion)
       (repeat_Z : {A} -> A -> Z -> list A)
 */
+#ifndef CRTOS_PRINTING_PROGRAM
+#define CRTOS_PRINTING_PROGRAM
 /*@ Printing Coq Name program := MonadErr.M */
 /*@ Printing Strategy Name program := MonadErr.M */
+#endif
 /*@ Extern Coq
       (safeExec : {Sigma} {A} ->
         (Sigma -> Prop) -> program Sigma A -> (A -> Sigma -> Prop) -> Prop)
@@ -92,8 +97,14 @@
 /*@ Extern Coq Record SemaphoreStable {
   semaphore_manager_stable: StableIdmanager;
 } */
+#ifndef CRTOS_PRINTING_SAFEEXEC
+#define CRTOS_PRINTING_SAFEEXEC
 /*@ Printing Coq Name safeExec := monadesafe_lib.safeExec */
+#endif
+#ifndef CRTOS_PRINTING_RETURN
+#define CRTOS_PRINTING_RETURN
 /*@ Printing Coq Name return := MonadErr.ret */
+#endif
 /*@ Extern Coq
   (semaphore_create_ic_effect : StableGlobalState -> Z -> VarGlobalState -> Z -> VarGlobalState -> Prop)
 */

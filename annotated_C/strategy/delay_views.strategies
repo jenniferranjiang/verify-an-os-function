@@ -4,11 +4,11 @@
 id : 1
 priority : core(2)
 left : store_delay_info(field_addr(?delay, Delay, link), ?info) at 0
-right : store(field_addr(?base, Delay, task), PTR(struct TaskDescriptor), ?value) at 1
+right : store(field_addr(?base, Delay, task), PTR, ?value) at 1
 check : infer(base == delay);
         infer(addr_aligned(delay, ALIGN_SIZE()));
 action : left_erase(0);
-         left_add(store(field_addr(delay, Delay, task), PTR(struct TaskDescriptor), info.tdTaskPtr));
+         left_add(store(field_addr(delay, Delay, task), PTR, info.tdTaskPtr));
          left_add(store(field_addr(delay, Delay, ticks), U32, info.tdTicks));
          left_add(store(field_addr(delay, Delay, status), U8, info.tdStatus));
          left_add(CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))));
@@ -16,11 +16,11 @@ action : left_erase(0);
 id : 2
 priority : core(2)
 left : store_delay_info(field_addr(?delay, Delay, link), ?info) at 0
-right : undef_data_at(field_addr(?base, Delay, task), PTR(struct TaskDescriptor)) at 1
+right : undef_data_at(field_addr(?base, Delay, task), PTR) at 1
 check : infer(base == delay);
         infer(addr_aligned(delay, ALIGN_SIZE()));
 action : left_erase(0);
-         left_add(store(field_addr(delay, Delay, task), PTR(struct TaskDescriptor), info.tdTaskPtr));
+         left_add(store(field_addr(delay, Delay, task), PTR, info.tdTaskPtr));
          left_add(store(field_addr(delay, Delay, ticks), U32, info.tdTicks));
          left_add(store(field_addr(delay, Delay, status), U8, info.tdStatus));
          left_add(CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))));
@@ -32,7 +32,7 @@ right : store(field_addr(?base, Delay, ticks), U32, ?value) at 1
 check : infer(base == delay);
         infer(addr_aligned(delay, ALIGN_SIZE()));
 action : left_erase(0);
-         left_add(store(field_addr(delay, Delay, task), PTR(struct TaskDescriptor), info.tdTaskPtr));
+         left_add(store(field_addr(delay, Delay, task), PTR, info.tdTaskPtr));
          left_add(store(field_addr(delay, Delay, ticks), U32, info.tdTicks));
          left_add(store(field_addr(delay, Delay, status), U8, info.tdStatus));
          left_add(CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))));
@@ -44,7 +44,7 @@ right : undef_data_at(field_addr(?base, Delay, ticks), U32) at 1
 check : infer(base == delay);
         infer(addr_aligned(delay, ALIGN_SIZE()));
 action : left_erase(0);
-         left_add(store(field_addr(delay, Delay, task), PTR(struct TaskDescriptor), info.tdTaskPtr));
+         left_add(store(field_addr(delay, Delay, task), PTR, info.tdTaskPtr));
          left_add(store(field_addr(delay, Delay, ticks), U32, info.tdTicks));
          left_add(store(field_addr(delay, Delay, status), U8, info.tdStatus));
          left_add(CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))));
@@ -56,7 +56,7 @@ right : store(field_addr(?base, Delay, status), U8, ?value) at 1
 check : infer(base == delay);
         infer(addr_aligned(delay, ALIGN_SIZE()));
 action : left_erase(0);
-         left_add(store(field_addr(delay, Delay, task), PTR(struct TaskDescriptor), info.tdTaskPtr));
+         left_add(store(field_addr(delay, Delay, task), PTR, info.tdTaskPtr));
          left_add(store(field_addr(delay, Delay, ticks), U32, info.tdTicks));
          left_add(store(field_addr(delay, Delay, status), U8, info.tdStatus));
          left_add(CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))));
@@ -68,7 +68,7 @@ right : undef_data_at(field_addr(?base, Delay, status), U8) at 1
 check : infer(base == delay);
         infer(addr_aligned(delay, ALIGN_SIZE()));
 action : left_erase(0);
-         left_add(store(field_addr(delay, Delay, task), PTR(struct TaskDescriptor), info.tdTaskPtr));
+         left_add(store(field_addr(delay, Delay, task), PTR, info.tdTaskPtr));
          left_add(store(field_addr(delay, Delay, ticks), U32, info.tdTicks));
          left_add(store(field_addr(delay, Delay, status), U8, info.tdStatus));
          left_add(CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))));
@@ -87,7 +87,7 @@ action : left_erase(0);
 id : 8
 priority : core(2)
 left : store_dll{TaskDelayAbs}(store_delay_info(), ?head, ?nodes) at 0
-right : store(field_addr(?base, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?value) at 1
+right : store(field_addr(?base, SysDoubleLinklistNode, node_next), PTR, ?value) at 1
 check : infer(base == head);
 action : left_erase(0);
          right_erase(1);
@@ -100,7 +100,7 @@ action : left_erase(0);
 id : 9
 priority : post(2)
 left : store_delay_dll_frame(?head, ?prefix, Build_DL_Node{TaskDelayAbs}(?old_info, field_addr(?delay, Delay, link)), ?suffix) at 0
-       store(field_addr(delay, Delay, task), PTR(struct TaskDescriptor), ?task) at 1
+       store(field_addr(delay, Delay, task), PTR, ?task) at 1
        store(field_addr(delay, Delay, ticks), U32, ?ticks) at 2
        store(field_addr(delay, Delay, status), U8, 0) at 3
        CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))) at 4
@@ -117,7 +117,7 @@ action : left_erase(0);
 // Calls may require canonical payloads while the current operation still has raw cells.
 id : 10
 priority : core(2)
-left : store(field_addr(?delay, Delay, task), PTR(struct TaskDescriptor), ?task) at 0
+left : store(field_addr(?delay, Delay, task), PTR, ?task) at 0
        store(field_addr(delay, Delay, ticks), U32, ?ticks) at 1
        store(field_addr(delay, Delay, status), U8, ?status) at 2
        CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))) at 3
@@ -137,7 +137,7 @@ action : left_erase(0);
 // Null is a genuine one-slot specialization of the unified Delay interface.
 id : 11
 priority : core(1)
-left : store(field_addr(field_addr(?task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR(struct Delay), 0) at 0
+left : store(field_addr(field_addr(?task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR, 0) at 0
 right : store_ktask_unset_delay_pre(task, vDelayNull()) at 1
 action : left_erase(0);
          right_erase(1);
@@ -146,13 +146,13 @@ id : 12
 priority : post(1)
 left : store_ktask_unset_delay_post(?task, vDelayNull()) at 0
 action : left_erase(0);
-         left_add(store(field_addr(field_addr(task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR(struct Delay), 0));
+         left_add(store(field_addr(field_addr(task, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR, 0));
 
 // Fast C writes may bypass post; restore only when a DLL interface is demanded.
 id : 13
 priority : core(3)
 left : store_delay_dll_frame(?head, ?prefix, Build_DL_Node{TaskDelayAbs}(?old_info, field_addr(?delay, Delay, link)), ?suffix) at 0
-       store(field_addr(delay, Delay, task), PTR(struct TaskDescriptor), ?task) at 1
+       store(field_addr(delay, Delay, task), PTR, ?task) at 1
        store(field_addr(delay, Delay, ticks), U32, ?ticks) at 2
        store(field_addr(delay, Delay, status), U8, 0) at 3
        CharArray::full(delay + 9, 3, cons{Z}(0, cons{Z}(0, cons{Z}(0, nil{Z})))) at 4
@@ -205,7 +205,7 @@ id : 17
 priority : core(2)
 left : task_fields(?sg, ?st) at 0
        task_desc_map(os_tasks(st), ?task) == Some{TaskDescriptorAbs}(?desc) at 1
-right : store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR(struct Delay), ?value) at 2
+right : store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR, ?value) at 2
 check : infer(q == task);
 action : left_erase(0);
          right_erase(2);
@@ -216,7 +216,7 @@ action : left_erase(0);
 id : 18
 priority : core(2)
 left : ktask_set_delay_task_frame(?sg, ?st, ?task, ?desc) at 0
-       store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR(struct Delay), ?value) at 1
+       store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR, ?value) at 1
        task_desc_map(os_tasks(st), task) == Some{TaskDescriptorAbs}(desc) at 2
 right : task_fields(sg, st) at 3
 check : infer(q == task);
@@ -228,7 +228,7 @@ action : left_erase(0);
 id : 19
 priority : post(2)
 left : ktask_set_delay_task_frame(?sg, ?st, ?task, ?desc) at 0
-       store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR(struct Delay), ?value) at 1
+       store(field_addr(field_addr(?q, TaskDescriptor, task_dync_sched_member), TaskDyncSchedMember, delay), PTR, ?value) at 1
        task_desc_map(os_tasks(st), task) == Some{TaskDescriptorAbs}(desc) at 2
 check : infer(q == task);
         infer(value == tdDelay(desc));

@@ -1,4 +1,5 @@
 Require Export CRTOS_Verify.lib.common.CrtosConstants.
+Require Export CRTOS_Verify.lib.delay.KTaskDelay.
 Require Import Coq.ZArith.ZArith Coq.Lists.List Coq.Strings.String.
 From SimpleC.SL Require Import Mem CNotation.
 Require Export CRTOS_Verify.lib.task.KTaskWakeup.
@@ -7,12 +8,7 @@ Import ListNotations KTaskCNotation.
 Local Open Scope Z_scope.
 Local Open Scope string_scope.
 
-(** 从 VRTOS KTaskSetDelay 的纯语义移植；适配当前全局状态，保持 dataqueue。未导入其 C 证明。 *)
-Definition delay_list_window
-    (now : Z) (nodes : list (DL_Node TaskDelayAbs)) : Prop :=
-  tick_window now
-    (map (fun node => (getData node).(tdTicks)) nodes).
-
+(** 从 crtosverify/task KTaskSetDelay 的纯语义移植；适配当前全局状态，保持 dataqueue。未导入其 C 证明。 *)
 (**
   在第一个满足 C 半区间比较且不相等的节点前插入，否则继续或尾插。
   相等 deadline 的旧节点仍在新节点之前，精确对应 continue 分支。

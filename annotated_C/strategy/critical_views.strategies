@@ -5,7 +5,7 @@ id : 1
 priority : core(2)
 left : InsideCritical(?sg, ?st) at 0
        os_inv(sg, st) at 1
-right : store(field_addr(?assign, Assign, os_running_task), PTR(struct TaskDescriptor), ?value) at 2
+right : store(field_addr(?assign, Assign, os_running_task), PTR, ?value) at 2
 check : infer(assign == Assign);
 action : left_erase(1);
          right_erase(2);
@@ -16,7 +16,7 @@ id : 2
 priority : post(2)
 left : InsideCritical(?sg, ?st) at 0
        get_ktask_descriptor_frame(sg, st) at 1
-       store(field_addr(?assign, Assign, os_running_task), PTR(struct TaskDescriptor), ?value) at 2
+       store(field_addr(?assign, Assign, os_running_task), PTR, ?value) at 2
 check : infer(assign == Assign);
         infer(value == st.os_assign.assignRunningTask);
 action : left_erase(1);

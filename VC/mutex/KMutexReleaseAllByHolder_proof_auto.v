@@ -1,0 +1,166 @@
+From SimpleC.Verification Require Import VCPrelude.
+From CRTOS_Verify.VC.mutex Require Import KMutexReleaseAllByHolder_goal.
+Require Import CRTOS_Verify.lib.common.CrtosConstants.
+Require Import Coq.ZArith.ZArith Coq.Lists.List.
+From SimpleC.SL Require Import Mem.
+Require Import CRTOS_Verify.lib.mutex.KMutexDelete.
+Import IDNode DLL Monad MonadNotation.
+Local Open Scope monad.
+Require Import CRTOS_Verify.lib.mutex.KMutexReleaseAllByHolder.
+Require Import CRTOS_Verify.lib.mutex.MutexRuntime.
+Require Import CRTOS_Verify.VC.mutex.KMutexReleaseAllByHolder_lib.
+Local Open Scope sac.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_1_nonnull_ic : KMutexReleaseAllByHolder_safety_wit_1_nonnull_ic.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_2_null : KMutexReleaseAllByHolder_safety_wit_2_null.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_3_nonnull_ic : KMutexReleaseAllByHolder_safety_wit_3_nonnull_ic.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_4_null : KMutexReleaseAllByHolder_safety_wit_4_null.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_5_nonnull_ic : KMutexReleaseAllByHolder_safety_wit_5_nonnull_ic.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_6_null : KMutexReleaseAllByHolder_safety_wit_6_null.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_7_nonnull_ic : KMutexReleaseAllByHolder_safety_wit_7_nonnull_ic.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_8_null : KMutexReleaseAllByHolder_safety_wit_8_null.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_9_nonnull_ic : KMutexReleaseAllByHolder_safety_wit_9_nonnull_ic.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_10_null : KMutexReleaseAllByHolder_safety_wit_10_null.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_11_live : KMutexReleaseAllByHolder_safety_wit_11_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_12_live : KMutexReleaseAllByHolder_safety_wit_12_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_13_live : KMutexReleaseAllByHolder_safety_wit_13_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_14_live : KMutexReleaseAllByHolder_safety_wit_14_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_15_live : KMutexReleaseAllByHolder_safety_wit_15_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_safety_wit_16_live : KMutexReleaseAllByHolder_safety_wit_16_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_return_wit_1_null : KMutexReleaseAllByHolder_return_wit_1_null.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_1_nonnull_ic : KMutexReleaseAllByHolder_partial_solve_wit_1_nonnull_ic.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_2_live : KMutexReleaseAllByHolder_partial_solve_wit_2_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_3_live : KMutexReleaseAllByHolder_partial_solve_wit_3_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_4_live : KMutexReleaseAllByHolder_partial_solve_wit_4_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_5_live : KMutexReleaseAllByHolder_partial_solve_wit_5_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_6_live : KMutexReleaseAllByHolder_partial_solve_wit_6_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_7_live : KMutexReleaseAllByHolder_partial_solve_wit_7_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_8_live : KMutexReleaseAllByHolder_partial_solve_wit_8_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_9_live : KMutexReleaseAllByHolder_partial_solve_wit_9_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_10_live : KMutexReleaseAllByHolder_partial_solve_wit_10_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_11_live : KMutexReleaseAllByHolder_partial_solve_wit_11_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_12_live : KMutexReleaseAllByHolder_partial_solve_wit_12_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_13_live : KMutexReleaseAllByHolder_partial_solve_wit_13_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_14_live : KMutexReleaseAllByHolder_partial_solve_wit_14_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_15_live : KMutexReleaseAllByHolder_partial_solve_wit_15_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_16_live : KMutexReleaseAllByHolder_partial_solve_wit_16_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_17_live : KMutexReleaseAllByHolder_partial_solve_wit_17_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_18_live : KMutexReleaseAllByHolder_partial_solve_wit_18_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_19_live : KMutexReleaseAllByHolder_partial_solve_wit_19_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_20_live : KMutexReleaseAllByHolder_partial_solve_wit_20_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_21_live : KMutexReleaseAllByHolder_partial_solve_wit_21_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_22_live : KMutexReleaseAllByHolder_partial_solve_wit_22_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_23_live : KMutexReleaseAllByHolder_partial_solve_wit_23_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_24_live : KMutexReleaseAllByHolder_partial_solve_wit_24_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_25_live : KMutexReleaseAllByHolder_partial_solve_wit_25_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_26_live : KMutexReleaseAllByHolder_partial_solve_wit_26_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_27_live : KMutexReleaseAllByHolder_partial_solve_wit_27_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_partial_solve_wit_28_live : KMutexReleaseAllByHolder_partial_solve_wit_28_live.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_which_implies_wit_3 : KMutexReleaseAllByHolder_which_implies_wit_3.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_which_implies_wit_6 : KMutexReleaseAllByHolder_which_implies_wit_6.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_which_implies_wit_12 : KMutexReleaseAllByHolder_which_implies_wit_12.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_which_implies_wit_15 : KMutexReleaseAllByHolder_which_implies_wit_15.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_which_implies_wit_19 : KMutexReleaseAllByHolder_which_implies_wit_19.
+Proof. Admitted.
+
+Lemma proof_of_KMutexReleaseAllByHolder_which_implies_wit_22 : KMutexReleaseAllByHolder_which_implies_wit_22.
+Proof. Admitted.
+

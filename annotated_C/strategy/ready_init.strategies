@@ -12,8 +12,8 @@ action : left_erase(0); right_erase(1);
 id : 2
 priority : core(2)
 left : store_os_assign_ready_vector_init_frontier(?p, ?i) at 0
-right : undef_data_at(field_addr(?q, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode)) at 1
-        undef_data_at(field_addr(q, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode)) at 2
+right : undef_data_at(field_addr(?q, SysDoubleLinklistNode, node_prev), PTR) at 1
+        undef_data_at(field_addr(q, SysDoubleLinklistNode, node_next), PTR) at 2
 check : infer(p != 0); infer(i < 32);
         infer(q == field_addr(p, OsAssignReadyVector, priority_ready_vector) + i * sizeof(struct SysDoubleLinklistNode));
 action : left_erase(0); right_erase(1); right_erase(2);

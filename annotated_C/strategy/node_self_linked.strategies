@@ -4,46 +4,46 @@
 id : 1
 priority : core(1)
 left : store_node_self_linked(?p) at 0
-right : store(field_addr(?q, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), ?v) at 1
+right : store(field_addr(?q, SysDoubleLinklistNode, node_prev), PTR, ?v) at 1
 check : infer(q == p);
 action : left_erase(0);
          right_erase(1);
-         left_add(store(field_addr(p, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), p));
+         left_add(store(field_addr(p, SysDoubleLinklistNode, node_next), PTR, p));
          right_add(v == p);
 
 id : 2
 priority : core(1)
 left : store_node_self_linked(?p) at 0
-right : store(field_addr(?q, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?v) at 1
+right : store(field_addr(?q, SysDoubleLinklistNode, node_next), PTR, ?v) at 1
 check : infer(q == p);
 action : left_erase(0);
          right_erase(1);
-         left_add(store(field_addr(p, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), p));
+         left_add(store(field_addr(p, SysDoubleLinklistNode, node_prev), PTR, p));
          right_add(v == p);
 
 id : 3
 priority : core(1)
 left : store_node_self_linked(?p) at 0
-right : undef_data_at(field_addr(?q, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode)) at 1
+right : undef_data_at(field_addr(?q, SysDoubleLinklistNode, node_prev), PTR) at 1
 check : infer(q == p);
 action : left_erase(0);
          right_erase(1);
-         left_add(store(field_addr(p, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), p));
+         left_add(store(field_addr(p, SysDoubleLinklistNode, node_next), PTR, p));
 
 id : 4
 priority : core(1)
 left : store_node_self_linked(?p) at 0
-right : undef_data_at(field_addr(?q, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode)) at 1
+right : undef_data_at(field_addr(?q, SysDoubleLinklistNode, node_next), PTR) at 1
 check : infer(q == p);
 action : left_erase(0);
          right_erase(1);
-         left_add(store(field_addr(p, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), p));
+         left_add(store(field_addr(p, SysDoubleLinklistNode, node_prev), PTR, p));
 
 // 仅两个槽都恢复自环时折叠；等价的 C 别名由 infer 单独验证。
 id : 5
 priority : post(1)
-left : store(field_addr(?p, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), ?x) at 0
-       store(field_addr(?q, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?y) at 1
+left : store(field_addr(?p, SysDoubleLinklistNode, node_prev), PTR, ?x) at 0
+       store(field_addr(?q, SysDoubleLinklistNode, node_next), PTR, ?y) at 1
 check : infer(q == p);
         infer(x == p);
         infer(y == p);
@@ -54,8 +54,8 @@ action : left_erase(0);
 // 原始槽的快速读写路径不保证运行 post；按接口目标完成同一个折叠。
 id : 6
 priority : core(2)
-left : store(field_addr(?p, SysDoubleLinklistNode, node_prev), PTR(struct SysDoubleLinklistNode), ?x) at 0
-       store(field_addr(?q, SysDoubleLinklistNode, node_next), PTR(struct SysDoubleLinklistNode), ?y) at 1
+left : store(field_addr(?p, SysDoubleLinklistNode, node_prev), PTR, ?x) at 0
+       store(field_addr(?q, SysDoubleLinklistNode, node_next), PTR, ?y) at 1
 right : store_node_self_linked(?r) at 2
 check : infer(p == r);
         infer(q == r);

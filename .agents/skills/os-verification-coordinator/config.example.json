@@ -1,8 +1,12 @@
 {
+  "qcp_root": "",
+  "source_root": "",
+  "coq_bin": "",
+  "symexec_bin": "",
+  "annotated_c_dir": "",
   "source_processing": "",
   "trust_base": ".agents/trustbase.md",
   "review_whitelist": "",
-  "annotated_c_dir": "",
   "references": {
     "vrtos": "",
     "crtos_verify": "",

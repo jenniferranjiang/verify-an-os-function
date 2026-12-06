@@ -1,21 +1,6 @@
-Require Import Coq.ZArith.ZArith.
-Require Import Coq.Bool.Bool.
-Require Import Coq.Strings.String.
-Require Import Coq.Strings.Ascii.
-Require Import Coq.Lists.List.
-Require Import Coq.Classes.RelationClasses.
-Require Import Coq.Classes.Morphisms.
-Require Import Coq.micromega.Psatz.
-Require Import Coq.Sorting.Permutation.
-From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap.
-Require Import SetsClass.SetsClass. Import SetsNotation.
-From SimpleC.SL Require Import Mem SeparationLogic.
-Require Import CRTOS_Verify.VC.mutex.KMutexCreate_goal.
-Require Import Logic.LogicGenerator.demo932.Interface.
-Local Open Scope Z_scope.
-Local Open Scope sets.
-Local Open Scope string_scope.
-Local Open Scope list.
+From SimpleC.Verification Require Import VCPrelude.
+From CRTOS_Verify.VC.mutex Require Import KMutexCreate_goal.
+Require Import CRTOS_Verify.lib.common.CrtosConstants.
 Require Import CRTOS_Verify.lib.mutex.KMutexCreate.
 Require Import CRTOS_Verify.lib.list.DoubleLinkListSpec.
 Require Import CRTOS_Verify.lib.task.KTaskWakeup.
@@ -25,4 +10,13 @@ From MonadLib.MonadErr
 Import Monad MonadNotation.
 Local Open Scope monad.
 Local Open Scope sac.
+
+Lemma proof_of_KMutexCreate_return_wit_1 : KMutexCreate_return_wit_1.
+Proof. Admitted.
+
+Lemma proof_of_KMutexCreate_return_wit_2 : KMutexCreate_return_wit_2.
+Proof. Admitted.
+
+Lemma proof_of_KMutexCreate_partial_solve_wit_1 : KMutexCreate_partial_solve_wit_1.
+Proof. Admitted.
 

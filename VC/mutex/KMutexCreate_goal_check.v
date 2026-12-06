@@ -1,4 +1,4 @@
-Require Import CRTOS_Verify.VC.mutex.KMutexCreate_goal CRTOS_Verify.VC.mutex.KMutexCreate_proof_auto CRTOS_Verify.VC.mutex.KMutexCreate_proof_manual.
+From CRTOS_Verify.VC.mutex Require Import KMutexCreate_goal KMutexCreate_proof_auto KMutexCreate_proof_manual.
 
 Module VC_Correctness : VC_Correct.
   Include KMutexCreate_proof_auto.

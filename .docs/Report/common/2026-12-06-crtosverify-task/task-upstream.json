@@ -1,0 +1,104 @@
+{
+  "repository": "https://gitee.com/ProgramVerification/crtosverify",
+  "branch": "task",
+  "commit": "ef082d8617e0aa6f148cd0d65b6c0147aee02bea",
+  "mode": "adapted-source",
+  "preserved_interfaces": [
+    "LittleEndian and TB-LOCK task_atomic_cmd",
+    "numeric task bitmap and event field projections",
+    "local IPC list states and dataqueue/semaphore association",
+    "local task state and invariant module paths"
+  ],
+  "files": [
+    {
+      "local": "lib/task/KTaskPure.v",
+      "upstream": "lib/common/KTaskPure.v",
+      "upstream_sha256": "16d85641fb043ade9c7933a197b1cdaad9ec22de18020372c552a44207bfd68b",
+      "local_sha256": "a2c02af0608b20759fa1f0526d598d768f9b62e545671166a26b84c67dabe9ec"
+    },
+    {
+      "local": "lib/task/TaskStatus.v",
+      "upstream": "lib/common/TaskStatus.v",
+      "upstream_sha256": "b96f42c6de150902eac12c1b56bfd679bf1dbacf6db603fa34e2f3f5041ff02a",
+      "local_sha256": "b96f42c6de150902eac12c1b56bfd679bf1dbacf6db603fa34e2f3f5041ff02a"
+    },
+    {
+      "local": "lib/task/TaskStatusMemory.v",
+      "upstream": "lib/common/TaskStatusMemory.v",
+      "upstream_sha256": "a58f5b25ea07e05704e807ef1015ae3b457927020a5be6de36b88d2df42ed4a0",
+      "local_sha256": "525247ffdc574700624a512b41ab12e2a8c9044e0f01c624fdc0def9777e8b74"
+    },
+    {
+      "local": "lib/task/KTaskSchedMember.v",
+      "upstream": "lib/assign/KTaskSchedMember.v",
+      "upstream_sha256": "f7fdb0f292634018663dbb6c28a5cdfc9556428e472c4ee750587df00380cdd0",
+      "local_sha256": "382b46f07664967b0b88168ec8a614e268a0ea1030c599fa13991ad0a408e7ba"
+    },
+    {
+      "local": "lib/task/KTaskDescriptor.v",
+      "upstream": "lib/common/KTaskDescriptor.v",
+      "upstream_sha256": "8423ac805739a5c12391ed3d8d9c18b3c09f5dc31138024fec53e2a7ea1fc31f",
+      "local_sha256": "c2d8c44c16d80b5e5e03d2488e726cbd358a306ae04d12d04a27d33271462e62"
+    },
+    {
+      "local": "lib/task/KTaskParseInfo.v",
+      "upstream": "lib/task/KTaskParseInfo.v",
+      "upstream_sha256": "85a37f2c83284e6ca9e232a2736ddd2e1dab675d172810162225f16fd51d46ea",
+      "local_sha256": "85a37f2c83284e6ca9e232a2736ddd2e1dab675d172810162225f16fd51d46ea"
+    },
+    {
+      "local": "lib/task/KTaskStackSetup.v",
+      "upstream": "lib/task/KTaskStackSetup.v",
+      "upstream_sha256": "71efda90660f8c0b76fd780599c08b26b2f757a4b0fb071b7bf1293e4a3c263d",
+      "local_sha256": "7acf700b7cbd38e81594e1199128d51e0c79c8461d70943ef491951817557727"
+    },
+    {
+      "local": "lib/task/KTaskStackSetupProofAux.v",
+      "upstream": "lib/task/KTaskStackSetupProofAux.v",
+      "upstream_sha256": "9a3813919926fc0271ed7db6cf5e583542a5b51bea2633573b22ab0374549806",
+      "local_sha256": "627f2ada545f104454e6dcd7c0627bb2021a58a00f605b110a6f5d254ee1141f"
+    },
+    {
+      "local": "lib/common/CrtosGlobState.v",
+      "upstream": "lib/common/CrtosGlobState.v",
+      "upstream_sha256": "08e807e7b86d3b07f28269ef8e9925553af30731b1a4f73ece874defde4359e0",
+      "local_sha256": "627fa9c1b2e5f65ea6e875300db906269822da9c1a666c83cb9de01b5e60a094"
+    },
+    {
+      "local": "lib/common/CrtosRules.v",
+      "upstream": "lib/common/CrtosRules.v",
+      "upstream_sha256": "626cdd59083e5fad476f488e3c6c815f54b665bdcf305be51396f2bafb1f67a2",
+      "local_sha256": "8e44e020ab4cf832b429e521f930571401a30b2fe960f81a5100e5e141a0b858"
+    },
+    {
+      "local": "lib/common/CrtosInv.v",
+      "upstream": "lib/common/CrtosInv.v",
+      "upstream_sha256": "7988de91d9dd89746fcd7dac39f895c3318ef3482f678674c00899b92cb3c0b9",
+      "local_sha256": "6de2dbac3ca8741e29eb9e7ff3b379115a589930350ebd3ed0377350e4b5088d"
+    },
+    {
+      "local": "lib/common/CrtosHeap.v",
+      "upstream": "lib/common/CrtosHeap.v",
+      "upstream_sha256": "c1c55d1c85acfdec4b77fc5b72fc673aa37cbe05bd4415f596907487fc832edf",
+      "local_sha256": "78d4122d9b861312f4d60c801698daa16af618dc9d84503929b787cfeec57bef"
+    },
+    {
+      "local": "lib/delay/KTaskDelay.v",
+      "upstream": "lib/common/KTaskDelay.v",
+      "upstream_sha256": "2ea320ced6f385616edfbda0e95b7183893e58565d2344a055b3ecfe25f18dd6",
+      "local_sha256": "15579e7bc9dbe02851bdae7d57fa7f15bb8ba26ffda052db1810c80a554c43d1"
+    },
+    {
+      "local": "lib/delay/DelayState.v",
+      "upstream": "lib/common/CrtosInv.v",
+      "upstream_sha256": "7988de91d9dd89746fcd7dac39f895c3318ef3482f678674c00899b92cb3c0b9",
+      "local_sha256": "cf7e1da96a6898b62b4484f4a6eed64e4920bd591924051a0755d24423eb90a3"
+    },
+    {
+      "local": "lib/delay/DelayInv.v",
+      "upstream": "lib/common/CrtosInv.v",
+      "upstream_sha256": "7988de91d9dd89746fcd7dac39f895c3318ef3482f678674c00899b92cb3c0b9",
+      "local_sha256": "592cb7b47a0e59371e60f3e4e5a0ce2f19a3d7978cb0c8745dffd29ed8fe8d35"
+    }
+  ]
+}

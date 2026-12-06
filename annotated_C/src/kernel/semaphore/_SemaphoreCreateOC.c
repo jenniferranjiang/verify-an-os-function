@@ -348,11 +348,10 @@ CriticalAreaUnLock(lock);
 
     DoubleLinkListInsertNodeAfter(&k_sem_list, &sem->link)
 
-/*@ where (dispatch_case)
+/*@ where (dispatch_case) {A = SemaphoreAbs}
               storeA = store_semaphore(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map)),
               nodes = map(semaphore_link_node, st_lock.os_semaphores),
-              a = semaphore_created(sem, id, val), head = &k_sem_list;
-              A = SemaphoreAbs */
+              a = semaphore_created(sem, id, val), head = &k_sem_list */
 ;
     /* Restore the complete invariant for the newly published abstract object. */
 

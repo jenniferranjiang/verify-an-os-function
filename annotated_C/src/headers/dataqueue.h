@@ -35,10 +35,19 @@ typedef struct DataQueue {
   (CharArray::full : Z -> Z -> list Z -> Assertion)
   (repeat_Z : {A} -> A -> Z -> list A)
 */
+#ifndef CRTOS_PRINTING_PROGRAM
+#define CRTOS_PRINTING_PROGRAM
 /*@ Printing Coq Name program := MonadErr.M */
 /*@ Printing Strategy Name program := MonadErr.M */
+#endif
+#ifndef CRTOS_PRINTING_SAFEEXEC
+#define CRTOS_PRINTING_SAFEEXEC
 /*@ Printing Coq Name safeExec := monadesafe_lib.safeExec */
+#endif
+#ifndef CRTOS_PRINTING_RETURN
+#define CRTOS_PRINTING_RETURN
 /*@ Printing Coq Name return := MonadErr.ret */
+#endif
 #ifndef CRTOS_DATAQUEUE_COQ_OPTION
 #define CRTOS_DATAQUEUE_COQ_OPTION
 /*@ Extern Coq
