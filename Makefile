@@ -130,15 +130,9 @@ pendlist_code_name = \
 	pendlist/LinklistSuspendSemaphore
 
 semaphore_code_name = \
-	semaphore/KSemaphoreCreateIC \
 	semaphore/KSemaphoreCreate \
-	semaphore/KSemaphoreDeleteIC \
 	semaphore/KSemaphoreDelete \
-	semaphore/KSemaphoreObtainRuntime \
 	semaphore/LinklistResume \
-	semaphore/LinklistResumeAll \
-	semaphore/LinklistResumeSemaphore \
-	semaphore/SemaphoreAbandonRuntime \
 	semaphore/SemaphoreCreateIC \
 	semaphore/SemaphoreCreate \
 	semaphore/SemaphoreDeleteIC \
@@ -169,7 +163,6 @@ VC_lib_FILES = \
 	semaphore/KSemaphoreCreate_lib.v \
 	semaphore/KSemaphoreDelete_lib.v \
 	semaphore/LinklistResume_lib.v \
-	semaphore/LinklistResumeAll_lib.v \
 	semaphore/SemaphoreCreate_lib.v \
 	semaphore/SemaphoreDelete_lib.v \
 	semaphore/SemaphoreSpecBridge.v

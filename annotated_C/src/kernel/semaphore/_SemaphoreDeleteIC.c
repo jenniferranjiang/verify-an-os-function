@@ -126,12 +126,6 @@ void _SemaphoreDelete(int32 id)
     Ensure exists after,
       semaphore_delete_general_ic_effect(id, before, after) && os_inv(sg, after)
 */
-/*@ dataqueue_ic <= general_ic
-    With (sg : StableGlobalState) (before : VarGlobalState)
-    Require semaphore_delete_unreferenced(id, before) && os_inv(sg, before)
-    Ensure exists after,
-      semaphore_delete_general_ic_effect(id, before, after) && os_inv(sg, after)
-*/
 {
     int resched = 0;
     x_base lock = 0;

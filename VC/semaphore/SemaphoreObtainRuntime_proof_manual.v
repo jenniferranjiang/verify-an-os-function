@@ -1,6 +1,7 @@
 From SimpleC.Verification Require Import VCPrelude.
 From CRTOS_Verify.VC.semaphore Require Import SemaphoreObtainRuntime_goal.
 From CRTOS_Verify.VC.semaphore Require Import SemaphoreObtainRuntime_proof_auto.
+Require Import CRTOS_Verify.lib.common.CrtosConstants.
 Require Import CRTOS_Verify.lib.id.IdModuleSpec.
 Require Import CRTOS_Verify.lib.semaphore.KSemaphoreDelete CRTOS_Verify.lib.delay.KTaskUnSetDelay.
 Require Import CRTOS_Verify.lib.list.DoubleLinkListSpec CRTOS_Verify.lib.task.TaskStatusMemory CRTOS_Verify.lib.task.KTaskParseInfo.
@@ -8,96 +9,153 @@ Import IDNode DLL.
 From MonadLib.MonadErr Require Import MonadErrBasic MonadErrHoare monadesafe_lib.
 Import Monad MonadNotation.
 Local Open Scope monad.
+Require Import CRTOS_Verify.lib.pendlist.LinklistResume.
 Require Import CRTOS_Verify.lib.semaphore.KSemaphoreAbandon.
 Require Import CRTOS_Verify.lib.semaphore.KSemaphoreObtain.
+Require Import CRTOS_Verify.lib.mutex.MutexDeleteState.
 Local Open Scope sac.
-
-(** Proof-side reduction of the QCP branch; both normal and error semantics
-    are preserved by the existing program equivalence rules. *)
-Local Lemma obtain_if_bool {S A} (b : bool) (c1 c2 : program S A) :
-  ProgramPO.equiv (IF (b = true) c1 c2) (if b then c1 else c2).
-Proof.
-  destruct b; [apply if_pure_cond_true; reflexivity |
-               apply if_pure_cond_false; discriminate].
-Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_1 : _SemaphoreObtain_entail_wit_1_1_split_goal_1.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
+  all: unfold KTICK_HALF_RANGE; lia.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_2 : _SemaphoreObtain_entail_wit_1_1_split_goal_2.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
+  all: unfold KWAIT_FOREVER; lia.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_3 : _SemaphoreObtain_entail_wit_1_1_split_goal_3.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  all: reflexivity.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_4 : _SemaphoreObtain_entail_wit_1_1_split_goal_4.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  all: unfold KWAIT_FOREVER; lia.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_1 : _SemaphoreObtain_entail_wit_1_1.
 Proof.
   aggressive_pre_process.
-  Goal_apply proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_1.
-  Goal_apply proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_2.
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_1
+      sg before X id msec PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_2
+      sg before X id msec PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_3
+      sg before X id msec PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_4
+      sg before X id msec PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_1 : _SemaphoreObtain_entail_wit_1_2_split_goal_1.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
+  all: unfold KTICK_HALF_RANGE; lia.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_2 : _SemaphoreObtain_entail_wit_1_2_split_goal_2.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
+  all: unfold KWAIT_FOREVER; lia.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_3 : _SemaphoreObtain_entail_wit_1_2_split_goal_3.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  all: reflexivity.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_4 : _SemaphoreObtain_entail_wit_1_2_split_goal_4.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  all: unfold KWAIT_FOREVER; lia.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_2 : _SemaphoreObtain_entail_wit_1_2.
 Proof.
   aggressive_pre_process.
-  Goal_apply proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_1.
-  Goal_apply proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_2.
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_1
+      sg before X id msec PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_2
+      sg before X id msec PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_3
+      sg before X id msec PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_4
+      sg before X id msec PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_1 : _SemaphoreObtain_entail_wit_1_3_split_goal_1.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  assert (Hq : 0 <= msec_pre * 100 / 1000 <= 214748365).
+  change (msec <= 2147483647) in PreH8.
+  assert (Hq : 0 <= msec * 100 / 1000 <= 214748365).
   { split; [apply Z.div_pos; lia | apply Z.div_le_upper_bound; lia]. }
-  assert (Ht : 0 <= tick_from_time_ms msec_pre <= 214748366).
-  { unfold tick_from_time_ms. destruct (Z.eq_dec (msec_pre * 100 / 1000) 0); [lia |].
-    destruct (andb (Z.leb 5 (msec_pre * 100 mod 1000)) (Z.leb (msec_pre * 100 mod 1000) 9)); lia. }
-  rewrite signed_last_nbits_eq by (try (change (-2147483648 <= retval < 2147483648)); lia).
+  assert (Ht : 0 <= tick_from_time_ms msec <= 214748366).
+  { unfold tick_from_time_ms.
+    destruct (Z.eq_dec (msec * 100 / 1000) 0); [lia|].
+    destruct (andb (Z.leb 5 (msec * 100 mod 1000))
+                   (Z.leb (msec * 100 mod 1000) 9)); lia. }
+  rewrite signed_last_nbits_eq by
+    (try (change (-2147483648 <= retval < 2147483648)); lia).
   change (retval < 2147483647). lia.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_2 : _SemaphoreObtain_entail_wit_1_3_split_goal_2.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  assert (Hq : 0 <= msec_pre * 100 / 1000 <= 214748365).
+  change (msec <= 2147483647) in PreH8.
+  assert (Hq : 0 <= msec * 100 / 1000 <= 214748365).
   { split; [apply Z.div_pos; lia | apply Z.div_le_upper_bound; lia]. }
-  assert (Ht : 0 <= tick_from_time_ms msec_pre <= 214748366).
-  { unfold tick_from_time_ms. destruct (Z.eq_dec (msec_pre * 100 / 1000) 0); [lia |].
-    destruct (andb (Z.leb 5 (msec_pre * 100 mod 1000)) (Z.leb (msec_pre * 100 mod 1000) 9)); lia. }
-  rewrite signed_last_nbits_eq by (try (change (-2147483648 <= retval < 2147483648)); lia).
-  lia.
+  assert (Ht : 0 <= tick_from_time_ms msec <= 214748366).
+  { unfold tick_from_time_ms.
+    destruct (Z.eq_dec (msec * 100 / 1000) 0); [lia|].
+    destruct (andb (Z.leb 5 (msec * 100 mod 1000))
+                   (Z.leb (msec * 100 mod 1000) 9)); lia. }
+  rewrite signed_last_nbits_eq by
+    (try (change (-2147483648 <= retval < 2147483648)); lia).
+  unfold KWAIT_FOREVER. lia.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_3 : _SemaphoreObtain_entail_wit_1_3_split_goal_3.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  assert (Hq : 0 <= msec_pre * 100 / 1000 <= 214748365).
+  change (msec <= 2147483647) in PreH8.
+  assert (Hq : 0 <= msec * 100 / 1000 <= 214748365).
   { split; [apply Z.div_pos; lia | apply Z.div_le_upper_bound; lia]. }
-  assert (Ht : 0 <= tick_from_time_ms msec_pre <= 214748366).
-  { unfold tick_from_time_ms. destruct (Z.eq_dec (msec_pre * 100 / 1000) 0); [lia |].
-    destruct (andb (Z.leb 5 (msec_pre * 100 mod 1000)) (Z.leb (msec_pre * 100 mod 1000) 9)); lia. }
-  rewrite signed_last_nbits_eq by (try (change (-2147483648 <= retval < 2147483648)); lia).
-  unfold semaphore_wait_ticks. destruct (Z.eq_dec msec_pre 0); [lia |].
-  destruct (Z.eq_dec msec_pre (-1)); lia.
+  assert (Ht : 0 <= tick_from_time_ms msec <= 214748366).
+  { unfold tick_from_time_ms.
+    destruct (Z.eq_dec (msec * 100 / 1000) 0); [lia|].
+    destruct (andb (Z.leb 5 (msec * 100 mod 1000))
+                   (Z.leb (msec * 100 mod 1000) 9)); lia. }
+  rewrite signed_last_nbits_eq by
+    (try (change (-2147483648 <= retval < 2147483648)); lia).
+  rewrite PreH1. unfold semaphore_wait_ticks.
+  destruct (Z.eq_dec msec 0); [contradiction|].
+  destruct (Z.eq_dec msec KWAIT_FOREVER); [unfold KWAIT_FOREVER in *; contradiction|reflexivity].
+Qed.
+
+Lemma proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_4 : _SemaphoreObtain_entail_wit_1_3_split_goal_4.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  all: unfold KWAIT_FOREVER; lia.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_1_3 : _SemaphoreObtain_entail_wit_1_3.
 Proof.
   aggressive_pre_process.
-  Goal_apply proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_1.
-  Goal_apply proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_2.
-  Goal_apply proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_3.
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_1
+      sg before X id msec retval PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_2
+      sg before X id msec retval PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_3
+      sg before X id msec retval PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_4
+      sg before X id msec retval PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_3_1_split_goal_1 : _SemaphoreObtain_entail_wit_3_1_split_goal_1.
@@ -115,7 +173,7 @@ Qed.
 Lemma proof_of__SemaphoreObtain_entail_wit_3_1_split_goal_spatial : _SemaphoreObtain_entail_wit_3_1_split_goal_spatial.
 Proof.
 LLM_pre_process ltac:(lia || int_auto).
-sepcon_assoc_change. cancel (InsideCritical sg_semaphore_obtain_oc held). apply derivable1_wand_elim2.
+sepcon_assoc_change. cancel (InsideCritical sg held). apply derivable1_wand_elim2.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_3_1 : _SemaphoreObtain_entail_wit_3_1.
@@ -133,34 +191,40 @@ Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_3_2_split_goal_2 : _SemaphoreObtain_entail_wit_3_2_split_goal_2.
 Proof.
-LLM_pre_process ltac:(lia || int_auto).
-dump_pre_spatial.
-unfold abs_semaphore_obtain in PreH15 at 1. rewrite obtain_if_bool in PreH15. prog_nf in PreH15.
-assert (Hv : orb (semaphore_id_invalid id_pre) (andb (Z.ltb msec_pre 0) (negb (Z.eqb msec_pre (-1)))) = false).
-{ unfold semaphore_id_invalid. apply Bool.orb_false_iff. split.
-  - apply Bool.orb_false_iff. split; apply Z.ltb_ge; lia.
-  - destruct (Z.ltb_spec msec_pre 0); simpl; [assert (msec_pre = -1) by lia; subst; reflexivity|reflexivity]. }
-rewrite Hv in PreH15.
-destruct PreH15 as [states [Hstates Hsafe]].
-unfold safe in Hsafe.
-apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
-apply (proj1 (wp_assertS _ _ states)) in Hsafe.
-destruct Hsafe as [Hentry Hsafe].
-apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
-pose proof (wp_spec (task_atomic_cmd (abs_semaphore_obtain_locked id_pre (semaphore_wait_ticks msec_pre))) states (Crtos_RTrans held) (inl (-1))) as Hstep.
-assert (Hnormal : MonadErr.nrm (task_atomic_cmd (abs_semaphore_obtain_locked id_pre (semaphore_wait_ticks msec_pre))) states (inl (-1)) (Crtos_RTrans held)).
-{ exists held, held. split; [apply (proj2 (Hstates held)); exact PreH14|]. split; [|reflexivity].
-  left. split; [|auto]. intros sm Hin Heq.
-  unfold idmanager_query, semaphore_manager in PreH4. cbn in PreH4.
-  apply id_in_ids_false_iff in PreH4. apply PreH4. rewrite <- Heq. apply in_map. exact Hin. }
-specialize (Hstep Hnormal _ Hsafe).
-exists (Crtos_RTrans held). split; [unfold LastSeen; reflexivity|exact Hstep].
+  LLM_pre_process ltac:(lia || int_auto).
+  dump_pre_spatial.
+  assert (Hvalid : ~ (semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER))).
+  { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+  unfold abs_semaphore_obtain in PreH16 at 1.
+  unfold if_else in PreH16.
+  prog_nf in PreH16.
+  apply safeExec_choice_r in PreH16.
+  apply safeExec_testst_bind in PreH16; [|intros; exact Hvalid].
+  destruct PreH16 as [states [Hstates Hsafe]].
+  unfold safe in Hsafe.
+  apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
+  apply (proj1 (wp_assertS _ _ states)) in Hsafe.
+  destruct Hsafe as [_ Hsafe].
+  apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
+  assert (Hmissing : (semaphore_lookup id).(MonadErr.nrm) held None held).
+  { cbn [semaphore_lookup get MonadErr.nrm]. split; [|reflexivity].
+    intros item Hin Hid.
+    unfold idmanager_query, semaphore_manager in PreH4.
+    cbn in PreH4. apply id_in_ids_false_iff in PreH4.
+    apply PreH4. rewrite <- Hid. apply in_map. exact Hin. }
+  pose proof (task_atomic_cmd_intro
+    (abs_semaphore_obtain_locked id (semaphore_wait_ticks msec))
+    states held ObtainMissing held
+    ((proj2 (Hstates held)) PreH14) PreH15
+    (semaphore_obtain_missing id (semaphore_wait_ticks msec) held Hmissing)) as Hnormal.
+  pose proof (wp_spec _ _ _ _ Hnormal _ Hsafe) as Hstep.
+  exists (Crtos_RTrans held). split; [unfold LastSeen; reflexivity|exact Hstep].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_3_2_split_goal_spatial : _SemaphoreObtain_entail_wit_3_2_split_goal_spatial.
 Proof.
 LLM_pre_process ltac:(lia || int_auto).
-sepcon_assoc_change. cancel (InsideCritical sg_semaphore_obtain_oc held). apply derivable1_wand_elim2.
+sepcon_assoc_change. cancel (InsideCritical sg held). apply derivable1_wand_elim2.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_3_2 : _SemaphoreObtain_entail_wit_3_2.
@@ -170,15 +234,27 @@ Goal_apply proof_of__SemaphoreObtain_entail_wit_3_2_split_goal_spatial.
 Goal_apply proof_of__SemaphoreObtain_entail_wit_3_2_split_goal_2.
 Qed.
 
-Lemma proof_of__SemaphoreObtain_entail_wit_4 : _SemaphoreObtain_entail_wit_4.
+Lemma proof_of__SemaphoreObtain_entail_wit_4_1 : _SemaphoreObtain_entail_wit_4_1.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  assert (Hfind : forall sm st manager ret id,
+  all: exfalso; apply PreH1; exact PreH3.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_entail_wit_4_2 : _SemaphoreObtain_entail_wit_4_2.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  all: exfalso; apply PreH1; exact PreH3.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_entail_wit_4_3 : _SemaphoreObtain_entail_wit_4_3.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  assert (Hfind : forall sm st manager ret key,
     0 < sm.(hoffset) ->
-    store_idmanager_found sm (semaphore_manager st) manager ret id |--
-    “ exists original, In original st /\ semaphore_id original = id /\
+    store_idmanager_found sm (semaphore_manager st) manager ret key |--
+    “ exists original, In original st /\ semaphore_id original = key /\
       ret = &(((semaphore_addr original)) # "Semaphore" ->ₛ "id") ”).
-  { intros sm st manager ret id Hpos.
+  { intros sm st manager ret key Hpos.
     unfold store_idmanager_found. Intros bytes prefix suffix bucket.
     dump_pre_spatial.
     destruct H as [Hrange [Hmap [Hb [Hbucket Hsplit]]]].
@@ -186,7 +262,7 @@ Proof.
     { rewrite Hbucket. apply Znth_In_Zlength.
       destruct Hb as [_ [Hlen _]]. rewrite Hlen.
       apply Z.mod_pos_bound; assumption. }
-    assert (Hnode : In (Build_IdNodeAbs id ret) bucket).
+    assert (Hnode : In (Build_IdNodeAbs key ret) bucket).
     { rewrite Hsplit. apply in_or_app. right. left. reflexivity. }
     cbn [semaphore_manager idbuckets] in Hbin.
     apply in_map_iff in Hbin. destruct Hbin as [i [Heq Hi]].
@@ -211,31 +287,31 @@ Proof.
         prop_apply_p (store_ushort_range (&(((semaphore_addr a)) # "Semaphore" ->ₛ "value")) (semaphore_value a)).
         Intros. dump_pre_spatial. tauto.
       + prop_apply_p (IH z x y py original Hin). Intros. dump_pre_spatial. assumption. }
-  assert (Hobounds : forall sg st original, In original (os_semaphores st) ->
-    os_inv sg st |-- “ semaphore_addr original <> 0 /\ 0 <= semaphore_value original <= 65535 ”).
-  { intros sg st original Hin. unfold os_inv, semaphore_inv. Intros.
+  assert (Hobounds : forall sg0 st original, In original (os_semaphores st) ->
+    os_inv sg0 st |-- “ semaphore_addr original <> 0 /\ 0 <= semaphore_value original <= 65535 ”).
+  { intros sg0 st original Hin. unfold os_inv, semaphore_inv. Intros.
     unfold store_dll. Intros h pt.
     prop_apply_p (Hbounds (pure_suspend_sched_link (task_desc_map (os_tasks st)))
-      (os_semaphores st) h (semaphore_list_head (os_semaphore_stable sg))
-      (semaphore_list_head (os_semaphore_stable sg)) pt original Hin).
+      (os_semaphores st) h (semaphore_list_head (os_semaphore_stable sg0))
+      (semaphore_list_head (os_semaphore_stable sg0)) pt original Hin).
     Intros. dump_pre_spatial. assumption. }
-  assert (Hctx : forall sg st, InsideCritical sg st |--
-    “ 0 < hoffset (semaphore_manager_stable (os_semaphore_stable sg)) ”).
-  { intros sg st. unfold InsideCritical. Intros. dump_pre_spatial.
+  assert (Hctx : forall sg0 st, InsideCritical sg0 st |--
+    “ 0 < hoffset (semaphore_manager_stable (os_semaphore_stable sg0)) ”).
+  { intros sg0 st. unfold InsideCritical. Intros. dump_pre_spatial.
     unfold os_global_context, semaphore_context in *. intuition lia. }
-  prop_apply_p (Hctx sg_semaphore_obtain_oc held). Intros_p Hpos.
-  prop_apply_p (Hfind (semaphore_manager_stable (os_semaphore_stable sg_semaphore_obtain_oc))
-    (os_semaphores held) &("k_sem_id_manager") retval id_pre Hpos).
+  prop_apply_p (Hctx sg held). Intros_p Hpos.
+  prop_apply_p (Hfind (semaphore_manager_stable (os_semaphore_stable sg))
+    (os_semaphores held) &("k_sem_id_manager") retval id Hpos).
   Intros.
   match goal with Hx : exists _, _ |- _ => destruct Hx as [original [Hin [Hid Haddr]]] end.
   sep_apply_l_atomic (store_idmanager_found_store_idmanager
-    (semaphore_manager_stable (os_semaphore_stable sg_semaphore_obtain_oc))
-    (semaphore_manager (os_semaphores held)) &("k_sem_id_manager") retval id_pre).
+    (semaphore_manager_stable (os_semaphore_stable sg))
+    (semaphore_manager (os_semaphores held)) &("k_sem_id_manager") retval id).
   sep_apply_l_atomic (derivable1_wand_elim2
-    (store_idmanager (semaphore_manager_stable (os_semaphore_stable sg_semaphore_obtain_oc))
+    (store_idmanager (semaphore_manager_stable (os_semaphore_stable sg))
       (semaphore_manager (os_semaphores held)) &("k_sem_id_manager"))
-    (os_inv sg_semaphore_obtain_oc held)).
-  prop_apply_p (Hobounds sg_semaphore_obtain_oc held original Hin). Intros.
+    (os_inv sg held)).
+  prop_apply_p (Hobounds sg held original Hin). Intros.
   Exists original. split_pure_spatial; [cancel | split_pures; dump_pre_spatial; tauto].
 Qed.
 
@@ -247,33 +323,37 @@ Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_5_split_goal_2 : _SemaphoreObtain_entail_wit_5_split_goal_2.
 Proof.
-LLM_pre_process ltac:(lia || int_auto).
-rewrite PreH3. dump_pre_spatial.
-unfold abs_semaphore_obtain in PreH22 at 1. rewrite obtain_if_bool in PreH22. prog_nf in PreH22.
-assert (Hv : orb (semaphore_id_invalid id_pre) (andb (Z.ltb msec_pre 0) (negb (Z.eqb msec_pre (-1)))) = false).
-{ unfold semaphore_id_invalid. apply Bool.orb_false_iff. split.
-  - apply Bool.orb_false_iff. split; apply Z.ltb_ge; lia.
-  - destruct (Z.ltb_spec msec_pre 0); simpl; [assert (msec_pre = -1) by lia; subst; reflexivity|reflexivity]. }
-rewrite Hv in PreH22.
-destruct PreH22 as [states [Hstates Hsafe]].
-unfold safe in Hsafe.
-apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
-apply (proj1 (wp_assertS _ _ states)) in Hsafe.
-destruct Hsafe as [Hentry Hsafe].
-apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
-pose proof (wp_spec (task_atomic_cmd (abs_semaphore_obtain_locked id_pre (semaphore_wait_ticks msec_pre))) states (Crtos_RTrans (replace_semaphores (semaphore_set_value (semaphore_addr original) (semaphore_value original-1) (os_semaphores held)) held)) (inl 0)) as Hstep.
-assert (Hnormal : MonadErr.nrm (task_atomic_cmd (abs_semaphore_obtain_locked id_pre (semaphore_wait_ticks msec_pre))) states (inl 0) (Crtos_RTrans (replace_semaphores (semaphore_set_value (semaphore_addr original) (semaphore_value original-1) (os_semaphores held)) held))).
-{ exists held, (replace_semaphores (semaphore_set_value (semaphore_addr original) (semaphore_value original-1) (os_semaphores held)) held).
-  split; [apply (proj2 (Hstates held)); exact PreH21|]. split; [|reflexivity].
-  right. exists original. split; [exact PreH15|]. split; [exact PreH16|]. left. repeat split; auto. }
-specialize (Hstep Hnormal _ Hsafe).
-exists (Crtos_RTrans (replace_semaphores (semaphore_set_value (semaphore_addr original) (semaphore_value original-1) (os_semaphores held)) held)). split; [unfold LastSeen; reflexivity|exact Hstep].
+  LLM_pre_process ltac:(lia || int_auto).
+  rewrite PreH3. dump_pre_spatial.
+  assert (Hvalid : ~ (semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER))).
+  { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+  unfold abs_semaphore_obtain in PreH23 at 1.
+  unfold if_else in PreH23.
+  prog_nf in PreH23.
+  apply safeExec_choice_r in PreH23.
+  apply safeExec_testst_bind in PreH23; [|intros; exact Hvalid].
+  destruct PreH23 as [states [Hstates Hsafe]].
+  unfold safe in Hsafe.
+  apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
+  apply (proj1 (wp_assertS _ _ states)) in Hsafe.
+  destruct Hsafe as [_ Hsafe].
+  apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
+  assert (Hlookup : (semaphore_lookup id).(MonadErr.nrm) held (Some original) held).
+  { cbn [semaphore_lookup get MonadErr.nrm]. repeat split; assumption || reflexivity. }
+  pose proof (semaphore_obtain_acquired id (semaphore_wait_ticks msec)
+    held original Hlookup PreH2) as Hlocked.
+  pose proof (task_atomic_cmd_intro
+    (abs_semaphore_obtain_locked id (semaphore_wait_ticks msec))
+    states held ObtainAcquired _
+    ((proj2 (Hstates held)) PreH21) PreH22 Hlocked) as Hnormal.
+  pose proof (wp_spec _ _ _ _ Hnormal _ Hsafe) as Hstep.
+  eexists. split; [unfold LastSeen; reflexivity|exact Hstep].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_5_split_goal_spatial : _SemaphoreObtain_entail_wit_5_split_goal_spatial.
 Proof.
 LLM_pre_process ltac:(lia || int_auto).
-sepcon_assoc_change. cancel (InsideCritical sg_semaphore_obtain_oc held). apply derivable1_wand_elim2.
+sepcon_assoc_change. cancel (InsideCritical sg held). apply derivable1_wand_elim2.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_5 : _SemaphoreObtain_entail_wit_5.
@@ -290,25 +370,32 @@ Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_6_split_goal_2 : _SemaphoreObtain_entail_wit_6_split_goal_2.
 Proof.
-LLM_pre_process ltac:(lia || int_auto).
-unfold abs_semaphore_obtain in PreH23 at 1. rewrite obtain_if_bool in PreH23. prog_nf in PreH23.
-assert (Hv : orb (semaphore_id_invalid id_pre) (andb (Z.ltb msec_pre 0) (negb (Z.eqb msec_pre (-1)))) = false).
-{ unfold semaphore_id_invalid. apply Bool.orb_false_iff. split.
-  - apply Bool.orb_false_iff. split; apply Z.ltb_ge; lia.
-  - destruct (Z.ltb_spec msec_pre 0); simpl; [assert (msec_pre = -1) by lia; subst; reflexivity|reflexivity]. }
-rewrite Hv in PreH23.
-destruct PreH23 as [states [Hstates Hsafe]].
-unfold safe in Hsafe.
-apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
-apply (proj1 (wp_assertS _ _ states)) in Hsafe.
-destruct Hsafe as [Hentry Hsafe].
-apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
-pose proof (wp_spec (task_atomic_cmd (abs_semaphore_obtain_locked id_pre (semaphore_wait_ticks msec_pre))) states (Crtos_RTrans held) (inl (-2))) as Hstep.
-assert (Hnormal : MonadErr.nrm (task_atomic_cmd (abs_semaphore_obtain_locked id_pre (semaphore_wait_ticks msec_pre))) states (inl (-2)) (Crtos_RTrans held)).
-{ exists held, held. split; [apply (proj2 (Hstates held)); exact PreH22|]. split; [|reflexivity].
-  right. exists original. repeat split; auto. right. split; [exact PreH3|]. left. repeat split; auto; lia. }
-specialize (Hstep Hnormal _ Hsafe).
-exists (Crtos_RTrans held). split; [unfold LastSeen; reflexivity|exact Hstep].
+  LLM_pre_process ltac:(lia || int_auto).
+  assert (Hvalid : ~ (semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER))).
+  { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+  unfold abs_semaphore_obtain in PreH24 at 1.
+  unfold if_else in PreH24.
+  prog_nf in PreH24.
+  apply safeExec_choice_r in PreH24.
+  apply safeExec_testst_bind in PreH24; [|intros; exact Hvalid].
+  destruct PreH24 as [states [Hstates Hsafe]].
+  unfold safe in Hsafe.
+  apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
+  apply (proj1 (wp_assertS _ _ states)) in Hsafe.
+  destruct Hsafe as [_ Hsafe].
+  apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
+  assert (Hlookup : (semaphore_lookup id).(MonadErr.nrm) held (Some original) held).
+  { cbn [semaphore_lookup get MonadErr.nrm]. repeat split; assumption || reflexivity. }
+  assert (Hlocked : (abs_semaphore_obtain_locked id (semaphore_wait_ticks msec)).(MonadErr.nrm)
+    held ObtainTimeout held).
+  { assert (Hticks : semaphore_wait_ticks msec = 0) by lia.
+    rewrite Hticks. exact (semaphore_obtain_timeout id held original Hlookup PreH3). }
+  pose proof (task_atomic_cmd_intro
+    (abs_semaphore_obtain_locked id (semaphore_wait_ticks msec))
+    states held ObtainTimeout held
+    ((proj2 (Hstates held)) PreH22) PreH23 Hlocked) as Hnormal.
+  pose proof (wp_spec _ _ _ _ Hnormal _ Hsafe) as Hstep.
+  eexists. split; [unfold LastSeen; reflexivity|exact Hstep].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_6 : _SemaphoreObtain_entail_wit_6.
@@ -317,45 +404,34 @@ aggressive_pre_process.
 Goal_apply proof_of__SemaphoreObtain_entail_wit_6_split_goal_2.
 Qed.
 
-Lemma proof_of__SemaphoreObtain_entail_wit_7_split_goal_1 : _SemaphoreObtain_entail_wit_7_split_goal_1.
-Proof. Abort.
-
-Lemma proof_of__SemaphoreObtain_entail_wit_7_split_goal_2 : _SemaphoreObtain_entail_wit_7_split_goal_2.
-Proof. Abort.
-
 Lemma proof_of__SemaphoreObtain_entail_wit_7 : _SemaphoreObtain_entail_wit_7.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  assert (Hvalid : orb (semaphore_id_invalid id_pre)
-      (andb (Z.ltb msec_pre 0) (negb (Z.eqb msec_pre (-1)))) = false).
-  { unfold semaphore_id_invalid.
-    repeat match goal with |- context [Z.ltb ?x ?y] => destruct (Z.ltb_spec x y) end;
-    repeat match goal with |- context [Z.eqb ?x ?y] => destruct (Z.eqb_spec x y) end;
-    simpl; try lia; reflexivity. }
-  assert (Hentry : semaphore_obtain_entry sg_semaphore_obtain_oc id_pre
-      (semaphore_wait_ticks msec_pre) (Crtos_RTrans before_semaphore_obtain_oc)).
-  { destruct PreH24 as [states [Hstates Hsafe]].
-    unfold LastSeen in Hstates.
-    unfold safe, abs_semaphore_obtain in Hsafe.
-    change (weakestpre (abs_semaphore_obtain sg_semaphore_obtain_oc id_pre msec_pre)
-      X_semaphore_obtain_oc states) in Hsafe.
-    unfold abs_semaphore_obtain in Hsafe.
-    rewrite obtain_if_bool in Hsafe.
-    rewrite Hvalid in Hsafe.
+  assert (Hvalid : ~ (semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER))).
+  { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+  assert (Hentry : os_inv sg held |--
+    “ forall sem0, In sem0 (os_semaphores held) ->
+        semaphore_id sem0 = id -> semaphore_value sem0 = 0 ->
+        semaphore_wait_ticks msec <> 0 ->
+        ktask_not_os_service (assignRunningTask (os_assign held)) held ”).
+  { pose proof PreH25 as Hsafe.
+    unfold abs_semaphore_obtain in Hsafe at 1.
+    unfold if_else in Hsafe.
+    prog_nf in Hsafe.
+    apply safeExec_choice_r in Hsafe.
+    apply safeExec_testst_bind in Hsafe; [|intros; exact Hvalid].
+    destruct Hsafe as [states [Hseen Hsafe]].
+    unfold safe in Hsafe.
     apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
     apply (proj1 (wp_assertS _ _ states)) in Hsafe.
-    destruct Hsafe as [Hentry _].
-    unfold semaphore_obtain_entry in Hentry |- *.
-    intros obs Hobs. apply Hentry.
-    apply (proj2 (Hstates obs)). exact Hobs. }
-  pose proof (Hentry held PreH23) as Hguard.
-  prop_apply_p Hguard. Intros_p Hg.
-  specialize (Hg original PreH17 PreH18 PreH4).
-  assert (Hnz : semaphore_wait_ticks msec_pre <> 0) by lia.
-  specialize (Hg Hnz). destruct Hg as [Ha Hfuture].
-  split_pure_spatial; [repeat progress cancel |].
-  split_pures; dump_pre_spatial; try assumption.
-  rewrite PreH10. exact Hfuture.
+    exact (proj1 Hsafe held ((proj2 (Hseen held)) PreH23) PreH24). }
+  prop_apply_p Hentry. Intros_p Hentry_here.
+  assert (Hticks : semaphore_wait_ticks msec <> 0) by lia.
+  pose proof (Hentry_here original PreH17 PreH18 PreH4 Hticks) as Hnot_service.
+  pose proof PreH24 as Hrunning.
+  destruct Hrunning as [Hnonnull [running_desc [Hlookup Hstatus]]].
+  Exists running_desc.
+  split_pure_spatial; [cancel | split_pures; dump_pre_spatial; auto].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_8 : _SemaphoreObtain_entail_wit_8.
@@ -385,7 +461,7 @@ Proof.
     st.(os_tasks).(task_desc_map) p = Some d -> task_world_wf st ->
     task_world_wf (semaphore_clear_status p d st)).
   { intros st p d   Hlookup Hwf.
-    unfold semaphore_clear_status, replace_task_desc_map; cbn.
+    unfold semaphore_clear_status, replace_task_desc_map, KOK; cbn.
     constructor; cbn.
     - intros q e Hq.
       destruct (Hmapold _ _ _ _ _ Hlookup Hq) as [e' [He' _]].
@@ -430,10 +506,10 @@ Proof.
         - apply IH; exact Hr. }
       apply Hbs; exact Hb.
   }
-  assert (Hworld : forall sg st p d,
-    st.(os_tasks).(task_desc_map) p = Some d -> os_world_wf sg st ->
-    os_world_wf sg (semaphore_clear_status p d st)).
-  { intros sg st p d Hlookup Hwf.
+  assert (Hworld : forall sg0 st p d,
+    st.(os_tasks).(task_desc_map) p = Some d -> os_world_wf sg0 st ->
+    os_world_wf sg0 (semaphore_clear_status p d st)).
+  { intros sg0 st p d Hlookup Hwf.
     assert (Hs : forall entry slot, service_slot_wf st entry slot ->
       service_slot_wf (semaphore_clear_status p d st) entry slot).
     { intros entry slot Hs. unfold service_slot_wf in *.
@@ -442,16 +518,16 @@ Proof.
       destruct (Z.eq_dec q p) as [->|Hne].
       - rewrite Hlookup in He. inversion He; subst e.
         exists (set_task_desc_exstatus d 0). constructor; simpl; try assumption.
-        unfold semaphore_clear_status, replace_task_desc_map; simpl.
+        unfold semaphore_clear_status, replace_task_desc_map, KOK; simpl.
         unfold update_task_desc_map. destruct (Z.eq_dec p p); congruence.
       - exists e. constructor; try assumption.
-        unfold semaphore_clear_status, replace_task_desc_map; simpl.
+        unfold semaphore_clear_status, replace_task_desc_map, KOK; simpl.
         unfold update_task_desc_map. destruct (Z.eq_dec q p); congruence. }
     constructor.
     - exact (os_wf_context _ _ Hwf).
     - apply Hs. exact (os_wf_recycler _ _ Hwf).
     - change (Forall (service_slot_wf (semaphore_clear_status p d st)
-        (os_idle_entry sg)) (os_idle st)).
+        (os_idle_entry sg0)) (os_idle st)).
       rewrite Forall_forall. intros sl Hsl. apply Hs.
       pose proof (os_wf_idle _ _ Hwf) as Hi. rewrite Forall_forall in Hi; auto.
     - exact (os_wf_sched_nodup _ _ Hwf).
@@ -562,24 +638,24 @@ Proof.
   { intros T p d  head vals Hl. destruct vals; cbn [store_zombie_queue]; [cancel|].
     apply Hsdllmono. intros l q. apply Hpub; exact Hl.
   }
-  assert (Hassign : forall sg st p d  ,
+  assert (Hassign : forall sg0 st p d  ,
     st.(os_tasks).(task_desc_map) p = Some d ->
-    assign_inv sg st |-- assign_inv sg (semaphore_clear_status p d st)).
-  { intros sg st p d   Hl.
+    assign_inv sg0 st |-- assign_inv sg0 (semaphore_clear_status p d st)).
+  { intros sg0 st p d   Hl.
     unfold assign_inv, semaphore_clear_status, replace_task_desc_map; cbn.
     Intros. split_pure_spatial; [cancel|].
     split_pures; dump_pre_spatial; apply Hassignwf; assumption.
   }
 
-  assert (Hdelay : forall sg st p d,
+  assert (Hdelay : forall sg0 st p d,
     task_desc_map (os_tasks st) p = Some d ->
-    delay_inv sg st |-- delay_inv sg (semaphore_clear_status p d st)).
-  { intros sg st p d Hl. unfold delay_inv. Intros_p Hw.
-    split_pure_spatial; [unfold semaphore_clear_status, replace_task_desc_map; cbn; cancel|]. split_pures; dump_pre_spatial.
+    delay_inv sg0 st |-- delay_inv sg0 (semaphore_clear_status p d st)).
+  { intros sg0 st p d Hl. unfold delay_inv. Intros_p Hw.
+    split_pure_spatial; [unfold semaphore_clear_status, replace_task_desc_map, KOK; cbn; cancel|]. split_pures; dump_pre_spatial.
     change (delay_world_wf (update_task_desc_map p (set_task_desc_exstatus d 0)
       (task_desc_map (os_tasks st))) (delay_inactive_map (os_delays st))
-      (delay_active_nodes (os_delays st))).
-    destruct Hw as [Hz Hi Ha Hsorted Hstatus]. constructor; auto.
+      (delay_active_nodes (os_delays st)) (os_tick st)).
+    destruct Hw as [Hz Hi Ha Hsorted Hstatus Hwindow]. constructor; auto.
     - intros q e He. unfold update_task_desc_map in He.
       destruct (Z.eq_dec q p) as [->|Hne].
       + inversion He; subst e. exact (Hz p d Hl).
@@ -620,39 +696,39 @@ Proof.
     |-- store_published_task p (set_task_desc_exstatus d 0)).
   { intros p d. unfold Drest, store_published_task, store_task_descriptor, set_task_desc_exstatus; cbn.
     Intros. split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; tauto. }
-  destruct PreH16 as [desc [Hlookup Hadm]].
-  assert (Hadmiss : linklist_suspend_admissible (assignRunningTask (os_assign held)) 1 held).
-  { exists desc; tauto. }
+  pose (desc := running_desc).
+  assert (Hlookup : task_desc_map (os_tasks held) (assignRunningTask (os_assign held)) = Some desc)
+    by exact PreH17.
   set (p := assignRunningTask (os_assign held)) in *.
 set (R :=
-    “ os_world_wf sg_semaphore_obtain_oc held /\ task_world_wf held ” &&
-    store_idmanager sg_semaphore_obtain_oc.(os_task_stable).(task_stable_ids)
-      held.(os_tasks).(task_idmanager_abs) sg_semaphore_obtain_oc.(os_task_stable).(task_idmanager_ptr) **
-    store_dll pure_task_link_member sg_semaphore_obtain_oc.(os_task_stable).(task_list_head)
+    “ os_world_wf sg held /\ task_world_wf held ” &&
+    store_idmanager sg.(os_task_stable).(task_stable_ids)
+      held.(os_tasks).(task_idmanager_abs) sg.(os_task_stable).(task_idmanager_ptr) **
+    store_dll pure_task_link_member sg.(os_task_stable).(task_list_head)
       (task_link_nodes held.(os_tasks).(task_ptr_list)) **
     store_map_missing_i store_published_task held.(os_tasks).(task_desc_map) p **
     Drest p desc **
     store_owned_sched_nodes held.(os_tasks).(task_desc_map) held.(os_tasks).(sched_owned_tasks) **
-    store_task_done sg_semaphore_obtain_oc.(os_task_stable).(task_done_ptr)
-      sg_semaphore_obtain_oc.(os_task_stable).(task_done_abs) **
-    tick_inv sg_semaphore_obtain_oc held **
-    delay_inv sg_semaphore_obtain_oc held **
-    assign_inv sg_semaphore_obtain_oc held **
+    store_task_done sg.(os_task_stable).(task_done_ptr)
+      sg.(os_task_stable).(task_done_abs) **
+    tick_inv sg held **
+    delay_inv sg held **
+    assign_inv sg held **
     store_prio_lookup_table **
     store_zombie_queue held.(os_tasks).(task_desc_map)
-      sg_semaphore_obtain_oc.(os_zombie_head) held.(zombie_queue) **
-    sg_semaphore_obtain_oc.(os_recycler_slot) # Int |-> held.(os_recycle).(service_id) **
-    IntArray.full sg_semaphore_obtain_oc.(os_idle_array) CORE_COUNT (map service_id held.(os_idle)) **
-    isrmanager_inv sg_semaphore_obtain_oc.(os_isr_stable) held.(os_isr) **
-    exstatus_inv sg_semaphore_obtain_oc held **
+      sg.(os_zombie_head) held.(zombie_queue) **
+    sg.(os_recycler_slot) # Int |-> held.(os_recycle).(service_id) **
+    IntArray.full sg.(os_idle_array) CORE_COUNT (map service_id held.(os_idle)) **
+    isrmanager_inv sg.(os_isr_stable) held.(os_isr) **
+    exstatus_inv sg held **
     semaphore_inv (pure_suspend_sched_link held.(os_tasks).(task_desc_map))
-      sg_semaphore_obtain_oc.(os_semaphore_stable) held.(os_semaphores) **
+      sg.(os_semaphore_stable) held.(os_semaphores) **
     mutex_inv (pure_suspend_sched_link held.(os_tasks).(task_desc_map))
-      sg_semaphore_obtain_oc.(os_mutex_stable) held.(os_mutexes) **
+      sg.(os_mutex_stable) held.(os_mutexes) **
     event_inv (pure_suspend_sched_link held.(os_tasks).(task_desc_map))
-      sg_semaphore_obtain_oc.(os_event_stable) held.(os_events) **
+      sg.(os_event_stable) held.(os_events) **
     dataqueue_inv held.(os_semaphores) held.(os_dataqueues)).
-  assert (Hcut : os_inv sg_semaphore_obtain_oc held |--
+  assert (Hcut : os_inv sg held |--
     &(p # "TaskDescriptor" ->ₛ "exstatus") # Int |-> desc.(tdExstatus) ** R).
   { unfold R, os_inv, task_inv. Intros.
     sep_apply_l_atomic (store_map_split store_published_task p desc
@@ -660,9 +736,9 @@ set (R :=
     sep_apply_l_atomic (Hdescsplit p desc).
     split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; tauto. }
   assert (Hrestore : &(p # "TaskDescriptor" ->ₛ "exstatus") # Int |-> 0 ** R
-    |-- os_inv sg_semaphore_obtain_oc (semaphore_clear_status p desc held)).
+    |-- os_inv sg (semaphore_clear_status p desc held)).
   { unfold R. Intros.
-    assert (How : os_world_wf sg_semaphore_obtain_oc (semaphore_clear_status p desc held)).
+    assert (How : os_world_wf sg (semaphore_clear_status p desc held)).
     { apply Hworld; auto; tauto. }
     assert (Htw : task_world_wf (semaphore_clear_status p desc held)).
     { apply Htaskwf; auto; tauto. }
@@ -691,45 +767,45 @@ set (R :=
       sep_apply_l_atomic (Howned (task_desc_map (os_tasks held)) p desc 
         (sched_owned_tasks (os_tasks held)) Hlookup).
 
-      sep_apply_l_atomic (Hassign sg_semaphore_obtain_oc held p desc   Hlookup).
+      sep_apply_l_atomic (Hassign sg held p desc   Hlookup).
 
       sep_apply_l_atomic (Hzombie (task_desc_map (os_tasks held)) p desc 
-        (os_zombie_head sg_semaphore_obtain_oc) (zombie_queue held) Hlookup).
+        (os_zombie_head sg) (zombie_queue held) Hlookup).
 
       assert (Hwait : forall l q, pure_suspend_sched_link (task_desc_map (os_tasks held)) l q |--
         pure_suspend_sched_link
           (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held))) l q).
       { intros; apply Hpub; exact Hlookup. }
-      sep_apply_l_atomic (Hsemmono _ _ Hwait (os_semaphore_stable sg_semaphore_obtain_oc) (os_semaphores held)).
-      sep_apply_l_atomic (Hmutexmono _ _ Hwait (os_mutex_stable sg_semaphore_obtain_oc) (os_mutexes held)).
-      sep_apply_l_atomic (Heventmono _ _ Hwait (os_event_stable sg_semaphore_obtain_oc) (os_events held)).
+      sep_apply_l_atomic (Hsemmono _ _ Hwait (os_semaphore_stable sg) (os_semaphores held)).
+      sep_apply_l_atomic (Hmutexmono _ _ Hwait (os_mutex_stable sg) (os_mutexes held)).
+      sep_apply_l_atomic (Heventmono _ _ Hwait (os_event_stable sg) (os_events held)).
 
-      sep_apply_l_atomic (Hdelay sg_semaphore_obtain_oc held p desc Hlookup).
+      sep_apply_l_atomic (Hdelay sg held p desc Hlookup).
       unfold os_inv, task_inv. cbv beta iota zeta. split_pure_spatial.
       + match goal with |- ?L |-- _ => change (L |--
-store_idmanager sg_semaphore_obtain_oc.(os_task_stable).(task_stable_ids)
+store_idmanager sg.(os_task_stable).(task_stable_ids)
     held.(os_tasks).(task_idmanager_abs)
-    sg_semaphore_obtain_oc.(os_task_stable).(task_idmanager_ptr) **
-  store_dll pure_task_link_member sg_semaphore_obtain_oc.(os_task_stable).(task_list_head)
+    sg.(os_task_stable).(task_idmanager_ptr) **
+  store_dll pure_task_link_member sg.(os_task_stable).(task_list_head)
     (task_link_nodes held.(os_tasks).(task_ptr_list)) **
   store_map store_published_task (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held))) **
   store_owned_sched_nodes (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held)))
     held.(os_tasks).(sched_owned_tasks) **
-  store_task_done sg_semaphore_obtain_oc.(os_task_stable).(task_done_ptr)
-    sg_semaphore_obtain_oc.(os_task_stable).(task_done_abs) **
-tick_inv sg_semaphore_obtain_oc held **
-  delay_inv sg_semaphore_obtain_oc (semaphore_clear_status p desc held) **
-  assign_inv sg_semaphore_obtain_oc (semaphore_clear_status p desc held) **
+  store_task_done sg.(os_task_stable).(task_done_ptr)
+    sg.(os_task_stable).(task_done_abs) **
+tick_inv sg held **
+  delay_inv sg (semaphore_clear_status p desc held) **
+  assign_inv sg (semaphore_clear_status p desc held) **
   store_prio_lookup_table **
   store_zombie_queue (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held)))
-    sg_semaphore_obtain_oc.(os_zombie_head) held.(zombie_queue) **
-  sg_semaphore_obtain_oc.(os_recycler_slot) # Int |-> held.(os_recycle).(service_id) **
-  IntArray.full sg_semaphore_obtain_oc.(os_idle_array) CORE_COUNT (map service_id held.(os_idle)) **
-  isrmanager_inv sg_semaphore_obtain_oc.(os_isr_stable) held.(os_isr) **
-  exstatus_inv sg_semaphore_obtain_oc held **
-  semaphore_inv (pure_suspend_sched_link (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held)))) sg_semaphore_obtain_oc.(os_semaphore_stable) held.(os_semaphores) **
-  mutex_inv (pure_suspend_sched_link (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held)))) sg_semaphore_obtain_oc.(os_mutex_stable) held.(os_mutexes) **
-  event_inv (pure_suspend_sched_link (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held)))) sg_semaphore_obtain_oc.(os_event_stable) held.(os_events) **
+    sg.(os_zombie_head) held.(zombie_queue) **
+  sg.(os_recycler_slot) # Int |-> held.(os_recycle).(service_id) **
+  IntArray.full sg.(os_idle_array) CORE_COUNT (map service_id held.(os_idle)) **
+  isrmanager_inv sg.(os_isr_stable) held.(os_isr) **
+  exstatus_inv sg held **
+  semaphore_inv (pure_suspend_sched_link (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held)))) sg.(os_semaphore_stable) held.(os_semaphores) **
+  mutex_inv (pure_suspend_sched_link (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held)))) sg.(os_mutex_stable) held.(os_mutexes) **
+  event_inv (pure_suspend_sched_link (update_task_desc_map p (set_task_desc_exstatus desc 0) (task_desc_map (os_tasks held)))) sg.(os_event_stable) held.(os_events) **
   dataqueue_inv held.(os_semaphores) held.(os_dataqueues)) end.
         sepcon_assoc_change; cancel.
       + split_pures; dump_pre_spatial; tauto.
@@ -737,25 +813,23 @@ tick_inv sg_semaphore_obtain_oc held **
   Exists desc.
   split_pure_spatial.
   - sep_apply_l_atomic Hcut.
-    cancel (InsideCritical sg_semaphore_obtain_oc held).
+    cancel (InsideCritical sg held).
     cancel (&(p # "TaskDescriptor" ->ₛ "exstatus") # Int |-> tdExstatus desc).
     apply_sepcon_adjoint. sep_apply_l_atomic Hrestore. cancel.
   - split_pures; dump_pre_spatial; auto.
 Qed.
+
 Lemma proof_of__SemaphoreObtain_entail_wit_9_split_goal_1 : _SemaphoreObtain_entail_wit_9_split_goal_1.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
   dump_pre_spatial.
-  unfold linklist_suspend_admissible in *.
-  destruct PreH17 as [d [Hd Hadm]].
-  rewrite <- PreH10 in Hd, Hadm.
-  rewrite PreH11 in Hd. inversion Hd; subst d.
-  exists (set_task_desc_exstatus desc 0).
-  unfold semaphore_clear_status, replace_task_desc_map; simpl.
-  split.
-  - unfold update_task_desc_map. destruct (Z.eq_dec task task); congruence.
-  - intros _. specialize (Hadm ltac:(auto)).
-    unfold ktask_not_os_service in *. simpl in *. rewrite <- PreH10. exact Hadm.
+  unfold linklist_suspend_admissible.
+  exists (set_task_desc_exstatus desc KOK). split.
+  - cbn [semaphore_clear_status replace_task_desc_map os_tasks task_desc_map].
+    unfold update_task_desc_map. destruct (Z.eq_dec task task); congruence.
+  - intros _. split.
+    + exact PreH19.
+    + left. split; [exact PreH10|right; exact PreH18].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_9_split_goal_2 : _SemaphoreObtain_entail_wit_9_split_goal_2.
@@ -766,50 +840,53 @@ Proof.
   repeat split; auto; congruence.
 Qed.
 
-Lemma proof_of__SemaphoreObtain_entail_wit_9_split_goal_3 : _SemaphoreObtain_entail_wit_9_split_goal_3.
-Proof.
-  LLM_pre_process ltac:(lia || int_auto).
-Qed.
-
 Lemma proof_of__SemaphoreObtain_entail_wit_9_split_goal_spatial : _SemaphoreObtain_entail_wit_9_split_goal_spatial.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  sep_apply_r_atomic (derivable1_wand_elim1
+  cancel (InsideCritical sg held).
+  sep_apply_l_atomic (derivable1_wand_elim1
     (store_int (&(task # "TaskDescriptor" ->ₛ "exstatus")) 0)
-    (os_inv sg_semaphore_obtain_oc (semaphore_clear_status task desc held))).
-  repeat progress cancel.
+    (os_inv sg (semaphore_clear_status task desc held))).
+  cancel.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_9 : _SemaphoreObtain_entail_wit_9.
 Proof.
   aggressive_pre_process.
-  - Goal_apply proof_of__SemaphoreObtain_entail_wit_9_split_goal_spatial.
-  - Goal_apply proof_of__SemaphoreObtain_entail_wit_9_split_goal_1.
-  - Goal_apply proof_of__SemaphoreObtain_entail_wit_9_split_goal_2.
-  - Goal_apply proof_of__SemaphoreObtain_entail_wit_9_split_goal_3.
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_9_split_goal_spatial
+      sg before X id msec held original desc wait_time task sem idnode
+      PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10 PreH11
+      PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19 PreH20 PreH21 PreH22).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_9_split_goal_1
+      sg before X id msec held original desc wait_time task sem idnode
+      PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10 PreH11
+      PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19 PreH20 PreH21 PreH22).
+  - Goal_apply (proof_of__SemaphoreObtain_entail_wit_9_split_goal_2
+      sg before X id msec held original desc wait_time task sem idnode
+      PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10 PreH11
+      PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19 PreH20 PreH21 PreH22).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_10 : _SemaphoreObtain_entail_wit_10.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  pose proof PreH2 as Hprio.
-  unfold linklist_suspend_prio, linklist_suspend_step in Hprio.
-  destruct Hprio as [[Hbad _]|[_ [_ [staged [ignored [Hs Henq]]]]]]; [tauto|].
-  assert (Hnonzero : task <> 0).
-  { unfold ktask_suspend_step in Hs. tauto. }
-  unfold linklist_semaphore_enqueue in Henq.
-  destruct Henq as [obj [sd [nodes [Hi [Ha [Hlookup [Hstat [Howned [Hins Hafter]]]]]]]]].
-  assert (Hlookupafter : task_desc_map (os_tasks after) task = Some sd).
-  { rewrite Hafter. unfold replace_sched_owned_tasks, semaphore_enqueue_state,
-      replace_semaphores. simpl. exact Hlookup. }
-  Exists sd after.
-  split_pure_spatial; [repeat progress cancel|].
-  split_pures; dump_pre_spatial; try assumption.
-  rewrite <- PreH10, <- PreH12 in PreH18.
-  exact (PreH18 desc after sd PreH11 PreH2 Hlookupafter).
+  assert (Hcleared : task_desc_map (os_tasks (semaphore_clear_status task desc held))
+      task = Some (set_task_desc_exstatus desc KOK)).
+  { cbn [semaphore_clear_status replace_task_desc_map os_tasks task_desc_map].
+    unfold update_task_desc_map. destruct (Z.eq_dec task task); congruence. }
+  pose proof (linklist_suspend_prio_running_post sem task
+    (semaphore_clear_status task desc held) after (set_task_desc_exstatus desc KOK)
+    Hcleared PreH18 PreH2) as [sd [Hlookup [Hstat [Hdelay _]]]].
+  destruct Hdelay as [Hnull|Hinactive].
+  - Right. Exists after sd. split_pure_spatial.
+    + cancel.
+    + split_pures; dump_pre_spatial; assumption.
+  - Left. Exists after sd. split_pure_spatial.
+    + cancel.
+    + split_pures; dump_pre_spatial; assumption.
 Qed.
 
-Lemma proof_of__SemaphoreObtain_entail_wit_11 : _SemaphoreObtain_entail_wit_11.
+Lemma proof_of__SemaphoreObtain_entail_wit_11_1 : _SemaphoreObtain_entail_wit_11_1.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
   assert (Hmapnew : forall (T : Z -> option TaskDescriptorAbs) p d dp q e,
@@ -882,13 +959,13 @@ Proof.
         - apply IH; exact Hr. }
       apply Hbs; exact Hb.
   }
-  assert (Hworld : forall sg st p d dp ticks,
+  assert (Hworld : forall global st p d dp ticks,
     st.(os_tasks).(task_desc_map) p = Some d ->
     d.(tdSchedMember).(tsmStat) = TSK_SUSPEND ->
     ~ In p st.(os_tasks).(sched_owned_tasks) ->
-    os_world_wf sg st ->
-    os_world_wf sg (ktask_set_delay_updated_state p ticks d dp st)).
-  { intros sg st p d dp ticks Hlookup Hstat Hnot Hwf.
+    os_world_wf global st ->
+    os_world_wf global (ktask_set_delay_updated_state p ticks d dp st)).
+  { intros global st p d dp ticks Hlookup Hstat Hnot Hwf.
     assert (Hs : forall entry slot, service_slot_wf st entry slot ->
       service_slot_wf (ktask_set_delay_updated_state p ticks d dp st) entry slot).
     { intros entry slot Hs. unfold service_slot_wf in *.
@@ -912,7 +989,7 @@ Proof.
     - exact (os_wf_context _ _ Hwf).
     - apply Hs. exact (os_wf_recycler _ _ Hwf).
     - change (Forall (service_slot_wf (ktask_set_delay_updated_state p ticks d dp st)
-        (os_idle_entry sg)) (os_idle st)).
+        (os_idle_entry global)) (os_idle st)).
       rewrite Forall_forall in *. intros sl Hsl. apply Hs.
       pose proof (os_wf_idle _ _ Hwf) as Hi. rewrite Forall_forall in Hi; auto.
     - exact (os_wf_sched_nodup _ _ Hwf).
@@ -1023,21 +1100,24 @@ Proof.
   { intros T p d dp head vals Hl. destruct vals; cbn [store_zombie_queue]; [cancel|].
     apply Hsdllmono. intros l q. apply Hpub; exact Hl.
   }
-  assert (Hassign : forall sg st p d dp ticks,
+  assert (Hassign : forall global st p d dp ticks,
     st.(os_tasks).(task_desc_map) p = Some d ->
-    assign_inv sg st |-- assign_inv sg (ktask_set_delay_updated_state p ticks d dp st)).
-  { intros sg st p d dp ticks Hl.
+    assign_inv global st |-- assign_inv global (ktask_set_delay_updated_state p ticks d dp st)).
+  { intros global st p d dp ticks Hl.
     unfold assign_inv, ktask_set_delay_updated_state, replace_delay_active_nodes,
       replace_delay_inactive_map, replace_task_desc_map; cbn.
     Intros. split_pure_spatial; [cancel|].
     split_pures; dump_pre_spatial; apply Hassignwf; assumption.
   }
   assert (Hnotowned : ~ In task (sched_owned_tasks (os_tasks suspended))).
-  { unfold linklist_suspend_prio, linklist_suspend_step in PreH17.
-    destruct PreH17 as [[Hbad _] | [_ [_ [stage [ignored [_ Hq]]]]]]; [tauto|].
-    unfold linklist_semaphore_enqueue in Hq.
-    destruct Hq as [s [d [nodes [_ [_ [_ [_ [_ [_ ->]]]]]]]]].
-    cbn [replace_sched_owned_tasks]. apply remove_In. }
+  { unfold linklist_suspend_prio, linklist_suspend_step in PreH18.
+    destruct PreH18 as [[Hbad _] |
+      [_ [stage [rc [_ [[Herr [Hret _]] | [_ [_ Hq]]]]]]]].
+    - tauto.
+    - exfalso. apply Herr. now rewrite <- Hret.
+    - unfold linklist_semaphore_enqueue in Hq.
+      destruct Hq as [s [d [nodes [_ [_ [_ [_ [_ [_ ->]]]]]]]]].
+      cbn [replace_sched_owned_tasks]. apply remove_In. }
  set (Drest := fun (p : addr) (d : TaskDescriptorAbs) =>
     “ aligned_reglen d.(tdStackPoint) /\
       d.(tdBaseInfo).(tbStackStart) <= d.(tdStackPoint) /\
@@ -1067,53 +1147,53 @@ Proof.
   { intros p d dp. unfold Drest, store_published_task, store_task_descriptor, replace_descriptor_delay; cbn.
     Intros. split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; tauto. }
 set (R :=
-    “ os_world_wf sg_semaphore_obtain_oc suspended /\ task_world_wf suspended ” &&
-    store_idmanager sg_semaphore_obtain_oc.(os_task_stable).(task_stable_ids)
-      suspended.(os_tasks).(task_idmanager_abs) sg_semaphore_obtain_oc.(os_task_stable).(task_idmanager_ptr) **
-    store_dll pure_task_link_member sg_semaphore_obtain_oc.(os_task_stable).(task_list_head)
+    “ os_world_wf sg suspended /\ task_world_wf suspended ” &&
+    store_idmanager sg.(os_task_stable).(task_stable_ids)
+      suspended.(os_tasks).(task_idmanager_abs) sg.(os_task_stable).(task_idmanager_ptr) **
+    store_dll pure_task_link_member sg.(os_task_stable).(task_list_head)
       (task_link_nodes suspended.(os_tasks).(task_ptr_list)) **
     store_map_missing_i store_published_task suspended.(os_tasks).(task_desc_map) task **
     Drest task sd **
     store_owned_sched_nodes suspended.(os_tasks).(task_desc_map) suspended.(os_tasks).(sched_owned_tasks) **
-    store_task_done sg_semaphore_obtain_oc.(os_task_stable).(task_done_ptr)
-      sg_semaphore_obtain_oc.(os_task_stable).(task_done_abs) **
-    assign_inv sg_semaphore_obtain_oc suspended **
+    store_task_done sg.(os_task_stable).(task_done_ptr)
+      sg.(os_task_stable).(task_done_abs) **
+    assign_inv sg suspended **
     store_prio_lookup_table **
     store_zombie_queue suspended.(os_tasks).(task_desc_map)
-      sg_semaphore_obtain_oc.(os_zombie_head) suspended.(zombie_queue) **
-    sg_semaphore_obtain_oc.(os_recycler_slot) # Int |-> suspended.(os_recycle).(service_id) **
-    IntArray.full sg_semaphore_obtain_oc.(os_idle_array) CORE_COUNT (map service_id suspended.(os_idle)) **
-    isrmanager_inv sg_semaphore_obtain_oc.(os_isr_stable) suspended.(os_isr) **
-    exstatus_inv sg_semaphore_obtain_oc suspended **
+      sg.(os_zombie_head) suspended.(zombie_queue) **
+    sg.(os_recycler_slot) # Int |-> suspended.(os_recycle).(service_id) **
+    IntArray.full sg.(os_idle_array) CORE_COUNT (map service_id suspended.(os_idle)) **
+    isrmanager_inv sg.(os_isr_stable) suspended.(os_isr) **
+    exstatus_inv sg suspended **
     semaphore_inv (pure_suspend_sched_link suspended.(os_tasks).(task_desc_map))
-      sg_semaphore_obtain_oc.(os_semaphore_stable) suspended.(os_semaphores) **
+      sg.(os_semaphore_stable) suspended.(os_semaphores) **
     mutex_inv (pure_suspend_sched_link suspended.(os_tasks).(task_desc_map))
-      sg_semaphore_obtain_oc.(os_mutex_stable) suspended.(os_mutexes) **
+      sg.(os_mutex_stable) suspended.(os_mutexes) **
     event_inv (pure_suspend_sched_link suspended.(os_tasks).(task_desc_map))
-      sg_semaphore_obtain_oc.(os_event_stable) suspended.(os_events) **
+      sg.(os_event_stable) suspended.(os_events) **
     dataqueue_inv suspended.(os_semaphores) suspended.(os_dataqueues)).
-  assert (Hcut : os_inv sg_semaphore_obtain_oc suspended |--
+  assert (Hcut : os_inv sg suspended |--
     &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "delay") # Ptr |-> sd.(tdDelay) **
-    delay_inv sg_semaphore_obtain_oc suspended ** tick_inv sg_semaphore_obtain_oc suspended ** R).
+    delay_inv sg suspended ** tick_inv sg suspended ** R).
   { unfold R, os_inv, task_inv. Intros.
     sep_apply_l_atomic (store_map_split store_published_task task sd
-      (task_desc_map (os_tasks suspended)) PreH18).
+      (task_desc_map (os_tasks suspended)) PreH19).
     sep_apply_l_atomic (Hdescsplit task sd).
     split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; tauto. }
   assert (Hrestore : forall delayed dp rc,
     ktask_set_delay_step task sd wait_time dp suspended rc delayed ->
     &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "delay") # Ptr |-> dp **
-    (delay_inv sg_semaphore_obtain_oc delayed ** (tick_inv sg_semaphore_obtain_oc delayed ** R))
-    |-- os_inv sg_semaphore_obtain_oc delayed).
+    (delay_inv sg delayed ** (tick_inv sg delayed ** R))
+    |-- os_inv sg delayed).
   { intros delayed dp rc Hstep. destruct Hstep as [[Hrc [Hd [Hdp ->]]] | [Hrc [Hdp [Hsame ->]]]].
     - subst dp. rewrite <- Hd. unfold R. Intros.
       sep_apply_l_atomic (Hdescsame task sd).
       sep_apply_l_atomic (store_map_merge store_published_task task sd
-        (task_desc_map (os_tasks suspended)) PreH18).
+        (task_desc_map (os_tasks suspended)) PreH19).
       unfold os_inv, task_inv. cbv beta iota zeta. split_pure_spatial; [sepcon_assoc_change; cancel|].
       split_pures; dump_pre_spatial; tauto.
     - unfold R. Intros.
-      assert (How : os_world_wf sg_semaphore_obtain_oc
+      assert (How : os_world_wf sg
           (ktask_set_delay_updated_state task wait_time sd dp suspended)).
       { apply Hworld; auto; tauto. }
       assert (Htw : task_world_wf (ktask_set_delay_updated_state task wait_time sd dp suspended)).
@@ -1141,121 +1221,617 @@ set (R :=
         (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended))) Hlook).
 
       sep_apply_l_atomic (Howned (task_desc_map (os_tasks suspended)) task sd dp
-        (sched_owned_tasks (os_tasks suspended)) PreH18).
+        (sched_owned_tasks (os_tasks suspended)) PreH19).
 
-      sep_apply_l_atomic (Hassign sg_semaphore_obtain_oc suspended task sd dp wait_time PreH18).
+      sep_apply_l_atomic (Hassign sg suspended task sd dp wait_time PreH19).
 
       sep_apply_l_atomic (Hzombie (task_desc_map (os_tasks suspended)) task sd dp
-        (os_zombie_head sg_semaphore_obtain_oc) (zombie_queue suspended) PreH18).
+        (os_zombie_head sg) (zombie_queue suspended) PreH19).
 
       assert (Hwait : forall l q, pure_suspend_sched_link (task_desc_map (os_tasks suspended)) l q |--
         pure_suspend_sched_link
           (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended))) l q).
-      { intros; apply Hpub; exact PreH18. }
-      sep_apply_l_atomic (Hsemmono _ _ Hwait (os_semaphore_stable sg_semaphore_obtain_oc) (os_semaphores suspended)).
-      sep_apply_l_atomic (Hmutexmono _ _ Hwait (os_mutex_stable sg_semaphore_obtain_oc) (os_mutexes suspended)).
-      sep_apply_l_atomic (Heventmono _ _ Hwait (os_event_stable sg_semaphore_obtain_oc) (os_events suspended)).
+      { intros; apply Hpub; exact PreH19. }
+      sep_apply_l_atomic (Hsemmono _ _ Hwait (os_semaphore_stable sg) (os_semaphores suspended)).
+      sep_apply_l_atomic (Hmutexmono _ _ Hwait (os_mutex_stable sg) (os_mutexes suspended)).
+      sep_apply_l_atomic (Heventmono _ _ Hwait (os_event_stable sg) (os_events suspended)).
 
       unfold os_inv, task_inv. cbv beta iota zeta. split_pure_spatial.
       + match goal with |- ?L |-- _ => change (L |--
-store_idmanager sg_semaphore_obtain_oc.(os_task_stable).(task_stable_ids)
+store_idmanager sg.(os_task_stable).(task_stable_ids)
     suspended.(os_tasks).(task_idmanager_abs)
-    sg_semaphore_obtain_oc.(os_task_stable).(task_idmanager_ptr) **
-  store_dll pure_task_link_member sg_semaphore_obtain_oc.(os_task_stable).(task_list_head)
+    sg.(os_task_stable).(task_idmanager_ptr) **
+  store_dll pure_task_link_member sg.(os_task_stable).(task_list_head)
     (task_link_nodes suspended.(os_tasks).(task_ptr_list)) **
   store_map store_published_task (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended))) **
   store_owned_sched_nodes (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))
     suspended.(os_tasks).(sched_owned_tasks) **
-  store_task_done sg_semaphore_obtain_oc.(os_task_stable).(task_done_ptr)
-    sg_semaphore_obtain_oc.(os_task_stable).(task_done_abs) **
-tick_inv sg_semaphore_obtain_oc (ktask_set_delay_updated_state task wait_time sd dp suspended) **
-  delay_inv sg_semaphore_obtain_oc (ktask_set_delay_updated_state task wait_time sd dp suspended) **
-  assign_inv sg_semaphore_obtain_oc (ktask_set_delay_updated_state task wait_time sd dp suspended) **
+  store_task_done sg.(os_task_stable).(task_done_ptr)
+    sg.(os_task_stable).(task_done_abs) **
+tick_inv sg (ktask_set_delay_updated_state task wait_time sd dp suspended) **
+  delay_inv sg (ktask_set_delay_updated_state task wait_time sd dp suspended) **
+  assign_inv sg (ktask_set_delay_updated_state task wait_time sd dp suspended) **
   store_prio_lookup_table **
   store_zombie_queue (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))
-    sg_semaphore_obtain_oc.(os_zombie_head) suspended.(zombie_queue) **
-  sg_semaphore_obtain_oc.(os_recycler_slot) # Int |-> suspended.(os_recycle).(service_id) **
-  IntArray.full sg_semaphore_obtain_oc.(os_idle_array) CORE_COUNT (map service_id suspended.(os_idle)) **
-  isrmanager_inv sg_semaphore_obtain_oc.(os_isr_stable) suspended.(os_isr) **
-  exstatus_inv sg_semaphore_obtain_oc suspended **
-  semaphore_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg_semaphore_obtain_oc.(os_semaphore_stable) suspended.(os_semaphores) **
-  mutex_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg_semaphore_obtain_oc.(os_mutex_stable) suspended.(os_mutexes) **
-  event_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg_semaphore_obtain_oc.(os_event_stable) suspended.(os_events) **
+    sg.(os_zombie_head) suspended.(zombie_queue) **
+  sg.(os_recycler_slot) # Int |-> suspended.(os_recycle).(service_id) **
+  IntArray.full sg.(os_idle_array) CORE_COUNT (map service_id suspended.(os_idle)) **
+  isrmanager_inv sg.(os_isr_stable) suspended.(os_isr) **
+  exstatus_inv sg suspended **
+  semaphore_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg.(os_semaphore_stable) suspended.(os_semaphores) **
+  mutex_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg.(os_mutex_stable) suspended.(os_mutexes) **
+  event_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg.(os_event_stable) suspended.(os_events) **
   dataqueue_inv suspended.(os_semaphores) suspended.(os_dataqueues)) end.
         sepcon_assoc_change; cancel.
       + split_pures; dump_pre_spatial; tauto.
   }
-assert (Hcontext : os_inv sg_semaphore_obtain_oc suspended |-- “ os_global_context sg_semaphore_obtain_oc ”).
+assert (Hcontext : os_inv sg suspended |-- “ os_global_context sg ”).
   { unfold os_inv. Intros. dump_pre_spatial.
     eapply os_wf_context; eassumption. }
   prop_apply_p Hcontext. Intros.
-  destruct (PreH20 ltac:(lia)) as [[Hz | Hi] Hw].
-  - Right. Exists R. sep_apply_l_atomic Hcut.
+  Right. Exists R. sep_apply_l_atomic Hcut.
     split_pure_spatial; [cancel|].
     split_pures; dump_pre_spatial; (assumption || exact Hrestore || lia).
-  - Left. Exists R. sep_apply_l_atomic Hcut.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_entail_wit_11_2 : _SemaphoreObtain_entail_wit_11_2.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  assert (Hmapnew : forall (T : Z -> option TaskDescriptorAbs) p d dp q e,
+    T p = Some d -> T q = Some e ->
+    exists e', update_task_desc_map p (replace_descriptor_delay dp d) T q = Some e' /\
+      e'.(tdSchedMember) = e.(tdSchedMember) /\
+      e'.(tdBaseInfo) = e.(tdBaseInfo)).
+  { intros T p d dp q e Hp Hq.
+    unfold update_task_desc_map. destruct (Z.eq_dec q p) as [->|Hne].
+    - rewrite Hp in Hq. inversion Hq; subst e.
+      exists (replace_descriptor_delay dp d); simpl; tauto.
+    - exists e; tauto. }
+  assert (Hmapold : forall (T : Z -> option TaskDescriptorAbs) p d dp q e,
+    T p = Some d ->
+    update_task_desc_map p (replace_descriptor_delay dp d) T q = Some e ->
+    exists e', T q = Some e' /\
+      e'.(tdSchedMember) = e.(tdSchedMember) /\
+      e'.(tdBaseInfo) = e.(tdBaseInfo)).
+  { intros T p d dp q e Hp Hq.
+    unfold update_task_desc_map in Hq. destruct (Z.eq_dec q p) as [->|Hne].
+    - inversion Hq; subst e. exists d; simpl; tauto.
+    - exists e; tauto. }
+  assert (Htaskwf : forall st p d dp ticks,
+    st.(os_tasks).(task_desc_map) p = Some d -> task_world_wf st ->
+    task_world_wf (ktask_set_delay_updated_state p ticks d dp st)).
+  { intros st p d dp ticks Hlookup Hwf.
+    unfold ktask_set_delay_updated_state, replace_delay_active_nodes,
+      replace_delay_inactive_map, replace_task_desc_map; cbn.
+    constructor; cbn.
+    - intros q e Hq.
+      destruct (Hmapold _ _ _ _ _ _ Hlookup Hq) as [e' [He' _]].
+      eapply task_wf_map_present; eauto.
+    - intros q e Hq Hs.
+      destruct (Hmapold _ _ _ _ _ _ Hlookup Hq) as [e' [He' [Hs' _]]].
+      eapply task_wf_init_running_owned; eauto. rewrite Hs'; exact Hs.
+    - exact (task_wf_id_nodes _ Hwf).
+    - intros q e Hq.
+      destruct (Hmapold _ _ _ _ _ _ Hlookup Hq) as [e' [He' [Hs' Hb']]].
+      pose proof (task_wf_priority _ Hwf q e' He'). rewrite Hs', Hb' in H; exact H.
+    - intros q e Hq.
+      destruct (Hmapold _ _ _ _ _ _ Hlookup Hq) as [e' [He' _]].
+      eapply task_wf_aligned; eauto.
+    - intros q e Hq Hs.
+      destruct (Hmapold _ _ _ _ _ _ Hlookup Hq) as [e' [He' [Hs' _]]].
+      rewrite <- Hs'. eapply task_wf_running_bitmap; eauto. rewrite Hs'; exact Hs.
+    - intros q e Hq Hs.
+      destruct (Hmapold _ _ _ _ _ _ Hlookup Hq) as [e' [He' [Hs' _]]].
+      rewrite <- Hs'. eapply task_wf_init_close_bitmap; eauto. rewrite Hs'; exact Hs.
+  }
+  assert (Hassignwf : forall T p d dp a,
+    T p = Some d -> assign_world_wf T a ->
+    assign_world_wf (update_task_desc_map p (replace_descriptor_delay dp d) T) a).
+  { intros T p d dp a Hlookup Hwf.
+    destruct Hwf as [Hrun Hready]. constructor.
+    - destruct Hrun as [Hrun | [e He]]; [left; exact Hrun|right].
+      destruct (Hmapnew T p d dp _ _ Hlookup He) as [e' [He' _]]. eauto.
+    - unfold os_assign_ready_vector_ok in *.
+      destruct Hready as [Hb [Hg Hh]]. split; [|tauto].
+      unfold priority_ready_buckets_ok in *.
+      assert (Hbs : forall bs index,
+        priority_ready_buckets_task_ok T index bs ->
+        priority_ready_buckets_task_ok (update_task_desc_map p (replace_descriptor_delay dp d) T) index bs).
+      { intro bs; induction bs as [|bucket rest IH]; intros index Hbs; simpl in *; auto.
+        destruct Hbs as [Hbucket Hr]. split.
+        - rewrite Forall_forall in *. intros n Hn. specialize (Hbucket n Hn).
+          unfold ready_node_at_priority_ok, ready_node_task_desc in *.
+          destruct Hbucket as [e [[Hnz [Hptr He]] [Hp [Hm Hst]]]].
+          destruct (Hmapnew T p d dp _ _ Hlookup He) as [e' [He' [Hs' _]]].
+          exists e'; rewrite Hs'; repeat split; auto.
+        - apply IH; exact Hr. }
+      apply Hbs; exact Hb.
+  }
+  assert (Hworld : forall global st p d dp ticks,
+    st.(os_tasks).(task_desc_map) p = Some d ->
+    d.(tdSchedMember).(tsmStat) = TSK_SUSPEND ->
+    ~ In p st.(os_tasks).(sched_owned_tasks) ->
+    os_world_wf global st ->
+    os_world_wf global (ktask_set_delay_updated_state p ticks d dp st)).
+  { intros global st p d dp ticks Hlookup Hstat Hnot Hwf.
+    assert (Hs : forall entry slot, service_slot_wf st entry slot ->
+      service_slot_wf (ktask_set_delay_updated_state p ticks d dp st) entry slot).
+    { intros entry slot Hs. unfold service_slot_wf in *.
+      destruct (service_phase slot) as [| | q]; auto.
+      destruct Hs as [e [He Hentry Hdelay Hown Hid]].
+      assert (Hneq : q <> p).
+      { intro E; subst q. rewrite Hlookup in He. inversion He; subst e.
+        apply Hnot; apply Hown. rewrite Hstat; discriminate. }
+      exists e. constructor;
+        cbn [ktask_set_delay_updated_state replace_delay_active_nodes
+          replace_delay_inactive_map replace_task_desc_map].
+      - change (update_task_desc_map p (replace_descriptor_delay dp d)
+          (task_desc_map (os_tasks st)) q = Some e).
+        unfold update_task_desc_map. destruct (Z.eq_dec q p); [contradiction|exact He].
+      - exact Hentry.
+      - exact Hdelay.
+      - exact Hown.
+      - exact Hid.
+    }
+    constructor.
+    - exact (os_wf_context _ _ Hwf).
+    - apply Hs. exact (os_wf_recycler _ _ Hwf).
+    - change (Forall (service_slot_wf (ktask_set_delay_updated_state p ticks d dp st)
+        (os_idle_entry global)) (os_idle st)).
+      rewrite Forall_forall in *. intros sl Hsl. apply Hs.
+      pose proof (os_wf_idle _ _ Hwf) as Hi. rewrite Forall_forall in Hi; auto.
+    - exact (os_wf_sched_nodup _ _ Hwf).
+    - intro q. change (In q (os_sched_owners st) <->
+        update_task_desc_map p (replace_descriptor_delay dp d)
+          (task_desc_map (os_tasks st)) q <> None).
+      rewrite (os_wf_sched_domain _ _ Hwf q).
+      unfold update_task_desc_map. destruct (Z.eq_dec q p) as [->|Hne]; [rewrite Hlookup|];
+        split; intros; discriminate || assumption.
+  }
+  assert (Hdllmono : forall (A : Type) (P Q : Z -> A -> Assertion),
+    (forall l v, P l v |-- Q l v) ->
+    forall nodes x px y py, dllseg P x px y py nodes |-- dllseg Q x px y py nodes).
+  { intros A P Q HP nodes; induction nodes as [|a rest IH]; intros x px y py.
+    - cbn [dllseg]; Intros. split_pure_spatial; [cancel|split_pures; dump_pre_spatial; tauto].
+    - cbn [dllseg]. fold (@dllseg A P) (@dllseg A Q). Intros z.
+      Exists z. split_pure_spatial.
+      + sep_apply_l_atomic (HP x (getData a)).
+        sep_apply_l_atomic (IH z x y py). cancel.
+        change (dllseg Q z x y py rest |-- dllseg Q z x y py rest). cancel.
+      + split_pures; dump_pre_spatial; auto.
+  }
+  assert (Hsdllmono : forall (A : Type) (P Q : Z -> A -> Assertion),
+    (forall l v, P l v |-- Q l v) -> forall head nodes,
+    store_dll P head nodes |-- store_dll Q head nodes).
+  { intros A P Q HP head nodes. unfold store_dll. Intros h pt. Exists h pt.
+    split_pure_spatial.
+    - sep_apply_l_atomic (Hdllmono A P Q HP nodes h head head pt). cancel.
+    - split_pures; dump_pre_spatial; tauto.
+  }
+  assert (Hpub : forall T p d dp status l q,
+    T p = Some d ->
+    pure_published_slink T status l q |--
+    pure_published_slink (update_task_desc_map p (replace_descriptor_delay dp d) T) status l q).
+  { intros T p d dp status l q Hl. unfold pure_published_slink. Intros e.
+    assert (He : T q = Some e) by tauto.
+    destruct (Hmapnew T p d dp q e Hl He) as [e' [He' [Hsch _]]].
+    Exists e'. split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; rewrite ?Hsch; tauto.
+  }
+  assert (Howned : forall T p d dp tasks,
+    T p = Some d ->
+    store_owned_sched_nodes T tasks |--
+    store_owned_sched_nodes (update_task_desc_map p (replace_descriptor_delay dp d) T) tasks).
+  { intros T p d dp tasks Hl.
+    assert (Hdet : forall q, store_detached_sched_link T q |--
+      store_detached_sched_link (update_task_desc_map p (replace_descriptor_delay dp d) T) q).
+    { intro q. unfold store_detached_sched_link. Intros e.
+      assert (He : T q = Some e) by tauto.
+      destruct (Hmapnew T p d dp q e Hl He) as [e' [He' [Hsch _]]].
+      Exists e'. split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; rewrite ?Hsch; tauto. }
+    unfold store_owned_sched_nodes.
+    induction tasks as [|q tasks IH]; cbn [map]; [cancel|].
+    rewrite !logic_equiv_iter_sepcon_cons.
+    sep_apply_l_atomic (Hdet q). sep_apply_l_atomic IH. cancel.
+  }
+  assert (Hsemmono : forall (P Q : Z -> Z -> Assertion),
+    (forall l q, P l q |-- Q l q) -> forall sst sems,
+    semaphore_inv P sst sems |-- semaphore_inv Q sst sems).
+  { intros P Q HP sst sems.
+    assert (Hpay : forall l v, store_semaphore P l v |-- store_semaphore Q l v).
+    { intros l v. pose (p := semaphore_addr v). unfold store_semaphore. fold p. Intros. split_pure_spatial.
+      - sep_apply_l_atomic (Hsdllmono Z P Q HP
+          (&(p # "Semaphore" ->ₛ "pend_list"))
+          (map semaphore_wait_node (semaphore_pending_addrs v))). unfold p. cancel.
+        change (store_dll Q (&(p # "Semaphore" ->ₛ "pend_list")) (map semaphore_wait_node (semaphore_pending_addrs v)) |-- store_dll Q (&(p # "Semaphore" ->ₛ "pend_list")) (map semaphore_wait_node (semaphore_pending_addrs v))). cancel.
+      - split_pures; dump_pre_spatial; tauto. }
+    unfold semaphore_inv. Intros. split_pure_spatial.
+    - sep_apply_l_atomic (Hsdllmono SemaphoreAbs (store_semaphore P) (store_semaphore Q)
+        Hpay (semaphore_list_head sst) (map semaphore_link_node sems)). cancel.
+    - split_pures; dump_pre_spatial; tauto.
+  }
+  assert (Hmutexmono : forall (P Q : Z -> Z -> Assertion),
+    (forall l q, P l q |-- Q l q) -> forall sst vals,
+    mutex_inv P sst vals |-- mutex_inv Q sst vals).
+  { intros P Q HP sst vals.
+    assert (Hpay : forall l v, store_mutex P l v |-- store_mutex Q l v).
+    { intros l v. pose (p := mutex_addr v). unfold store_mutex. fold p. Intros. split_pure_spatial.
+      - sep_apply_l_atomic (Hsdllmono Z P Q HP
+          (&(p # "Mutex" ->ₛ "pend_list"))
+          (map mutex_wait_node (mutex_pending_addrs v))). unfold p. cancel.
+        change (store_dll Q (&(p # "Mutex" ->ₛ "pend_list")) (map mutex_wait_node (mutex_pending_addrs v)) |-- store_dll Q (&(p # "Mutex" ->ₛ "pend_list")) (map mutex_wait_node (mutex_pending_addrs v))). cancel.
+      - split_pures; dump_pre_spatial; tauto. }
+    unfold mutex_inv. Intros. split_pure_spatial.
+    - sep_apply_l_atomic (Hsdllmono MutexAbs (store_mutex P) (store_mutex Q)
+        Hpay (mutex_list_head sst) (map mutex_link_node vals)). cancel.
+    - split_pures; dump_pre_spatial; tauto.
+  }
+  assert (Heventmono : forall (P Q : Z -> Z -> Assertion),
+    (forall l q, P l q |-- Q l q) -> forall sst vals,
+    event_inv P sst vals |-- event_inv Q sst vals).
+  { intros P Q HP sst vals.
+    assert (Hpay : forall l v, store_event P l v |-- store_event Q l v).
+    { intros l v. pose (p := event_addr v). unfold store_event. fold p. Intros. split_pure_spatial.
+      - sep_apply_l_atomic (Hsdllmono Z P Q HP
+          (&(p # "Event" ->ₛ "pend_list"))
+          (map event_wait_node (event_pending_addrs v))). unfold p. cancel.
+        change (store_dll Q (&(p # "Event" ->ₛ "pend_list")) (map event_wait_node (event_pending_addrs v)) |-- store_dll Q (&(p # "Event" ->ₛ "pend_list")) (map event_wait_node (event_pending_addrs v))). cancel.
+      - split_pures; dump_pre_spatial; tauto. }
+    unfold event_inv. Intros. split_pure_spatial.
+    - sep_apply_l_atomic (Hsdllmono EventAbs (store_event P) (store_event Q)
+        Hpay (event_list_head sst) (map event_link_node vals)). cancel.
+    - split_pures; dump_pre_spatial; tauto.
+  }
+  assert (Hzombie : forall T p d dp head vals,
+    T p = Some d ->
+    store_zombie_queue T head vals |--
+    store_zombie_queue (update_task_desc_map p (replace_descriptor_delay dp d) T) head vals).
+  { intros T p d dp head vals Hl. destruct vals; cbn [store_zombie_queue]; [cancel|].
+    apply Hsdllmono. intros l q. apply Hpub; exact Hl.
+  }
+  assert (Hassign : forall global st p d dp ticks,
+    st.(os_tasks).(task_desc_map) p = Some d ->
+    assign_inv global st |-- assign_inv global (ktask_set_delay_updated_state p ticks d dp st)).
+  { intros global st p d dp ticks Hl.
+    unfold assign_inv, ktask_set_delay_updated_state, replace_delay_active_nodes,
+      replace_delay_inactive_map, replace_task_desc_map; cbn.
+    Intros. split_pure_spatial; [cancel|].
+    split_pures; dump_pre_spatial; apply Hassignwf; assumption.
+  }
+  assert (Hnotowned : ~ In task (sched_owned_tasks (os_tasks suspended))).
+  { unfold linklist_suspend_prio, linklist_suspend_step in PreH18.
+    destruct PreH18 as [[Hbad _] |
+      [_ [stage [rc [_ [[Herr [Hret _]] | [_ [_ Hq]]]]]]]].
+    - tauto.
+    - exfalso. apply Herr. now rewrite <- Hret.
+    - unfold linklist_semaphore_enqueue in Hq.
+      destruct Hq as [s [d [nodes [_ [_ [_ [_ [_ [_ ->]]]]]]]]].
+      cbn [replace_sched_owned_tasks]. apply remove_In. }
+ set (Drest := fun (p : addr) (d : TaskDescriptorAbs) =>
+    “ aligned_reglen d.(tdStackPoint) /\
+      d.(tdBaseInfo).(tbStackStart) <= d.(tdStackPoint) /\
+      d.(tdStackPoint) + sizeof("StackRegisterContext") <= kss_aligned_top d.(tdBaseInfo) /\
+      addr_aligned p ALIGN_SIZE ” &&
+    store_task_sched_member (&(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "sched_link")) d.(tdSchedMember) **
+    &(p # "TaskDescriptor" ->ₛ "stack_point") # Ptr |-> d.(tdStackPoint) **
+    store_task_base_info p d.(tdBaseInfo) **
+    &(p # "TaskDescriptor" ->ₛ "event_id_trigger") # UInt |-> d.(tdEventIdTrigger) **
+    &(p # "TaskDescriptor" ->ₛ "event_mode") # UInt |-> d.(tdEventMode) **
+    &(p # "TaskDescriptor" ->ₛ "exstatus") # Int |-> d.(tdExstatus) **
+    &(p # "TaskDescriptor" ->ₛ "Done") # Ptr |-> d.(tdDone) **
+    store_task_descriptor_padding p **
+    store_ktask_stack d.(tdBaseInfo).(tbStackStart) d.(tdBaseInfo).(tbStackDepth) d.(tdStackRaw) d.(tdStackContext)).
+  assert (Hdescsplit : forall p d, store_published_task p d |--
+    &(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "delay") # Ptr |-> d.(tdDelay) ** Drest p d).
+  { intros p d. unfold Drest, store_published_task, store_task_descriptor.
+    Intros. split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; tauto. }
+  assert (Hdescsame : forall p d,
+    &(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "delay") # Ptr |-> d.(tdDelay) ** Drest p d
+    |-- store_published_task p d).
+  { intros p d. unfold Drest, store_published_task, store_task_descriptor.
+    Intros. split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; tauto. }
+  assert (Hdescnew : forall p d dp,
+    &(p # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "delay") # Ptr |-> dp ** Drest p d
+    |-- store_published_task p (replace_descriptor_delay dp d)).
+  { intros p d dp. unfold Drest, store_published_task, store_task_descriptor, replace_descriptor_delay; cbn.
+    Intros. split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; tauto. }
+set (R :=
+    “ os_world_wf sg suspended /\ task_world_wf suspended ” &&
+    store_idmanager sg.(os_task_stable).(task_stable_ids)
+      suspended.(os_tasks).(task_idmanager_abs) sg.(os_task_stable).(task_idmanager_ptr) **
+    store_dll pure_task_link_member sg.(os_task_stable).(task_list_head)
+      (task_link_nodes suspended.(os_tasks).(task_ptr_list)) **
+    store_map_missing_i store_published_task suspended.(os_tasks).(task_desc_map) task **
+    Drest task sd **
+    store_owned_sched_nodes suspended.(os_tasks).(task_desc_map) suspended.(os_tasks).(sched_owned_tasks) **
+    store_task_done sg.(os_task_stable).(task_done_ptr)
+      sg.(os_task_stable).(task_done_abs) **
+    assign_inv sg suspended **
+    store_prio_lookup_table **
+    store_zombie_queue suspended.(os_tasks).(task_desc_map)
+      sg.(os_zombie_head) suspended.(zombie_queue) **
+    sg.(os_recycler_slot) # Int |-> suspended.(os_recycle).(service_id) **
+    IntArray.full sg.(os_idle_array) CORE_COUNT (map service_id suspended.(os_idle)) **
+    isrmanager_inv sg.(os_isr_stable) suspended.(os_isr) **
+    exstatus_inv sg suspended **
+    semaphore_inv (pure_suspend_sched_link suspended.(os_tasks).(task_desc_map))
+      sg.(os_semaphore_stable) suspended.(os_semaphores) **
+    mutex_inv (pure_suspend_sched_link suspended.(os_tasks).(task_desc_map))
+      sg.(os_mutex_stable) suspended.(os_mutexes) **
+    event_inv (pure_suspend_sched_link suspended.(os_tasks).(task_desc_map))
+      sg.(os_event_stable) suspended.(os_events) **
+    dataqueue_inv suspended.(os_semaphores) suspended.(os_dataqueues)).
+  assert (Hcut : os_inv sg suspended |--
+    &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "delay") # Ptr |-> sd.(tdDelay) **
+    delay_inv sg suspended ** tick_inv sg suspended ** R).
+  { unfold R, os_inv, task_inv. Intros.
+    sep_apply_l_atomic (store_map_split store_published_task task sd
+      (task_desc_map (os_tasks suspended)) PreH19).
+    sep_apply_l_atomic (Hdescsplit task sd).
+    split_pure_spatial; [cancel|]. split_pures; dump_pre_spatial; tauto. }
+  assert (Hrestore : forall delayed dp rc,
+    ktask_set_delay_step task sd wait_time dp suspended rc delayed ->
+    &(task # "TaskDescriptor" ->ₛ "task_dync_sched_member" .ₛ "delay") # Ptr |-> dp **
+    (delay_inv sg delayed ** (tick_inv sg delayed ** R))
+    |-- os_inv sg delayed).
+  { intros delayed dp rc Hstep. destruct Hstep as [[Hrc [Hd [Hdp ->]]] | [Hrc [Hdp [Hsame ->]]]].
+    - subst dp. rewrite <- Hd. unfold R. Intros.
+      sep_apply_l_atomic (Hdescsame task sd).
+      sep_apply_l_atomic (store_map_merge store_published_task task sd
+        (task_desc_map (os_tasks suspended)) PreH19).
+      unfold os_inv, task_inv. cbv beta iota zeta. split_pure_spatial; [sepcon_assoc_change; cancel|].
+      split_pures; dump_pre_spatial; tauto.
+    - unfold R. Intros.
+      assert (How : os_world_wf sg
+          (ktask_set_delay_updated_state task wait_time sd dp suspended)).
+      { apply Hworld; auto; tauto. }
+      assert (Htw : task_world_wf (ktask_set_delay_updated_state task wait_time sd dp suspended)).
+      { apply Htaskwf; auto; tauto. }
+      assert (Hlook : update_task_desc_map task (replace_descriptor_delay dp sd)
+        (task_desc_map (os_tasks suspended)) task = Some (replace_descriptor_delay dp sd)).
+      { unfold update_task_desc_map. destruct (Z.eq_dec task task); congruence. }
+
+      assert (Hmiss : store_map_missing_i store_published_task (task_desc_map (os_tasks suspended)) task |--
+        store_map_missing_i store_published_task
+          (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended))) task).
+      { assert (Heq : forall q, q <> task -> task_desc_map (os_tasks suspended) q =
+          update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)) q).
+        { intros q Hq. unfold update_task_desc_map; destruct (Z.eq_dec q task); [contradiction|reflexivity]. }
+        exact (proj1 (store_map_missing_i_equiv store_published_task
+          (task_desc_map (os_tasks suspended))
+          (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))
+          task Heq)). }
+
+      sep_apply_l_atomic Hmiss.
+
+
+      sep_apply_l_atomic (Hdescnew task sd dp).
+      sep_apply_l_atomic (store_map_merge store_published_task task (replace_descriptor_delay dp sd)
+        (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended))) Hlook).
+
+      sep_apply_l_atomic (Howned (task_desc_map (os_tasks suspended)) task sd dp
+        (sched_owned_tasks (os_tasks suspended)) PreH19).
+
+      sep_apply_l_atomic (Hassign sg suspended task sd dp wait_time PreH19).
+
+      sep_apply_l_atomic (Hzombie (task_desc_map (os_tasks suspended)) task sd dp
+        (os_zombie_head sg) (zombie_queue suspended) PreH19).
+
+      assert (Hwait : forall l q, pure_suspend_sched_link (task_desc_map (os_tasks suspended)) l q |--
+        pure_suspend_sched_link
+          (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended))) l q).
+      { intros; apply Hpub; exact PreH19. }
+      sep_apply_l_atomic (Hsemmono _ _ Hwait (os_semaphore_stable sg) (os_semaphores suspended)).
+      sep_apply_l_atomic (Hmutexmono _ _ Hwait (os_mutex_stable sg) (os_mutexes suspended)).
+      sep_apply_l_atomic (Heventmono _ _ Hwait (os_event_stable sg) (os_events suspended)).
+
+      unfold os_inv, task_inv. cbv beta iota zeta. split_pure_spatial.
+      + match goal with |- ?L |-- _ => change (L |--
+store_idmanager sg.(os_task_stable).(task_stable_ids)
+    suspended.(os_tasks).(task_idmanager_abs)
+    sg.(os_task_stable).(task_idmanager_ptr) **
+  store_dll pure_task_link_member sg.(os_task_stable).(task_list_head)
+    (task_link_nodes suspended.(os_tasks).(task_ptr_list)) **
+  store_map store_published_task (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended))) **
+  store_owned_sched_nodes (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))
+    suspended.(os_tasks).(sched_owned_tasks) **
+  store_task_done sg.(os_task_stable).(task_done_ptr)
+    sg.(os_task_stable).(task_done_abs) **
+tick_inv sg (ktask_set_delay_updated_state task wait_time sd dp suspended) **
+  delay_inv sg (ktask_set_delay_updated_state task wait_time sd dp suspended) **
+  assign_inv sg (ktask_set_delay_updated_state task wait_time sd dp suspended) **
+  store_prio_lookup_table **
+  store_zombie_queue (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))
+    sg.(os_zombie_head) suspended.(zombie_queue) **
+  sg.(os_recycler_slot) # Int |-> suspended.(os_recycle).(service_id) **
+  IntArray.full sg.(os_idle_array) CORE_COUNT (map service_id suspended.(os_idle)) **
+  isrmanager_inv sg.(os_isr_stable) suspended.(os_isr) **
+  exstatus_inv sg suspended **
+  semaphore_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg.(os_semaphore_stable) suspended.(os_semaphores) **
+  mutex_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg.(os_mutex_stable) suspended.(os_mutexes) **
+  event_inv (pure_suspend_sched_link (update_task_desc_map task (replace_descriptor_delay dp sd) (task_desc_map (os_tasks suspended)))) sg.(os_event_stable) suspended.(os_events) **
+  dataqueue_inv suspended.(os_semaphores) suspended.(os_dataqueues)) end.
+        sepcon_assoc_change; cancel.
+      + split_pures; dump_pre_spatial; tauto.
+  }
+assert (Hcontext : os_inv sg suspended |-- “ os_global_context sg ”).
+  { unfold os_inv. Intros. dump_pre_spatial.
+    eapply os_wf_context; eassumption. }
+  prop_apply_p Hcontext. Intros.
+  Left. Exists R. sep_apply_l_atomic Hcut.
     split_pure_spatial; [cancel|].
     split_pures; dump_pre_spatial; (assumption || exact Hrestore || lia).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_12_1_split_goal_1 : _SemaphoreObtain_entail_wit_12_1_split_goal_1.
-Proof. Abort.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  destruct PreH2 as [[Hrc [Hd [Hptr Hstate]]] | [Hrc _]].
+  - subst retval delay_after st_after.
+    dump_pre_spatial. left. auto.
+  - unfold KOK in Hrc. congruence.
+Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_12_1_split_goal_spatial : _SemaphoreObtain_entail_wit_12_1_split_goal_spatial.
-Proof. Abort.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  pose proof PreH2 as Hstep.
+  destruct PreH2 as [[Hrc [Hd [Hptr Hstate]]] | [Hrc _]].
+  - subst retval delay_after st_after.
+    cancel (InsideCritical sg held).
+    exact (PreH23 suspended 0 (-NOMEMORY) Hstep).
+  - unfold KOK in Hrc. congruence.
+Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_12_1 : _SemaphoreObtain_entail_wit_12_1.
 Proof.
- LLM_pre_process ltac:(lia || int_auto).
- match goal with
- | H : ktask_set_delay_step _ _ _ _ _ _ _ |- _ =>
-   pose proof H as Hfailure;
-   destruct Hfailure as [[Hrc [Hd [Hdp Hafter]]] | [Hrc Hsuccess]];
-   [ | congruence ]
- end.
- subst.
- split_pure_spatial.
- - cancel (InsideCritical sg_semaphore_obtain_oc held).
-   exact (PreH23 suspended 0 (-5) PreH2).
- - split_pures; dump_pre_spatial; auto.
+  aggressive_pre_process.
+  - Goal_apply (ltac:(
+      let assigned := constr:(proof_of__SemaphoreObtain_entail_wit_12_1_split_goal_spatial
+        sg before X id msec held original desc suspended sd delay_frame
+        wait_time task sem idnode retval st_after delay_after
+        PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10
+        PreH11 PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19
+        PreH20 PreH21 PreH22 PreH23 PreH24 PreH25 PreH26) in
+      let split := fresh "split" in
+      pose proof assigned as split;
+      sepcon_assoc_change_in split;
+      lazymatch type of split with
+      | ?a ** (?b ** (?c ** (?d ** (“ ?p ” && ?frame)))) |-- ?q =>
+        let normalized := fresh "normalized" in
+        assert (normalized : a ** (b ** (c ** (d ** frame))) |-- q) by (
+          unfold Crtos_C_Rules.derivable1 in split |- *;
+          intros heap Hheap; apply (split heap);
+          clear - Hheap PreH22;
+          unfold Crtos_C_Rules.sepcon, Crtos_C_Rules.andp,
+            Crtos_C_Rules.coq_prop in Hheap |- *;
+          destruct Hheap as
+            (m1 & r1 & Hj1 & H1 & m2 & r2 & Hj2 & H2 &
+             m3 & r3 & Hj3 & H3 & m4 & r4 & Hj4 & H4 & Htail);
+          exists m1, r1; refine (conj Hj1 (conj H1 _));
+          exists m2, r2; refine (conj Hj2 (conj H2 _));
+          exists m3, r3; refine (conj Hj3 (conj H3 _));
+          exists m4, r4; exact (conj Hj4 (conj H4 (conj PreH22 Htail))));
+        exact normalized
+      end)).
+  - Goal_apply (ltac:(
+      let assigned := constr:(proof_of__SemaphoreObtain_entail_wit_12_1_split_goal_1
+        sg before X id msec held original desc suspended sd delay_frame
+        wait_time task sem idnode retval st_after delay_after
+        PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10
+        PreH11 PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19
+        PreH20 PreH21 PreH22 PreH23 PreH24 PreH25 PreH26) in
+      let split := fresh "split" in
+      pose proof assigned as split;
+      sepcon_assoc_change_in split;
+      lazymatch type of split with
+      | ?a ** (?b ** (?c ** (?d ** (“ ?p ” && ?frame)))) |-- ?q =>
+        let normalized := fresh "normalized" in
+        assert (normalized : a ** (b ** (c ** (d ** frame))) |-- q) by (
+          unfold Crtos_C_Rules.derivable1 in split |- *;
+          intros heap Hheap; apply (split heap);
+          clear - Hheap PreH22;
+          unfold Crtos_C_Rules.sepcon, Crtos_C_Rules.andp,
+            Crtos_C_Rules.coq_prop in Hheap |- *;
+          destruct Hheap as
+            (m1 & r1 & Hj1 & H1 & m2 & r2 & Hj2 & H2 &
+             m3 & r3 & Hj3 & H3 & m4 & r4 & Hj4 & H4 & Htail);
+          exists m1, r1; refine (conj Hj1 (conj H1 _));
+          exists m2, r2; refine (conj Hj2 (conj H2 _));
+          exists m3, r3; refine (conj Hj3 (conj H3 _));
+          exists m4, r4; exact (conj Hj4 (conj H4 (conj PreH22 Htail))));
+        exact normalized
+      end)).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_12_2_split_goal_1 : _SemaphoreObtain_entail_wit_12_2_split_goal_1.
-Proof. Abort.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  destruct PreH2 as [[Hrc [Hd [Hptr Hstate]]] | [Hrc _]].
+  - subst retval delay_after st_after.
+    dump_pre_spatial. left. auto.
+  - unfold KOK in Hrc. congruence.
+Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_12_2_split_goal_spatial : _SemaphoreObtain_entail_wit_12_2_split_goal_spatial.
-Proof. Abort.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  pose proof PreH2 as Hstep.
+  destruct PreH2 as [[Hrc [Hd [Hptr Hstate]]] | [Hrc _]].
+  - subst retval delay_after st_after.
+    cancel (InsideCritical sg held).
+    exact (PreH23 suspended 0 (-NOMEMORY) Hstep).
+  - unfold KOK in Hrc. congruence.
+Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_12_2 : _SemaphoreObtain_entail_wit_12_2.
 Proof.
- LLM_pre_process ltac:(lia || int_auto).
- match goal with
- | H : ktask_set_delay_step _ _ _ _ _ _ _ |- _ =>
-   pose proof H as Hfailure;
-   destruct Hfailure as [[Hrc [Hd [Hdp Hafter]]] | [Hrc Hsuccess]];
-   [ | congruence ]
- end.
- subst.
- split_pure_spatial.
- - cancel (InsideCritical sg_semaphore_obtain_oc held).
-   exact (PreH23 suspended 0 (-5) PreH2).
- - split_pures; dump_pre_spatial; auto.
+  aggressive_pre_process.
+  - Goal_apply (ltac:(
+      let assigned := constr:(proof_of__SemaphoreObtain_entail_wit_12_2_split_goal_spatial
+        sg before X id msec held original desc suspended sd delay_frame
+        wait_time task sem idnode retval st_after delay_after
+        PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10
+        PreH11 PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19
+        PreH20 PreH21 PreH22 PreH23 PreH24 PreH25 PreH26) in
+      let split := fresh "split" in
+      pose proof assigned as split;
+      sepcon_assoc_change_in split;
+      lazymatch type of split with
+      | ?a ** (?b ** (?c ** (?d ** (“ ?p ” && ?frame)))) |-- ?q =>
+        let normalized := fresh "normalized" in
+        assert (normalized : a ** (b ** (c ** (d ** frame))) |-- q) by (
+          unfold Crtos_C_Rules.derivable1 in split |- *;
+          intros heap Hheap; apply (split heap);
+          clear - Hheap PreH22;
+          unfold Crtos_C_Rules.sepcon, Crtos_C_Rules.andp,
+            Crtos_C_Rules.coq_prop in Hheap |- *;
+          destruct Hheap as
+            (m1 & r1 & Hj1 & H1 & m2 & r2 & Hj2 & H2 &
+             m3 & r3 & Hj3 & H3 & m4 & r4 & Hj4 & H4 & Htail);
+          exists m1, r1; refine (conj Hj1 (conj H1 _));
+          exists m2, r2; refine (conj Hj2 (conj H2 _));
+          exists m3, r3; refine (conj Hj3 (conj H3 _));
+          exists m4, r4; exact (conj Hj4 (conj H4 (conj PreH22 Htail))));
+        exact normalized
+      end)).
+  - Goal_apply (ltac:(
+      let assigned := constr:(proof_of__SemaphoreObtain_entail_wit_12_2_split_goal_1
+        sg before X id msec held original desc suspended sd delay_frame
+        wait_time task sem idnode retval st_after delay_after
+        PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10
+        PreH11 PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19
+        PreH20 PreH21 PreH22 PreH23 PreH24 PreH25 PreH26) in
+      let split := fresh "split" in
+      pose proof assigned as split;
+      sepcon_assoc_change_in split;
+      lazymatch type of split with
+      | ?a ** (?b ** (?c ** (?d ** (“ ?p ” && ?frame)))) |-- ?q =>
+        let normalized := fresh "normalized" in
+        assert (normalized : a ** (b ** (c ** (d ** frame))) |-- q) by (
+          unfold Crtos_C_Rules.derivable1 in split |- *;
+          intros heap Hheap; apply (split heap);
+          clear - Hheap PreH22;
+          unfold Crtos_C_Rules.sepcon, Crtos_C_Rules.andp,
+            Crtos_C_Rules.coq_prop in Hheap |- *;
+          destruct Hheap as
+            (m1 & r1 & Hj1 & H1 & m2 & r2 & Hj2 & H2 &
+             m3 & r3 & Hj3 & H3 & m4 & r4 & Hj4 & H4 & Htail);
+          exists m1, r1; refine (conj Hj1 (conj H1 _));
+          exists m2, r2; refine (conj Hj2 (conj H2 _));
+          exists m3, r3; refine (conj Hj3 (conj H3 _));
+          exists m4, r4; exact (conj Hj4 (conj H4 (conj PreH22 Htail))));
+        exact normalized
+      end)).
 Qed.
-
-Lemma proof_of__SemaphoreObtain_entail_wit_13_1_split_goal_1 : _SemaphoreObtain_entail_wit_13_1_split_goal_1.
-Proof. Abort.
-
-Lemma proof_of__SemaphoreObtain_entail_wit_13_1_split_goal_2 : _SemaphoreObtain_entail_wit_13_1_split_goal_2.
-Proof. Abort.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_13_1 : _SemaphoreObtain_entail_wit_13_1.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
   rewrite <- PreH16 in PreH9.
   assert (Hids : task_idmanager_abs (os_tasks after) = task_idmanager_abs (os_tasks suspended)) by (rewrite PreH6; reflexivity).
-  assert (Hinfo : os_inv sg_semaphore_obtain_oc after |--
-    “ idbuckets_ok (idmax (task_stable_ids (os_task_stable sg_semaphore_obtain_oc)))
-       (hoffset (task_stable_ids (os_task_stable sg_semaphore_obtain_oc)))
+  assert (Hinfo : os_inv sg after |--
+    “ idbuckets_ok (idmax (task_stable_ids (os_task_stable sg)))
+       (hoffset (task_stable_ids (os_task_stable sg)))
        (idlist (task_idmanager_abs (os_tasks suspended)))
        (idbuckets (task_idmanager_abs (os_tasks suspended))) ”).
   { unfold os_inv, task_inv, store_idmanager. Intros. dump_pre_spatial.
@@ -1276,9 +1852,9 @@ Proof.
   assert (Hfound : task_2 = task).
   { destruct PreH2 as [Hr [Hq [p [Hp [Hin Htask]]]]].
     destruct PreH9 as [Hr2 [Hq2 [p2 [Hp2 [Hin2 Htask2]]]]].
-    assert (Hidx : 0 <= idmanager_bucket_index (task_stable_ids (os_task_stable sg_semaphore_obtain_oc)) rollback_id < Zlength (idbuckets (task_idmanager_abs (os_tasks suspended)))) by
+    assert (Hidx : 0 <= idmanager_bucket_index (task_stable_ids (os_task_stable sg)) rollback_id < Zlength (idbuckets (task_idmanager_abs (os_tasks suspended)))) by
       (unfold idmanager_bucket_index; rewrite Hlen; apply Z.mod_pos_bound; exact Hoff).
-    assert (Hbucket : In (Znth (idmanager_bucket_index (task_stable_ids (os_task_stable sg_semaphore_obtain_oc)) rollback_id)
+    assert (Hbucket : In (Znth (idmanager_bucket_index (task_stable_ids (os_task_stable sg)) rollback_id)
       (idbuckets (task_idmanager_abs (os_tasks suspended))) nil)
       (idbuckets (task_idmanager_abs (os_tasks suspended)))) by (apply Znth_In_Zlength; exact Hidx).
     assert (Hina : In (Build_IdNodeAbs rollback_id p) (List.concat (idbuckets (task_idmanager_abs (os_tasks suspended))))) by
@@ -1286,25 +1862,33 @@ Proof.
     assert (Hinb : In (Build_IdNodeAbs rollback_id p2) (List.concat (idbuckets (task_idmanager_abs (os_tasks suspended))))) by
       (apply in_concat; eexists; split; [exact Hbucket|exact Hin2]).
     pose proof (Huniq _ _ _ Hnd Hina Hinb eq_refl) as Heq.
-    injection Heq as Heq. rewrite Hp, Hp2 in Heq. apply addr_of_arrow_field_inv in Heq. injection Heq as Heq. exact Heq. }
+    injection Heq as Heq. rewrite Hp, Hp2 in Heq.
+    apply CNotation.addr_of_arrow_field_inv in Heq.
+    assert (Hconst : forall a,
+      CNotation.eval_addr_expr (CNotation.RE_const a (CNotation.FET_alias "TaskDescriptor")) = a).
+    { intro a.
+      pose proof (proj1 (assign_field_offset_axiom a)) as Hrep.
+      lazymatch type of Hrep with
+      | CNotation.eval_addr_expr ?R = _ =>
+        pose proof (StructFieldOffsetAxiom.KTaskCNotation.eval_addr R
+          (CNotation.FET_alias "TaskDescriptor")) as Hcast
+      end.
+      rewrite Hrep in Hcast.
+      apply CNotation.eval_addr_expr_congr in Hcast.
+      now rewrite Hrep in Hcast. }
+    now rewrite !Hconst in Heq. }
   subst task_2.
   assert (desc_2 = sd) by congruence. subst desc_2. exfalso. apply PreH4. exact PreH26.
 Qed.
-
-Lemma proof_of__SemaphoreObtain_entail_wit_13_2_split_goal_1 : _SemaphoreObtain_entail_wit_13_2_split_goal_1.
-Proof. Abort.
-
-Lemma proof_of__SemaphoreObtain_entail_wit_13_2_split_goal_2 : _SemaphoreObtain_entail_wit_13_2_split_goal_2.
-Proof. Abort.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_13_2 : _SemaphoreObtain_entail_wit_13_2.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
   rewrite <- PreH16 in PreH9.
   pose proof (wakeup_task_ids _ _ _ _ PreH6) as Hids.
-  assert (Hinfo : os_inv sg_semaphore_obtain_oc after |--
-    “ idbuckets_ok (idmax (task_stable_ids (os_task_stable sg_semaphore_obtain_oc)))
-       (hoffset (task_stable_ids (os_task_stable sg_semaphore_obtain_oc)))
+  assert (Hinfo : os_inv sg after |--
+    “ idbuckets_ok (idmax (task_stable_ids (os_task_stable sg)))
+       (hoffset (task_stable_ids (os_task_stable sg)))
        (idlist (task_idmanager_abs (os_tasks suspended)))
        (idbuckets (task_idmanager_abs (os_tasks suspended))) ”).
   { unfold os_inv, task_inv, store_idmanager. Intros. dump_pre_spatial.
@@ -1325,9 +1909,9 @@ Proof.
   assert (Hfound : task_2 = task).
   { destruct PreH2 as [Hr [Hq [p [Hp [Hin Htask]]]]].
     destruct PreH9 as [Hr2 [Hq2 [p2 [Hp2 [Hin2 Htask2]]]]].
-    assert (Hidx : 0 <= idmanager_bucket_index (task_stable_ids (os_task_stable sg_semaphore_obtain_oc)) rollback_id < Zlength (idbuckets (task_idmanager_abs (os_tasks suspended)))) by
+    assert (Hidx : 0 <= idmanager_bucket_index (task_stable_ids (os_task_stable sg)) rollback_id < Zlength (idbuckets (task_idmanager_abs (os_tasks suspended)))) by
       (unfold idmanager_bucket_index; rewrite Hlen; apply Z.mod_pos_bound; exact Hoff).
-    assert (Hbucket : In (Znth (idmanager_bucket_index (task_stable_ids (os_task_stable sg_semaphore_obtain_oc)) rollback_id)
+    assert (Hbucket : In (Znth (idmanager_bucket_index (task_stable_ids (os_task_stable sg)) rollback_id)
       (idbuckets (task_idmanager_abs (os_tasks suspended))) nil)
       (idbuckets (task_idmanager_abs (os_tasks suspended)))) by (apply Znth_In_Zlength; exact Hidx).
     assert (Hina : In (Build_IdNodeAbs rollback_id p) (List.concat (idbuckets (task_idmanager_abs (os_tasks suspended))))) by
@@ -1335,220 +1919,318 @@ Proof.
     assert (Hinb : In (Build_IdNodeAbs rollback_id p2) (List.concat (idbuckets (task_idmanager_abs (os_tasks suspended))))) by
       (apply in_concat; eexists; split; [exact Hbucket|exact Hin2]).
     pose proof (Huniq _ _ _ Hnd Hina Hinb eq_refl) as Heq.
-    injection Heq as Heq. rewrite Hp, Hp2 in Heq. apply addr_of_arrow_field_inv in Heq. injection Heq as Heq. exact Heq. }
+    injection Heq as Heq. rewrite Hp, Hp2 in Heq.
+    apply CNotation.addr_of_arrow_field_inv in Heq.
+    assert (Hconst : forall a,
+      CNotation.eval_addr_expr (CNotation.RE_const a (CNotation.FET_alias "TaskDescriptor")) = a).
+    { intro a.
+      pose proof (proj1 (assign_field_offset_axiom a)) as Hrep.
+      lazymatch type of Hrep with
+      | CNotation.eval_addr_expr ?R = _ =>
+        pose proof (StructFieldOffsetAxiom.KTaskCNotation.eval_addr R
+          (CNotation.FET_alias "TaskDescriptor")) as Hcast
+      end.
+      rewrite Hrep in Hcast.
+      apply CNotation.eval_addr_expr_congr in Hcast.
+      now rewrite Hrep in Hcast. }
+    now rewrite !Hconst in Heq. }
   subst task_2.
   assert (desc_2 = sd) by congruence. subst desc_2.
+
   Exists after. split_pure_spatial.
   - cancel.
-  - split_pures; dump_pre_spatial; try assumption; try reflexivity.
-    assert (Hstep : semaphore_obtain_effect id_pre wait_time held (inl (-5)) after).
-  { right. exists original. split; [exact PreH21|]. split; [exact PreH22|].
-    right. split; [exact PreH23|]. right. split; [lia|].
-    exists task, desc, suspended. split; [exact PreH16|]. split; [exact PreH17|].
-    split; [exact PreH18|]. split; [rewrite <- PreH19; exact PreH24|].
-    right. split; [exact PreH14|]. exists sd, suspended, 0, (-5).
-    split; [exact PreH25|]. split; [exact PreH27|]. right.
-    split; [lia|]. split; [reflexivity|]. exists sd. auto. }
-  assert (Hguard : orb (semaphore_id_invalid id_pre)
-    (andb (Z.ltb msec_pre 0) (negb (Z.eqb msec_pre (-1)))) = false).
-  { unfold semaphore_id_invalid.
-    assert (Z.ltb id_pre 0 = false) by (apply Z.ltb_ge; lia).
-    assert (Z.ltb 65535 id_pre = false) by (apply Z.ltb_ge; lia).
-    rewrite H, H0. simpl.
-    destruct (Z.eq_dec msec_pre (-1)) as [Heq|Hne].
-    - subst msec_pre. reflexivity.
-    - assert (Z.ltb msec_pre 0 = false) by (apply Z.ltb_ge; lia).
-      rewrite H1. reflexivity. }
-  unfold abs_semaphore_obtain in PreH29. rewrite obtain_if_bool in PreH29. rewrite Hguard, <- PreH13 in PreH29.
-  destruct PreH29 as [states [Hseen Hwp]].
-  unfold safe in Hwp. rewrite wp_bind, wp_assertS in Hwp.
-  destruct Hwp as [_ Hwp].
-  apply (proj1 (wp_bind (task_atomic_cmd (abs_semaphore_obtain_locked id_pre wait_time))
-    (semaphore_obtain_after_locked sg_semaphore_obtain_oc) X_semaphore_obtain_oc states)) in Hwp.
-  exists (Crtos_RTrans after). split; [unfold LastSeen; reflexivity|].
-  unfold safe.
-  change (weakestpre (semaphore_obtain_after_locked sg_semaphore_obtain_oc (inl (-5)))
-    X_semaphore_obtain_oc (Crtos_RTrans after)).
-  eapply (wp_spec (task_atomic_cmd (abs_semaphore_obtain_locked id_pre wait_time)) states
-    (Crtos_RTrans after) (inl (-5))) with
-    (Q := fun r => weakestpre (semaphore_obtain_after_locked sg_semaphore_obtain_oc r) X_semaphore_obtain_oc);
-    [|exact Hwp].
-  cbn [task_atomic_cmd abs_semaphore_obtain_locked MonadErr.nrm].
-  exists held, after. split; [apply Hseen; exact PreH28|].
-  split; [exact Hstep|reflexivity].
+  - split_pures; dump_pre_spatial; try assumption; try reflexivity; try exact I.
+    assert (Hstep : (abs_semaphore_obtain_locked id wait_time).(MonadErr.nrm) held ObtainNoMemory after).
+    { eapply (semaphore_obtain_no_memory id wait_time held after original task).
+      - split; [split; assumption|reflexivity].
+      - exact PreH23.
+      - lia.
+      - split; [exact PreH16|]. split; [exact PreH17|].
+        exists desc, suspended. split; [exact PreH18|].
+        split; [rewrite <- PreH19; exact PreH24|].
+        right. split; [exact PreH14|].
+        exists sd, 0, (-NOMEMORY), suspended.
+        split; [exact PreH25|]. split; [exact PreH27|].
+        right. split; [unfold NOMEMORY, KOK; lia|].
+        split; [reflexivity|]. exists sd. auto. }
+    assert (Hguard : ~ (semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER))).
+    { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+    unfold abs_semaphore_obtain in PreH30 at 1.
+    rewrite (if_pure_cond_false _ _ _ Hguard) in PreH30.
+    prog_nf in PreH30.
+    rewrite <- PreH13 in PreH30.
+    destruct PreH30 as [states [Hseen Hwp]].
+    unfold safe in Hwp. rewrite wp_bind, wp_assertS in Hwp.
+    destruct Hwp as [_ Hwp].
+    apply (proj1 (wp_bind (task_atomic_cmd (abs_semaphore_obtain_locked id wait_time))
+      (fun action => match action with
+        | ObtainMissing => ret (-KERROR)
+        | ObtainAcquired => ret KOK
+        | ObtainTimeout => ret (-KTIMEOUT)
+        | ObtainNoMemory => ret (-NOMEMORY)
+        | ObtainWait t => abs_ktask_assign ;;
+            assertS (semaphore_status_entry sg t) ;; task_atomic_cmd (semaphore_read_status t)
+        end) X states)) in Hwp.
+    exists (Crtos_RTrans after). split; [unfold LastSeen; reflexivity|].
+    unfold safe.
+    lazymatch type of Hwp with
+    | weakestpre ?program ?continuation ?input =>
+      change (continuation ObtainNoMemory (Crtos_RTrans after));
+      eapply (wp_spec program input (Crtos_RTrans after) ObtainNoMemory)
+        with (Q := continuation)
+    end; [|exact Hwp].
+    eapply task_atomic_cmd_intro; [apply Hseen; exact PreH28|exact PreH29|exact Hstep].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_14_1 : _SemaphoreObtain_entail_wit_14_1.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  Exists st_after (fun (_ : unit) => weakestpre (semaphore_obtain_after_assign sg_semaphore_obtain_oc task) X_semaphore_obtain_oc).
+  Exists st_after
+    (fun (_ : unit) => weakestpre
+      (assertS (semaphore_status_entry sg task) ;;
+       task_atomic_cmd (semaphore_read_status task)) X).
   split_pure_spatial.
-  - Intros. cancel (InsideCritical sg_semaphore_obtain_oc held).
+  - cancel (InsideCritical sg held).
     exact (PreH23 st_after delay_after retval PreH2).
   - split_pures; dump_pre_spatial; try assumption; try reflexivity.
-    + assert (Hstep : semaphore_obtain_effect id_pre wait_time held (inr task) st_after).
-      { right. exists original. split; [exact PreH14|]. split; [exact PreH15|].
-        right. split; [exact PreH16|]. right. split; [lia|].
-        exists task, desc, suspended. split; [exact PreH9|]. split; [exact PreH10|].
-        split; [exact PreH11|]. split; [rewrite <- PreH12; exact PreH17|].
-        right. split; [exact PreH7|]. exists sd, st_after, delay_after, retval.
-        split; [exact PreH18|]. split; [exact PreH2|]. left. auto. }
-      assert (Hguard : orb (semaphore_id_invalid id_pre)
-        (andb (Z.ltb msec_pre 0) (negb (Z.eqb msec_pre (-1)))) = false).
-      { unfold semaphore_id_invalid.
-        assert (Hb0 : Z.ltb id_pre 0 = false) by (apply Z.ltb_ge; lia).
-        assert (Hbhi : Z.ltb 65535 id_pre = false) by (apply Z.ltb_ge; lia).
-        rewrite Hb0, Hbhi. simpl.
-        destruct (Z.eq_dec msec_pre (-1)) as [Heq|Hne].
-        - subst msec_pre. reflexivity.
-        - assert (Hbm : Z.ltb msec_pre 0 = false) by (apply Z.ltb_ge; lia).
-          rewrite Hbm. reflexivity. }
-      unfold abs_semaphore_obtain in PreH25 at 1. rewrite obtain_if_bool in PreH25. prog_nf in PreH25.
-      rewrite Hguard, <- PreH6 in PreH25.
-      destruct PreH25 as [states [Hseen Hwp]].
-      unfold safe in Hwp. rewrite wp_bind, wp_assertS in Hwp.
-      destruct Hwp as [_ Hwp].
-      apply (proj1 (wp_bind (task_atomic_cmd (abs_semaphore_obtain_locked id_pre wait_time))
-        (semaphore_obtain_after_locked sg_semaphore_obtain_oc) X_semaphore_obtain_oc states)) in Hwp.
-      exists (Crtos_RTrans st_after). split; [unfold LastSeen; reflexivity|].
-      unfold safe. rewrite <- wp_bind.
-      change (weakestpre (semaphore_obtain_after_locked sg_semaphore_obtain_oc (inr task))
-        X_semaphore_obtain_oc (Crtos_RTrans st_after)).
-      eapply (wp_spec (task_atomic_cmd (abs_semaphore_obtain_locked id_pre wait_time)) states
-        (Crtos_RTrans st_after) (inr task)) with
-        (Q := fun r => weakestpre (semaphore_obtain_after_locked sg_semaphore_obtain_oc r) X_semaphore_obtain_oc);
-        [|exact Hwp].
-      cbn [task_atomic_cmd abs_semaphore_obtain_locked MonadErr.nrm].
-      exists held, st_after. split; [apply Hseen; exact PreH24|].
-      split; [exact Hstep|reflexivity].
-    + intros st [states [Hseen Hwp]]. exists states. split; [exact Hseen|].
+    + assert (Hguard : ~ (semaphore_id_invalid id \/
+          (msec < 0 /\ msec <> KWAIT_FOREVER))).
+      { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+      assert (Hstep : (abs_semaphore_obtain_locked id wait_time).(MonadErr.nrm)
+          held (ObtainWait task) st_after).
+      { apply (semaphore_obtain_wait id wait_time held st_after original task).
+        - change ((In original (os_semaphores held) /\
+            semaphore_id original = id) /\ held = held).
+          auto.
+        - exact PreH16.
+        - lia.
+        - unfold semaphore_obtain_wait_setup.
+          split; [exact PreH9|]. split; [exact PreH10|].
+          exists desc, suspended.
+          split; [exact PreH11|].
+          split; [rewrite <- PreH12; exact PreH17|].
+          right. split; [exact PreH7|].
+          exists sd, delay_after, retval, st_after.
+          split; [exact PreH18|]. split; [exact PreH2|].
+          left. repeat split; assumption || reflexivity. }
+      unfold abs_semaphore_obtain in PreH26 at 1.
+      rewrite (if_pure_cond_false _ _ _ Hguard), <- PreH6 in PreH26.
+      prog_nf in PreH26.
+      apply safeExec_assertS_seq in PreH26.
+      pose proof (highstepbind_derive
+        (task_atomic_cmd (abs_semaphore_obtain_locked id wait_time))
+        (fun action => match action with
+         | ObtainMissing => ret (-KERROR)
+         | ObtainAcquired => ret KOK
+         | ObtainTimeout => ret (-KTIMEOUT)
+         | ObtainNoMemory => ret (-NOMEMORY)
+         | ObtainWait t => abs_ktask_assign ;;
+             assertS (semaphore_status_entry sg t) ;;
+             task_atomic_cmd (semaphore_read_status t)
+         end)
+         (fun states => semaphore_obtain_entry sg id wait_time states /\ LastSeen before states)
+         (ObtainWait task) (LastSeen st_after)) as Hadvance.
+      specialize (Hadvance ltac:(
+        intros states [_ Hseen];
+        exists (Crtos_RTrans st_after); split;
+        [eapply task_atomic_cmd_intro; [apply Hseen; exact PreH24|exact PreH25|exact Hstep]
+        |unfold LastSeen; reflexivity]) X PreH26).
+      cbn beta iota in Hadvance.
+      destruct Hadvance as [states [Hseen Hwp]].
+      exists states. split; [exact Hseen|].
       unfold safe in Hwp |- *.
-      exact (proj1 (wp_ret tt (fun (_ : unit) => weakestpre (semaphore_obtain_after_assign sg_semaphore_obtain_oc task) X_semaphore_obtain_oc) states) Hwp).
+      apply (proj1 (wp_bind _ _ _ states)) in Hwp.
+      exact Hwp.
+    + intros st [states [Hseen Hwp]].
+      apply (proj1 (semaphore_obtain_status_continuation sg task st X)).
+      exists states. split; [exact Hseen|].
+      unfold safe in Hwp |- *.
+      exact (proj1 (wp_ret tt
+        (fun (_ : unit) => weakestpre
+          (assertS (semaphore_status_entry sg task) ;;
+           task_atomic_cmd (semaphore_read_status task)) X) states) Hwp).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_14_2 : _SemaphoreObtain_entail_wit_14_2.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  Exists st_after (fun (_ : unit) => weakestpre (semaphore_obtain_after_assign sg_semaphore_obtain_oc task) X_semaphore_obtain_oc).
+  Exists st_after
+    (fun (_ : unit) => weakestpre
+      (assertS (semaphore_status_entry sg task) ;;
+       task_atomic_cmd (semaphore_read_status task)) X).
   split_pure_spatial.
-  - Intros. cancel (InsideCritical sg_semaphore_obtain_oc held).
+  - cancel (InsideCritical sg held).
     exact (PreH23 st_after delay_after retval PreH2).
   - split_pures; dump_pre_spatial; try assumption; try reflexivity.
-    + assert (Hstep : semaphore_obtain_effect id_pre wait_time held (inr task) st_after).
-      { right. exists original. split; [exact PreH14|]. split; [exact PreH15|].
-        right. split; [exact PreH16|]. right. split; [lia|].
-        exists task, desc, suspended. split; [exact PreH9|]. split; [exact PreH10|].
-        split; [exact PreH11|]. split; [rewrite <- PreH12; exact PreH17|].
-        right. split; [exact PreH7|]. exists sd, st_after, delay_after, retval.
-        split; [exact PreH18|]. split; [exact PreH2|]. left. auto. }
-      assert (Hguard : orb (semaphore_id_invalid id_pre)
-        (andb (Z.ltb msec_pre 0) (negb (Z.eqb msec_pre (-1)))) = false).
-      { unfold semaphore_id_invalid.
-        assert (Hb0 : Z.ltb id_pre 0 = false) by (apply Z.ltb_ge; lia).
-        assert (Hbhi : Z.ltb 65535 id_pre = false) by (apply Z.ltb_ge; lia).
-        rewrite Hb0, Hbhi. simpl.
-        destruct (Z.eq_dec msec_pre (-1)) as [Heq|Hne].
-        - subst msec_pre. reflexivity.
-        - assert (Hbm : Z.ltb msec_pre 0 = false) by (apply Z.ltb_ge; lia).
-          rewrite Hbm. reflexivity. }
-      unfold abs_semaphore_obtain in PreH25 at 1. rewrite obtain_if_bool in PreH25. prog_nf in PreH25.
-      rewrite Hguard, <- PreH6 in PreH25.
-      destruct PreH25 as [states [Hseen Hwp]].
-      unfold safe in Hwp. rewrite wp_bind, wp_assertS in Hwp.
-      destruct Hwp as [_ Hwp].
-      apply (proj1 (wp_bind (task_atomic_cmd (abs_semaphore_obtain_locked id_pre wait_time))
-        (semaphore_obtain_after_locked sg_semaphore_obtain_oc) X_semaphore_obtain_oc states)) in Hwp.
-      exists (Crtos_RTrans st_after). split; [unfold LastSeen; reflexivity|].
-      unfold safe. rewrite <- wp_bind.
-      change (weakestpre (semaphore_obtain_after_locked sg_semaphore_obtain_oc (inr task))
-        X_semaphore_obtain_oc (Crtos_RTrans st_after)).
-      eapply (wp_spec (task_atomic_cmd (abs_semaphore_obtain_locked id_pre wait_time)) states
-        (Crtos_RTrans st_after) (inr task)) with
-        (Q := fun r => weakestpre (semaphore_obtain_after_locked sg_semaphore_obtain_oc r) X_semaphore_obtain_oc);
-        [|exact Hwp].
-      cbn [task_atomic_cmd abs_semaphore_obtain_locked MonadErr.nrm].
-      exists held, st_after. split; [apply Hseen; exact PreH24|].
-      split; [exact Hstep|reflexivity].
-    + intros st [states [Hseen Hwp]]. exists states. split; [exact Hseen|].
+    + assert (Hguard : ~ (semaphore_id_invalid id \/
+          (msec < 0 /\ msec <> KWAIT_FOREVER))).
+      { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+      assert (Hstep : (abs_semaphore_obtain_locked id wait_time).(MonadErr.nrm)
+          held (ObtainWait task) st_after).
+      { apply (semaphore_obtain_wait id wait_time held st_after original task).
+        - change ((In original (os_semaphores held) /\
+            semaphore_id original = id) /\ held = held).
+          auto.
+        - exact PreH16.
+        - lia.
+        - unfold semaphore_obtain_wait_setup.
+          split; [exact PreH9|]. split; [exact PreH10|].
+          exists desc, suspended.
+          split; [exact PreH11|].
+          split; [rewrite <- PreH12; exact PreH17|].
+          right. split; [exact PreH7|].
+          exists sd, delay_after, retval, st_after.
+          split; [exact PreH18|]. split; [exact PreH2|].
+          left. repeat split; assumption || reflexivity. }
+      unfold abs_semaphore_obtain in PreH26 at 1.
+      rewrite (if_pure_cond_false _ _ _ Hguard), <- PreH6 in PreH26.
+      prog_nf in PreH26.
+      apply safeExec_assertS_seq in PreH26.
+      pose proof (highstepbind_derive
+        (task_atomic_cmd (abs_semaphore_obtain_locked id wait_time))
+        (fun action => match action with
+         | ObtainMissing => ret (-KERROR)
+         | ObtainAcquired => ret KOK
+         | ObtainTimeout => ret (-KTIMEOUT)
+         | ObtainNoMemory => ret (-NOMEMORY)
+         | ObtainWait t => abs_ktask_assign ;;
+             assertS (semaphore_status_entry sg t) ;;
+             task_atomic_cmd (semaphore_read_status t)
+         end)
+         (fun states => semaphore_obtain_entry sg id wait_time states /\ LastSeen before states)
+         (ObtainWait task) (LastSeen st_after)) as Hadvance.
+      specialize (Hadvance ltac:(
+        intros states [_ Hseen];
+        exists (Crtos_RTrans st_after); split;
+        [eapply task_atomic_cmd_intro; [apply Hseen; exact PreH24|exact PreH25|exact Hstep]
+        |unfold LastSeen; reflexivity]) X PreH26).
+      cbn beta iota in Hadvance.
+      destruct Hadvance as [states [Hseen Hwp]].
+      exists states. split; [exact Hseen|].
       unfold safe in Hwp |- *.
-      exact (proj1 (wp_ret tt (fun (_ : unit) => weakestpre (semaphore_obtain_after_assign sg_semaphore_obtain_oc task) X_semaphore_obtain_oc) states) Hwp).
+      apply (proj1 (wp_bind _ _ _ states)) in Hwp.
+      exact Hwp.
+    + intros st [states [Hseen Hwp]].
+      apply (proj1 (semaphore_obtain_status_continuation sg task st X)).
+      exists states. split; [exact Hseen|].
+      unfold safe in Hwp |- *.
+      exact (proj1 (wp_ret tt
+        (fun (_ : unit) => weakestpre
+          (assertS (semaphore_status_entry sg task) ;;
+           task_atomic_cmd (semaphore_read_status task)) X) states) Hwp).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_14_3 : _SemaphoreObtain_entail_wit_14_3.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  Exists suspended (fun (_ : unit) => weakestpre (semaphore_obtain_after_assign sg_semaphore_obtain_oc task) X_semaphore_obtain_oc).
+  Exists suspended
+    (fun (_ : unit) =>
+       weakestpre (assertS (semaphore_status_entry sg task) ;;
+                   task_atomic_cmd (semaphore_read_status task)) X).
   split_pure_spatial.
   - cancel.
   - split_pures; dump_pre_spatial; try assumption; try reflexivity.
-    + assert (Hstep : semaphore_obtain_effect id_pre wait_time held (inr task) suspended).
-      { right. exists original. split; [exact PreH14|]. split; [exact PreH15|].
-        right. split; [exact PreH16|]. right. split; [lia|].
-        exists task, desc, suspended. split; [exact PreH9|]. split; [exact PreH10|].
-        split; [exact PreH11|]. split; [rewrite <- PreH12; exact PreH17|].
-        left. repeat split; auto; lia. }
-      assert (Hguard : orb (semaphore_id_invalid id_pre)
-        (andb (Z.ltb msec_pre 0) (negb (Z.eqb msec_pre (-1)))) = false).
-      { unfold semaphore_id_invalid.
-        assert (Hb0 : Z.ltb id_pre 0 = false) by (apply Z.ltb_ge; lia).
-        assert (Hbhi : Z.ltb 65535 id_pre = false) by (apply Z.ltb_ge; lia).
-        rewrite Hb0, Hbhi. simpl.
-        destruct (Z.eq_dec msec_pre (-1)) as [Heq|Hne].
-        - subst msec_pre. reflexivity.
-        - assert (Hbm : Z.ltb msec_pre 0 = false) by (apply Z.ltb_ge; lia).
-          rewrite Hbm. reflexivity. }
-      unfold abs_semaphore_obtain in PreH22 at 1. rewrite obtain_if_bool in PreH22. prog_nf in PreH22.
-      rewrite Hguard, <- PreH5 in PreH22.
-      destruct PreH22 as [states [Hseen Hwp]].
-      unfold safe in Hwp. rewrite wp_bind, wp_assertS in Hwp.
-      destruct Hwp as [_ Hwp].
-      apply (proj1 (wp_bind (task_atomic_cmd (abs_semaphore_obtain_locked id_pre wait_time))
-        (semaphore_obtain_after_locked sg_semaphore_obtain_oc) X_semaphore_obtain_oc states)) in Hwp.
-      exists (Crtos_RTrans suspended). split; [unfold LastSeen; reflexivity|].
-      unfold safe. rewrite <- wp_bind.
-      change (weakestpre (semaphore_obtain_after_locked sg_semaphore_obtain_oc (inr task))
-        X_semaphore_obtain_oc (Crtos_RTrans suspended)).
-      eapply (wp_spec (task_atomic_cmd (abs_semaphore_obtain_locked id_pre wait_time)) states
-        (Crtos_RTrans suspended) (inr task)) with
-        (Q := fun r => weakestpre (semaphore_obtain_after_locked sg_semaphore_obtain_oc r) X_semaphore_obtain_oc);
-        [|exact Hwp].
-      cbn [task_atomic_cmd abs_semaphore_obtain_locked MonadErr.nrm].
-      exists held, suspended. split; [apply Hseen; exact PreH21|].
-      split; [exact Hstep|reflexivity].
-    + intros st [states [Hseen Hwp]]. exists states. split; [exact Hseen|].
-      unfold safe in Hwp |- *.
-      exact (proj1 (wp_ret tt (fun (_ : unit) => weakestpre (semaphore_obtain_after_assign sg_semaphore_obtain_oc task) X_semaphore_obtain_oc) states) Hwp).
+    + assert (Hstep :
+        (abs_semaphore_obtain_locked id wait_time).(MonadErr.nrm)
+          held (ObtainWait task) suspended).
+      { apply (semaphore_obtain_wait id wait_time held suspended original task).
+        - cbn [semaphore_lookup get MonadErr.nrm]. repeat split; assumption.
+        - exact PreH16.
+        - exact PreH6.
+        - unfold semaphore_obtain_wait_setup.
+          split; [exact PreH9 |].
+          split; [exact PreH10 |].
+          exists desc, suspended.
+          split; [exact PreH11 |].
+          split; [rewrite <- PreH12; exact PreH17 |].
+          left. repeat split; lia || reflexivity. }
+      unfold abs_semaphore_obtain in PreH23 at 1.
+      erewrite if_pure_cond_false in PreH23
+        by (unfold semaphore_id_invalid, KWAIT_FOREVER in *; lia).
+      prog_nf in PreH23.
+      rewrite <- PreH5 in PreH23.
+      apply safeExec_assertS_seq in PreH23.
+      destruct PreH23 as [states [[_ Hseen] Hsafe]].
+      exists (Crtos_RTrans suspended). split; [unfold LastSeen; reflexivity |].
+      unfold safe in Hsafe |- *.
+      rewrite <- wp_bind.
+      apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
+      destruct Hsafe as [_ Hcontinuation].
+      apply (Hcontinuation (ObtainWait task) (Crtos_RTrans suspended)).
+      eapply task_atomic_cmd_intro; [|exact PreH22|exact Hstep].
+      apply (proj2 (Hseen held)). exact PreH21.
+    + intros st [states [Hseen Hsafe]].
+      apply (proj1 (semaphore_obtain_status_continuation sg task st X)).
+      exists states. split; [exact Hseen |].
+      unfold safe in Hsafe |- *.
+      apply (proj1 (wp_ret _ _ _)) in Hsafe. exact Hsafe.
 Qed.
 
-Lemma proof_of__SemaphoreObtain_entail_wit_15_split_goal_1 : _SemaphoreObtain_entail_wit_15_split_goal_1.
+Lemma proof_of__SemaphoreObtain_entail_wit_14_4 : _SemaphoreObtain_entail_wit_14_4.
 Proof.
-LLM_pre_process ltac:(lia || int_auto).
+  LLM_pre_process ltac:(lia || int_auto).
+  Exists suspended
+    (fun (_ : unit) =>
+       weakestpre (assertS (semaphore_status_entry sg task) ;;
+                   task_atomic_cmd (semaphore_read_status task)) X).
+  split_pure_spatial.
+  - cancel.
+  - split_pures; dump_pre_spatial; try assumption; try reflexivity.
+    + assert (Hstep :
+        (abs_semaphore_obtain_locked id wait_time).(MonadErr.nrm)
+          held (ObtainWait task) suspended).
+      { apply (semaphore_obtain_wait id wait_time held suspended original task).
+        - cbn [semaphore_lookup get MonadErr.nrm]. repeat split; assumption.
+        - exact PreH16.
+        - exact PreH6.
+        - unfold semaphore_obtain_wait_setup.
+          split; [exact PreH9 |].
+          split; [exact PreH10 |].
+          exists desc, suspended.
+          split; [exact PreH11 |].
+          split; [rewrite <- PreH12; exact PreH17 |].
+          left. repeat split; lia || reflexivity. }
+      unfold abs_semaphore_obtain in PreH23 at 1.
+      erewrite if_pure_cond_false in PreH23
+        by (unfold semaphore_id_invalid, KWAIT_FOREVER in *; lia).
+      prog_nf in PreH23.
+      rewrite <- PreH5 in PreH23.
+      apply safeExec_assertS_seq in PreH23.
+      destruct PreH23 as [states [[_ Hseen] Hsafe]].
+      exists (Crtos_RTrans suspended). split; [unfold LastSeen; reflexivity |].
+      unfold safe in Hsafe |- *.
+      rewrite <- wp_bind.
+      apply (proj1 (wp_bind _ _ _ states)) in Hsafe.
+      destruct Hsafe as [_ Hcontinuation].
+      apply (Hcontinuation (ObtainWait task) (Crtos_RTrans suspended)).
+      eapply task_atomic_cmd_intro; [|exact PreH22|exact Hstep].
+      apply (proj2 (Hseen held)). exact PreH21.
+    + intros st [states [Hseen Hsafe]].
+      apply (proj1 (semaphore_obtain_status_continuation sg task st X)).
+      exists states. split; [exact Hseen |].
+      unfold safe in Hsafe |- *.
+      apply (proj1 (wp_ret _ _ _)) in Hsafe. exact Hsafe.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_15 : _SemaphoreObtain_entail_wit_15.
 Proof.
-aggressive_pre_process.
-Goal_apply proof_of__SemaphoreObtain_entail_wit_15_split_goal_1.
+  LLM_pre_process ltac:(lia || int_auto).
+  Exists after.
+  split_pure_spatial.
+  - cancel.
+  - destruct (PreH8 after PreH1) as [Hentry Hread].
+    split_pures; dump_pre_spatial; assumption.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_16 : _SemaphoreObtain_entail_wit_16.
 Proof.
 LLM_pre_process ltac:(lia || int_auto).
-assert (Hentry : semaphore_status_entry sg_semaphore_obtain_oc task (Crtos_RTrans scheduled)).
-{ destruct PreH6 as [states [Hstates Hsafe]].
-  unfold LastSeen in Hstates.
-  unfold safe, semaphore_obtain_after_assign in Hsafe.
-  rewrite wp_bind, wp_assertS in Hsafe.
-  destruct Hsafe as [Hentry _].
-  unfold semaphore_status_entry in Hentry |- *.
-  intros obs Hobs. apply Hentry.
-  apply (proj2 (Hstates obs)). exact Hobs. }
-pose proof (Hentry st_lock PreH1) as Hguard.
-prop_apply_p Hguard. Intros_p Hg. destruct Hg as [d Hd].
-Exists d st_lock.
+prop_apply_p (PreH7 st_lock PreH1 PreH2).
+Intros_p Hg. destruct Hg as [d Hd].
+Exists st_lock d.
 split_pure_spatial.
-- cancel (InsideCritical sg_semaphore_obtain_oc st_lock).
-  remember (store_int (&(task # "TaskDescriptor" ->ₛ "exstatus")) (tdExstatus d) -* os_inv sg_semaphore_obtain_oc st_lock) as W eqn:HW.
+- cancel (InsideCritical sg st_lock).
+  remember (store_int (&(task # "TaskDescriptor" ->ₛ "exstatus")) (tdExstatus d) -* os_inv sg st_lock) as W eqn:HW.
   unfold os_inv at 1. unfold task_inv at 1. Intros.
   sep_apply_l_atomic (store_map_split store_published_task task d
     (task_desc_map (os_tasks st_lock)) Hd).
@@ -1574,34 +2256,28 @@ Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_17_split_goal_2 : _SemaphoreObtain_entail_wit_17_split_goal_2.
 Proof.
-LLM_pre_process ltac:(lia || int_auto).
-dump_pre_spatial.
-assert (Hstep : hs_eval (task_atomic_cmd (semaphore_read_status task)) (LastSeen scheduled) (LastSeen observed) (tdExstatus status_desc)).
-{ intros states Hseen. exists (Crtos_RTrans observed). split.
-  - cbn [task_atomic_cmd os_atomic_cmd semaphore_read_status MonadErr.nrm].
-    exists observed, observed. split.
-    + apply Hseen. exact PreH7.
-    + split.
-      * split; [reflexivity|]. exists status_desc. auto.
-      * reflexivity.
-  - unfold LastSeen. reflexivity. }
-eapply (highstependret_derive _ _ (tdExstatus status_desc) (fun _ => LastSeen observed) Hstep).
-unfold semaphore_obtain_after_assign in PreH8 at 1.
-prog_nf in PreH8.
-destruct PreH8 as [states [Hseen Hwp]].
-exists states. split; [exact Hseen|].
-unfold safe in Hwp |- *.
-rewrite wp_bind, wp_assertS in Hwp.
-exact (proj2 Hwp).
+  LLM_pre_process ltac:(lia || int_auto).
+  dump_pre_spatial.
+  assert (Hread : (semaphore_read_status task).(MonadErr.nrm) observed
+      (tdExstatus status_desc) observed).
+  { split; [reflexivity|]. exists status_desc. split; [exact PreH11|reflexivity]. }
+  assert (Hstep : hs_eval (task_atomic_cmd (semaphore_read_status task))
+      (LastSeen scheduled) (LastSeen observed) (tdExstatus status_desc)).
+  { intros states Hseen. exists (Crtos_RTrans observed). split.
+    - exact (task_atomic_cmd_intro (semaphore_read_status task) states observed
+        (tdExstatus status_desc) observed ((proj2 (Hseen observed)) PreH7) PreH8 Hread).
+    - unfold LastSeen. reflexivity. }
+  exact (highstependret_derive _ _ (tdExstatus status_desc) (fun _ => LastSeen observed)
+    Hstep X PreH10).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_entail_wit_17_split_goal_spatial : _SemaphoreObtain_entail_wit_17_split_goal_spatial.
 Proof.
 LLM_pre_process ltac:(lia || int_auto).
-cancel (InsideCritical sg_semaphore_obtain_oc observed).
+cancel (InsideCritical sg observed).
 sep_apply_r_atomic (derivable1_wand_elim1
   (store_int (&(task # "TaskDescriptor" ->ₛ "exstatus")) (tdExstatus status_desc))
-  (os_inv sg_semaphore_obtain_oc observed)).
+  (os_inv sg observed)).
 cancel.
 Qed.
 
@@ -1612,88 +2288,120 @@ Goal_apply proof_of__SemaphoreObtain_entail_wit_17_split_goal_spatial.
 Goal_apply proof_of__SemaphoreObtain_entail_wit_17_split_goal_2.
 Qed.
 
-Lemma proof_of__SemaphoreObtain_return_wit_6_split_goal_1 : _SemaphoreObtain_return_wit_6_split_goal_1.
+Lemma proof_of__SemaphoreObtain_return_wit_2 : _SemaphoreObtain_return_wit_2.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  match goal with
-  | H : safeExec _ (abs_semaphore_obtain ?sg ?id ?ms) _ |- _ =>
-    assert (E : orb (semaphore_id_invalid id)
-      (andb (Z.ltb ms 0) (negb (Z.eqb ms (-1)))) = true);
-    [ unfold semaphore_id_invalid;
-      repeat rewrite Bool.orb_true_iff;
-      repeat rewrite Bool.andb_true_iff;
-      rewrite Bool.negb_true_iff;
-      repeat rewrite Z.ltb_lt;
-      rewrite Z.eqb_neq; lia
-    | unfold abs_semaphore_obtain in H; rewrite obtain_if_bool in H; prog_nf in H;
-      rewrite E in H; exact H ]
-  end.
+  Exists after_wakeup.
+  split_pure_spatial; [cancel | dump_pre_spatial; exact PreH5].
+Qed.
+
+Lemma proof_of__SemaphoreObtain_return_wit_4 : _SemaphoreObtain_return_wit_4.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  Exists (replace_semaphores
+    (semaphore_set_value (semaphore_addr original)
+      (semaphore_value original - 1) (os_semaphores held)) held).
+  split_pure_spatial; [cancel |].
+  dump_pre_spatial. rewrite PreH6 in PreH8. exact PreH8.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_return_wit_5 : _SemaphoreObtain_return_wit_5.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  Exists held.
+  split_pure_spatial; [cancel | dump_pre_spatial; exact PreH8].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_return_wit_6 : _SemaphoreObtain_return_wit_6.
 Proof.
-  aggressive_pre_process.
-  Goal_apply proof_of__SemaphoreObtain_return_wit_6_split_goal_1.
-Qed.
-
-Lemma proof_of__SemaphoreObtain_return_wit_7_split_goal_1 : _SemaphoreObtain_return_wit_7_split_goal_1.
-Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  match goal with
-  | H : safeExec _ (abs_semaphore_obtain ?sg ?id ?ms) _ |- _ =>
-    assert (E : orb (semaphore_id_invalid id)
-      (andb (Z.ltb ms 0) (negb (Z.eqb ms (-1)))) = true);
-    [ unfold semaphore_id_invalid;
-      repeat rewrite Bool.orb_true_iff;
-      repeat rewrite Bool.andb_true_iff;
-      rewrite Bool.negb_true_iff;
-      repeat rewrite Z.ltb_lt;
-      rewrite Z.eqb_neq; lia
-    | unfold abs_semaphore_obtain in H; rewrite obtain_if_bool in H; prog_nf in H;
-      rewrite E in H; exact H ]
-  end.
+  Exists before.
+  split_pure_spatial; [cancel |].
+  dump_pre_spatial.
+  assert (Hinvalid : semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER)).
+  { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+  unfold abs_semaphore_obtain in PreH7 at 1.
+  unfold if_else in PreH7.
+  prog_nf in PreH7.
+  apply safeExec_choice_l in PreH7.
+  apply safeExec_testst_bind in PreH7; [exact PreH7|intros; exact Hinvalid].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_return_wit_7 : _SemaphoreObtain_return_wit_7.
 Proof.
-  aggressive_pre_process.
-  Goal_apply proof_of__SemaphoreObtain_return_wit_7_split_goal_1.
-Qed.
-
-Lemma proof_of__SemaphoreObtain_return_wit_8_split_goal_1 : _SemaphoreObtain_return_wit_8_split_goal_1.
-Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  match goal with
-  | H : safeExec _ (abs_semaphore_obtain ?sg ?id ?ms) _ |- _ =>
-    assert (E : orb (semaphore_id_invalid id)
-      (andb (Z.ltb ms 0) (negb (Z.eqb ms (-1)))) = true);
-    [ unfold semaphore_id_invalid;
-      repeat rewrite Bool.orb_true_iff;
-      repeat rewrite Bool.andb_true_iff;
-      rewrite Bool.negb_true_iff;
-      repeat rewrite Z.ltb_lt;
-      rewrite Z.eqb_neq; lia
-    | unfold abs_semaphore_obtain in H; rewrite obtain_if_bool in H; prog_nf in H;
-      rewrite E in H; exact H ]
-  end.
+  Exists before.
+  split_pure_spatial; [cancel |].
+  dump_pre_spatial.
+  assert (Hinvalid : semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER)).
+  { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+  unfold abs_semaphore_obtain in PreH4 at 1.
+  unfold if_else in PreH4.
+  prog_nf in PreH4.
+  apply safeExec_choice_l in PreH4.
+  apply safeExec_testst_bind in PreH4; [exact PreH4|intros; exact Hinvalid].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_return_wit_8 : _SemaphoreObtain_return_wit_8.
 Proof.
-  aggressive_pre_process.
-  Goal_apply proof_of__SemaphoreObtain_return_wit_8_split_goal_1.
+  LLM_pre_process ltac:(lia || int_auto).
+  Exists before.
+  split_pure_spatial; [cancel |].
+  dump_pre_spatial.
+  assert (Hinvalid : semaphore_id_invalid id \/ (msec < 0 /\ msec <> KWAIT_FOREVER)).
+  { unfold semaphore_id_invalid, KWAIT_FOREVER in *. lia. }
+  unfold abs_semaphore_obtain in PreH5 at 1.
+  unfold if_else in PreH5.
+  prog_nf in PreH5.
+  apply safeExec_choice_l in PreH5.
+  apply safeExec_testst_bind in PreH5; [exact PreH5|intros; exact Hinvalid].
 Qed.
 
 Lemma proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_1 : _SemaphoreObtain_partial_solve_wit_19_pure_split_goal_1.
 Proof.
-LLM_pre_process ltac:(lia || int_auto).
+  LLM_pre_process ltac:(reflexivity || lia || int_auto).
+Qed.
 
+Lemma proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_2 : _SemaphoreObtain_partial_solve_wit_19_pure_split_goal_2.
+Proof.
+  LLM_pre_process ltac:(assumption || lia || int_auto).
+Qed.
+
+Lemma proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_3 : _SemaphoreObtain_partial_solve_wit_19_pure_split_goal_3.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  dump_pre_spatial.
+  unfold current_task_running.
+  change (assignRunningTask (os_assign held) <> 0 /\
+    exists d, task_desc_map (os_tasks (semaphore_clear_status task desc held))
+      (assignRunningTask (os_assign held)) = Some d /\
+      tsmStat (tdSchedMember d) = TSK_RUNNING).
+  rewrite <- PreH16.
+  split; [exact PreH23|].
+  exists (set_task_desc_exstatus desc KOK). split.
+  - cbn [semaphore_clear_status replace_task_desc_map os_tasks task_desc_map].
+    unfold update_task_desc_map. destruct (Z.eq_dec task task); congruence.
+  - exact PreH24.
 Qed.
 
 Lemma proof_of__SemaphoreObtain_partial_solve_wit_19_pure : _SemaphoreObtain_partial_solve_wit_19_pure.
 Proof.
-aggressive_pre_process.
-Goal_apply proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_1.
+  aggressive_pre_process.
+  - Goal_apply (proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_1
+      sg before X id msec held saved original desc wait_time task sem idnode
+      PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10
+      PreH11 PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19 PreH20
+      PreH21 PreH22 PreH23 PreH24 PreH25 PreH26 PreH27 PreH28 PreH29 PreH30).
+  - Goal_apply (proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_2
+      sg before X id msec held saved original desc wait_time task sem idnode
+      PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10
+      PreH11 PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19 PreH20
+      PreH21 PreH22 PreH23 PreH24 PreH25 PreH26 PreH27 PreH28 PreH29 PreH30).
+  - Goal_apply (proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_3
+      sg before X id msec held saved original desc wait_time task sem idnode
+      PreH1 PreH2 PreH3 PreH4 PreH5 PreH6 PreH7 PreH8 PreH9 PreH10
+      PreH11 PreH12 PreH13 PreH14 PreH15 PreH16 PreH17 PreH18 PreH19 PreH20
+      PreH21 PreH22 PreH23 PreH24 PreH25 PreH26 PreH27 PreH28 PreH29 PreH30).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_which_implies_wit_1_split_goal_spatial : _SemaphoreObtain_which_implies_wit_1_split_goal_spatial.
@@ -1703,7 +2411,8 @@ Qed.
 
 Lemma proof_of__SemaphoreObtain_which_implies_wit_1 : _SemaphoreObtain_which_implies_wit_1.
 Proof.
-  aggressive_pre_process. Goal_apply proof_of__SemaphoreObtain_which_implies_wit_1_split_goal_spatial.
+  aggressive_pre_process.
+  Goal_apply (proof_of__SemaphoreObtain_which_implies_wit_1_split_goal_spatial sg before msec PreH1 PreH2).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_which_implies_wit_2_split_goal_spatial : _SemaphoreObtain_which_implies_wit_2_split_goal_spatial.
@@ -1713,7 +2422,8 @@ Qed.
 
 Lemma proof_of__SemaphoreObtain_which_implies_wit_2 : _SemaphoreObtain_which_implies_wit_2.
 Proof.
-  aggressive_pre_process. Goal_apply proof_of__SemaphoreObtain_which_implies_wit_2_split_goal_spatial.
+  aggressive_pre_process.
+  Goal_apply (proof_of__SemaphoreObtain_which_implies_wit_2_split_goal_spatial sg before msec).
 Qed.
 
 Lemma proof_of__SemaphoreObtain_which_implies_wit_3_split_goal_spatial : _SemaphoreObtain_which_implies_wit_3_split_goal_spatial.
@@ -1777,13 +2487,13 @@ Proof.
       sep_apply_l_atomic (Hfresh wait l z x y py (semaphore_addr a) (semaphore_value a)). Intros_p Hnot.
       dump_pre_spatial. destruct Htail as [Hnd Hvals].
       split; constructor; assumption. }
-  assert (Hosinfo : forall sg st, os_inv sg st |--
+  assert (Hosinfo : forall sg0 st, os_inv sg0 st |--
     “ NoDup (map semaphore_addr (os_semaphores st)) /\
       Forall (fun s => 0 <= semaphore_value s <= 65535) (os_semaphores st) ”).
-  { intros sg st. unfold os_inv, semaphore_inv. Intros.
+  { intros sg0 st. unfold os_inv, semaphore_inv. Intros.
     unfold store_dll. Intros h pt.
     prop_apply_p (Hinfo (pure_suspend_sched_link (task_desc_map (os_tasks st))) (os_semaphores st)
-      h (semaphore_list_head (os_semaphore_stable sg)) (semaphore_list_head (os_semaphore_stable sg)) pt).
+      h (semaphore_list_head (os_semaphore_stable sg0)) (semaphore_list_head (os_semaphore_stable sg0)) pt).
     Intros. dump_pre_spatial. assumption. }
   assert (Hcut : forall (A:Type) (storeA:Z -> A -> Assertion) head prefix suffix ptr (data newdata:A),
     store_dll storeA head (prefix ++ Build_DL_Node data ptr :: suffix)
@@ -1921,7 +2631,7 @@ Proof.
     - sepcon_assoc_change; repeat progress cancel.
       match goal with |- ?P |-- _ => change (P |-- P) end. cancel.
     - split_pures; dump_pre_spatial; first [exact Htaskafter | apply Hworld; exact Hw]. }
-  prop_apply_p (Hosinfo sg_semaphore_obtain_oc held). Intros_p Hinfoheld.
+  prop_apply_p (Hosinfo sg held). Intros_p Hinfoheld.
   destruct Hinfoheld as [Hnd Hvals].
   pose proof (proj1 (Forall_forall _ _) Hvals original PreH1) as Hv.
   destruct (in_split original (os_semaphores held) PreH1) as [pre [post Hss]].
@@ -1933,7 +2643,7 @@ Proof.
     assert (Heqstate : replace_semaphores (pre ++ {| semaphore_addr:=semaphore_addr original; semaphore_id:=semaphore_id original;
        semaphore_value:=0; semaphore_pending_addrs:=semaphore_pending_addrs original |}::post) held = held).
     { rewrite Heqobj, <-Hss. destruct held; reflexivity. }
-    pose proof (Hglobal sg_semaphore_obtain_oc held pre original post 0 Hss) as Hview.
+    pose proof (Hglobal sg held pre original post 0 Hss) as Hview.
     rewrite Heqstate, Hz in Hview.
     split_pure_spatial; [exact Hview|split_pures; dump_pre_spatial; auto].
   - Right.
@@ -1953,7 +2663,7 @@ Proof.
       rewrite !Hident; [reflexivity|intro Hi;apply Hnot;apply in_or_app;right;exact Hi|intro Hi;apply Hnot;apply in_or_app;left;exact Hi]. }
     rewrite Hset.
     split_pure_spatial.
-    + exact (Hglobal sg_semaphore_obtain_oc held pre original post (semaphore_value original-1) Hss).
+    + exact (Hglobal sg held pre original post (semaphore_value original-1) Hss).
     + split_pures; dump_pre_spatial. all: cbn in Hv; intuition lia.
 Qed.
 
@@ -1973,7 +2683,7 @@ Lemma proof_of__SemaphoreObtain_which_implies_wit_7_split_goal_spatial : _Semaph
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
   unfold os_inv. Intros_p Hworld.
-  assert (Hassign : assign_ptr (os_assign_stable sg_semaphore_obtain_oc) = &("Assign")).
+  assert (Hassign : assign_ptr (os_assign_stable sg) = &("Assign")).
   { pose proof (os_wf_context _ _ Hworld) as Hctx.
     unfold os_global_context, assign_context in Hctx; tauto. }
   unfold assign_inv. Intros_p Hawf. rewrite Hassign.
@@ -1993,7 +2703,7 @@ Proof.
   LLM_pre_process ltac:(lia || int_auto).
   sep_apply_r_atomic (derivable1_wand_elim1
     (store_ptr (&(&("Assign") ->ₛ "os_running_task")) task)
-    (os_inv sg_semaphore_obtain_oc held)).
+    (os_inv sg held)).
   cancel.
 Qed.
 
@@ -2003,7 +2713,16 @@ Proof.
   Goal_apply proof_of__SemaphoreObtain_which_implies_wit_8_split_goal_spatial.
 Qed.
 
+Lemma proof_of__SemaphoreObtain_which_implies_wit_10_split_goal_1 : _SemaphoreObtain_which_implies_wit_10_split_goal_1.
+Proof. Abort.
+
 Lemma proof_of__SemaphoreObtain_which_implies_wit_10 : _SemaphoreObtain_which_implies_wit_10.
+Proof.
+  LLM_pre_process ltac:(lia || int_auto).
+  apply os_inv_delay_window.
+Qed.
+
+Lemma proof_of__SemaphoreObtain_which_implies_wit_11 : _SemaphoreObtain_which_implies_wit_11.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
   assert (Hseg : forall ns x px y py n, In n ns ->
@@ -2109,9 +2828,9 @@ Proof.
   rewrite Z.sub_0_r in Hmember.
   assert (Hidin : In (idnode_id n) (idlist (task_idmanager_abs (os_tasks suspended)))).
   { eapply Permutation_in; [exact Hperm|]. unfold idnode_ids. apply in_map. exact Hinn. }
-  assert (Hidrange : 0 <= idnode_id n < idmax (task_stable_ids (os_task_stable sg_semaphore_obtain_oc))).
+  assert (Hidrange : 0 <= idnode_id n < idmax (task_stable_ids (os_task_stable sg))).
   { pose proof (proj1 Hids) as Hrange. apply Forall_forall with (x:=idnode_id n) in Hrange; [exact Hrange|exact Hidin]. }
-  assert (Hquery : get_task_with_idnode_success sg_semaphore_obtain_oc suspended (idnode_id n) task).
+  assert (Hquery : get_task_with_idnode_success sg suspended (idnode_id n) task).
   { unfold get_task_with_idnode_success. split; [exact Hidrange|]. split.
     - apply id_in_ids_true_iff. exact Hidin.
     - exists (idnode_addr n). split; [exact Haddrn|]. split; [|exact Ht].
@@ -2119,7 +2838,7 @@ Proof.
   assert (Haddr : &(((idnode_addr n)) # "IdNode" ->ₛ "id") = &(task # "TaskDescriptor" ->ₛ "id" .ₛ "id")).
   { rewrite Haddrn. csimpl. reflexivity. }
   unfold store_idbuckets.
-  sep_apply_l_atomic (Hbuckets (idbuckets (task_idmanager_abs (os_tasks suspended))) (htable (task_stable_ids (os_task_stable sg_semaphore_obtain_oc))) 0 n Hinn).
+  sep_apply_l_atomic (Hbuckets (idbuckets (task_idmanager_abs (os_tasks suspended))) (htable (task_stable_ids (os_task_stable sg))) 0 n Hinn).
   prop_apply_p (valid_store_ushort (&(((idnode_addr n)) # "IdNode" ->ₛ "id")) (idnode_id n)). Intros.
   Exists (idnode_id n). split_pure_spatial.
   - rewrite <- Haddr.
@@ -2127,23 +2846,23 @@ Proof.
     apply_sepcon_adjoint.
     sep_apply_l_atomic (derivable1_wand_elim1
       (store_ushort (&(((idnode_addr n)) # "IdNode" ->ₛ "id")) (idnode_id n))
-      (store_idbucket_list (htable (task_stable_ids (os_task_stable sg_semaphore_obtain_oc))) 0
+      (store_idbucket_list (htable (task_stable_ids (os_task_stable sg))) 0
         (idbuckets (task_idmanager_abs (os_tasks suspended))))).
     unfold os_inv, task_inv, store_idmanager, store_idbuckets.
     split_pure_spatial; [sepcon_assoc_change; cancel | split_pures; dump_pre_spatial; assumption].
   - split_pures; dump_pre_spatial; try assumption; try reflexivity; lia.
 Qed.
 
-Lemma proof_of__SemaphoreObtain_which_implies_wit_11_split_goal_spatial : _SemaphoreObtain_which_implies_wit_11_split_goal_spatial.
+Lemma proof_of__SemaphoreObtain_which_implies_wit_12_split_goal_spatial : _SemaphoreObtain_which_implies_wit_12_split_goal_spatial.
 Proof.
   LLM_pre_process ltac:(lia || int_auto).
-  sep_apply_l_atomic (derivable1_wand_elim1 (store_ushort (&(task # "TaskDescriptor" ->ₛ "id" .ₛ "id")) rollback_id) (os_inv sg_semaphore_obtain_oc suspended)).
+  sep_apply_l_atomic (derivable1_wand_elim1 (store_ushort (&(task # "TaskDescriptor" ->ₛ "id" .ₛ "id")) rollback_id) (os_inv sg suspended)).
   cancel.
 Qed.
 
-Lemma proof_of__SemaphoreObtain_which_implies_wit_11 : _SemaphoreObtain_which_implies_wit_11.
+Lemma proof_of__SemaphoreObtain_which_implies_wit_12 : _SemaphoreObtain_which_implies_wit_12.
 Proof.
   aggressive_pre_process.
-  Goal_apply proof_of__SemaphoreObtain_which_implies_wit_11_split_goal_spatial.
+  Goal_apply proof_of__SemaphoreObtain_which_implies_wit_12_split_goal_spatial.
 Qed.
 

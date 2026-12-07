@@ -94,17 +94,6 @@ Definition abs_semaphore_delete_locked (id : Z) : program VarGlobalState bool :=
        exists p, semaphore_delete_locked_effect id p resched before after;
      err := fun _ => False |}.
 
-(** id<0或id>65535直接返回；通过SemIdInvalid检查后才做锁内抽象操作，
-    锁外free消费私有对象，
-    最后仅在原等待队列非空时调用文档规定的 KTASK_ASSIGN 模型。
-    该模型不证明硬件调度实现；其 rely 变化和临界区交接复用全系统协议。 *)
-Definition abs_semaphore_delete (sg : StableGlobalState) (id : Z)
-    : program (VarGlobalState -> Prop) unit :=
-  IF (semaphore_id_invalid id)
-    (ret tt)
-    (resched <- task_atomic_cmd (abs_semaphore_delete_locked id) ;;
-     IF (resched = true) abs_ktask_assign (ret tt)).
-
 (** ID 注销且管理 link 摘除后的完整私有对象：ID 值65535，两条外部链自环，
     等待哨兵为空，value和padding保持。此对象不再属于 semaphore_inv；其
     所有权可独立穿过解锁，合为 SemaphoreRaw 后由 x_free 消费。
@@ -197,7 +186,7 @@ Definition resume_all_frame_obligation : Prop := forall p waiting before after,
     (dataqueue_inv before.(os_semaphores) before.(os_dataqueues))
     (dataqueue_inv after.(os_semaphores) after.(os_dataqueues)).
 
-(** 通用 IC 删除只排除仍被已发布 dataqueue 引用的命中对象；
+(** 删除只排除仍被已发布 dataqueue 引用的命中对象；
     不要求 pending 为空。不存在的 ID 和范围错误均保留早返回路径。 *)
 Definition semaphore_delete_unreferenced (id : Z) (st : VarGlobalState) : Prop :=
   0 <= id <= 65535 ->
@@ -206,6 +195,21 @@ Definition semaphore_delete_unreferenced (id : Z) (st : VarGlobalState) : Prop :
     forall p q, st.(os_dataqueues).(dataqueue_map) p = Some q ->
       q.(dq_sem_blank) <> semaphore_query_id id /\
       q.(dq_sem_data) <> semaphore_query_id id.
+
+Definition semaphore_delete_entry (sg : StableGlobalState) (id : Z)
+    (states : VarGlobalState -> Prop) : Prop :=
+  forall st, states st -> current_task_running st -> os_inv sg st |--
+    “ semaphore_delete_unreferenced id st ”.
+
+(** 无效 ID 直接返回。可用 ID 在 Lock 的观察上检查队列引用，然后执行锁内删除。
+    锁外释放私有对象，仅在原等待队列非空时执行 KTASK_ASSIGN 的抽象模型。 *)
+Definition abs_semaphore_delete (sg : StableGlobalState) (id : Z)
+    : program (VarGlobalState -> Prop) unit :=
+  IF (semaphore_id_invalid id)
+    (ret tt)
+    (assertS (semaphore_delete_entry sg id) ;;
+     resched <- task_atomic_cmd (abs_semaphore_delete_locked id) ;;
+     IF (resched = true) abs_ktask_assign (ret tt)).
 
 (** 通用锁内整体效果：找到对象时先处理完整 pending，再注销该对象。
     复用 OC 的 semaphore_resume_all_effect，保留任务、delay、ready 的变化。
@@ -269,6 +273,19 @@ Proof.
     destruct Hin as [old [Heq Hin]].
     exists old; split; [exact Hin|].
     destruct (Z.eq_dec (semaphore_addr old) p); subst s; reflexivity.
+Qed.
+
+Lemma semaphore_resume_all_preserves_unreferenced p waiting id before after :
+  semaphore_resume_all_effect p waiting before after ->
+  semaphore_delete_unreferenced id before ->
+  semaphore_delete_unreferenced id after.
+Proof.
+  intros Hresume Hfree Hrange s Hin Hid key q Hlookup.
+  destruct (semaphore_resume_all_dataqueue_id_frame _ _ _ _ Hresume)
+    as [Hqueues Hids].
+  destruct (Hids s Hin) as [old [Hold Heqid]].
+  rewrite Hqueues in Hlookup.
+  exact (Hfree Hrange old Hold (eq_trans Heqid Hid) key q Hlookup).
 Qed.
 
 (** 删除只减少信号量集合；唤醒等待者不会修改 dataqueue 字段。 *)

@@ -1,6 +1,6 @@
 # Mutex 函数最终验证报告
 
-结果为 **verified**。本轮 9 个 mutex 函数与 3 个依赖函数均按原名通过 QCP `final-check`，共 232 条手工 VC。根 `Makefile` 与 `_CoqProject` 已登记这些证明文件，`make depend` 通过。
+9 个 mutex 函数与 3 个依赖函数均按原名通过了原 QCP `final-check`。当时完成 232 条手工 VC。随后在 `KMutexCreateVerified` 补证了 `KMutexCreate` 的 3 条自动义务，累计 235 条顶层义务有手工证明。根 `Makefile` 与 `_CoqProject` 已登记这些证明文件。
 
 统计截至 2026-12-06。只有 controller 状态为 `done` 的原名 run 计作完成。`proof_auto` 中 QCP 原生生成的 `Admitted` 按用户指定口径允许保留。下表的 group-work 是 owner 在分组证明阶段记录的累计工作时间，包含证明脚本编辑和 Coq 检查，也可能包含日志未单独拆出的依赖编译时间。因此它不是精确的纯人工推导时间。并行组的累计时间也不等于实际墙钟时间。
 
@@ -10,7 +10,7 @@
 |---|---:|---|
 | `GetKTaskDescriptor` | 6 | done |
 | `_MutexCreate` | 13 | done |
-| `KMutexCreate` | 0 | done |
+| `KMutexCreate` | 3 | 原 QCP 终检通过，随后补齐 3 条实际证明 |
 | `_MutexDelete` | 12 | done |
 | `KMutexDelete` | 7 | done |
 | `_MutexAbandon` | 27 | done |
@@ -29,7 +29,7 @@
 |---|---:|---|
 | `GetKTaskDescriptor` | 3.3 分钟 | 两组证明 |
 | `_MutexCreate` | 29.3 分钟 | 四组证明 |
-| `KMutexCreate` | 0 分钟 | 无手工 VC |
+| `KMutexCreate` | 0 分钟 | 原 QCP 分组工时为 0，后续手工补证和检查约 52 秒 |
 | `_MutexDelete` | 49.0 分钟 | 多轮分组检查与修复 |
 | `KMutexDelete` | 22.9 分钟 | 三组证明 |
 | `_MutexAbandon` | 120.7 分钟 | 七组证明 |
@@ -55,3 +55,15 @@ ReleaseAll 的中断空档按每组中断前最后一次工具检查结束到恢
 ## 计时边界
 
 早期 `220` 临时 case run 是迁移过程，不作为额外函数统计。注解、VC 审阅、工具适配、最终写回及 final-check replay 不计入上表。组级详细记录保留在各自的 `reports/` 和 `verification_runs/` 目录。
+
+## 汇总与剩余调用边界
+
+按 12 个原名 run 的 `timing_summary.json` 汇总，原始分组累计为 989.35 分钟。按上文的暂停校正口径，累计约 677 分钟（11 小时 17 分钟），其中 9 个 mutex 函数约 561 分钟，3 个本轮验收的 callee 约 116 分钟。
+
+`KMutexCreate` 原生成文件有三条 `Admitted`。补证时复用历史证明的资源归还方法，对当前生成的 `VC_Correct` 接口证明了失败返回、成功返回和调用资源传递，三条均以 `Qed` 结束。手工模块直接导入对应 goal，`Print Assumptions` 仅列出 SimpleC 已有的 `CNotation.eval_addr_expr`。生成文件保留原样，根构建编译了手工模块。[KMutexCreate 手工证明](../../../../VC/mutex/KMutexCreate_proof_manual.v#L15)
+
+`KMutexCreate` 调用 `_MutexCreate`。后者已有本轮验收的 13 条顶层手工 VC，依赖下述分配、初始化、ID 和链表调用契约，并沿用 QCP 原生自动文件的验收规则。[调用切片](../../../../annotated_C/src/kernel/mutex/KMutexCreate.c#L42)
+
+- `CalculateTickFromTimeMs` 有单独的历史终检记录，复用其既有契约，工时不重复计入本轮。[历史日志与计时](../../dataqueue/2026-11-16-InitDataqueue-DataqueuePeak/proof-timing.md#L21)
+- `LinklistSuspend` 的历史终检覆盖 semaphore 特化，mutex 的 `mutex_prio_ic` 及其函数体仍待按当前切片验证。`KTaskSetDelay`、`KTaskWakeup` 的实现也未纳入本轮验证。两套已验收的 Resume 证明完成了 `KTaskWakeup` 从基础契约到 `registered_suspended_ic` 的推导。[挂起与延时调用](../../../../annotated_C/src/kernel/mutex/_MutexObtain.c#L255) · [唤醒特化推导](../../../../VC/mutex/LinklistResumeAll_proof_manual.v#L393)
+- `IdInsertObj`、`IdGetObj`、`IdRemoveObj`、`InitDoubleLinkList`、`DoubleLinkListInsertNodeAfter`、`DoubleLinkListRmNode`、`IsDoubleLinkListEmpty` 和 `memset` 使用现有调用契约，未在本轮验收其函数体。Lock、Unlock、分配、释放、`CONTAINER_OF` 与调度模型沿用工程信任边界。[调用闭包审阅](../2026-12-02-Latest-ReleaseAll/2026-12-02-02-review.md#L15) · [工程信任范围](../../../../.agents/trustbase.md)

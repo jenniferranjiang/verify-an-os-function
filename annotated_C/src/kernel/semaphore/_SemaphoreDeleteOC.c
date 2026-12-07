@@ -21,7 +21,6 @@
   (semaphore_context : SemaphoreStable -> Prop)
   (semaphore_link_node : SemaphoreAbs -> DL_Node SemaphoreAbs)
   (store_semaphore : (addr -> addr -> Assertion) -> addr -> SemaphoreAbs -> Assertion)
-  (unsigned_last_nbits : Z -> Z -> Z)
   (NoDup : {A} -> list A -> Prop)
   (semaphore_id : SemaphoreAbs -> Z)
   (SemaphoreRetired : addr -> Z -> Assertion)
@@ -243,6 +242,7 @@ void _SemaphoreDelete(int32 id)
 {
 
 /*@ -2147483648 <= id && id <= 2147483647 by local */
+/*@ NULL_PTR == 0 by local */
 
     int resched = 0;
     x_base lock = 0;
@@ -259,9 +259,17 @@ lock = CriticalAreaLock() /*@ where (ordinary) sg = sg, st1 = before */;
 
 /*@ Given st_lock */
 
+/*@ 0 <= id && id <= 65535 &&
+        Crtos_RTrans(before, st_lock) && current_task_running(st_lock) &&
+        safeExec(LastSeen(before), abs_semaphore_delete(sg, id), X) &&
+        os_inv(sg, st_lock)
+        which implies semaphore_delete_unreferenced(id, st_lock) && os_inv(sg, st_lock)
+    */
+
 
 /*@ os_inv(sg, st_lock)
         which implies
+        &k_sem_id_manager != 0 &&
         store_idmanager(sg.os_semaphore_stable.semaphore_manager_stable,
           semaphore_manager(st_lock.os_semaphores), &k_sem_id_manager) *
         delete_manager_frame(sg, st_lock)
@@ -287,10 +295,10 @@ CriticalAreaUnLock(lock) /*@ where (stable) sg = sg, st1 = st_lock, st2 = st_loc
 
 /*@ store_idmanager_found(sg.os_semaphore_stable.semaphore_manager_stable,
           semaphore_manager(st_lock.os_semaphores), &k_sem_id_manager,
-          idnode, unsigned_last_nbits(id, 16)) * delete_manager_frame(sg, st_lock)
+          idnode, id) * delete_manager_frame(sg, st_lock)
         which implies exists (original : SemaphoreAbs),
           In(original, st_lock.os_semaphores) &&
-          original.semaphore_id == unsigned_last_nbits(id, 16) &&
+          original.semaphore_id == id &&
           idnode == field_addr(original.semaphore_addr, struct Semaphore, id) &&
           original.semaphore_addr != 0 && os_inv(sg, st_lock)
     */
@@ -339,11 +347,12 @@ CriticalAreaUnLock(lock) /*@ where (stable) sg = sg, st1 = st_lock, st2 = st_loc
       sem == original.semaphore_addr &&
       idnode == field_addr(sem, struct Semaphore, id) &&
       In(original, st_lock.os_semaphores) &&
-      original.semaphore_id == unsigned_last_nbits(id, 16) &&
+      original.semaphore_id == id &&
       ((resched == 0 && original.semaphore_pending_addrs == nil) ||
        (resched == 1 && original.semaphore_pending_addrs != nil)) &&
       Crtos_RTrans(before, st_lock) && current_task_running(st_lock) &&
       safeExec(LastSeen(before), abs_semaphore_delete(sg, id), X) &&
+      semaphore_delete_unreferenced(id, drained) && id <= 65535 &&
       semaphore_resume_all_effect(sem, original.semaphore_pending_addrs, st_lock, drained) &&
       semaphore_pending_nodes(sem, drained, nil) &&
       InsideCritical(sg, st_lock) * os_inv(sg, drained)
