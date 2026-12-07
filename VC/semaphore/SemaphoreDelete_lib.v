@@ -5,9 +5,11 @@ Require Import Coq.Strings.String.
 From SimpleC.SL Require Import Mem SeparationLogic MapLib.
 Require Import Logic.LogicGenerator.demo932.Interface.
 Require Export CRTOS_Verify.lib.semaphore.KSemaphoreDelete.
-Import DLL IDNode.
+From MonadLib.MonadErr Require Import MonadErrBasic MonadErrHoare monadesafe_lib.
+Import DLL IDNode MonadErr Monad MonadNotation.
 Local Open Scope string_scope.
 Local Open Scope sac.
+Local Open Scope monad.
 
 (** 删除中临时借出信号量模块时保留的其余系统内存。纯全局条件保留于
     当前状态，节点摘除后须根据更新后的 semaphore 序列重建。 *)
@@ -19,10 +21,10 @@ Definition delete_global_frame (sg : StableGlobalState) (st : VarGlobalState) : 
   store_zombie_queue st.(os_tasks).(task_desc_map) sg.(os_zombie_head) st.(zombie_queue) **
   sg.(os_recycler_slot) # Int |-> st.(os_recycle).(service_id) **
   IntArray.full sg.(os_idle_array) CORE_COUNT (map service_id st.(os_idle)) **
+  isrmanager_inv sg.(os_isr_stable) st.(os_isr) ** exstatus_inv sg st **
   mutex_inv wait sg.(os_mutex_stable) st.(os_mutexes) **
-  msgqueue_inv wait sg.(os_msgqueue_stable) st.(os_msgqueues) **
   event_inv wait sg.(os_event_stable) st.(os_events) **
-  isrmanager_inv sg.(os_isr_stable) st.(os_isr) ** exstatus_inv sg st.
+  dataqueue_inv st.(os_semaphores) st.(os_dataqueues).
 
 (** ID manager 外的实际空间 frame。删除 manager 后仍可借出管理 DLL；
     不能用要求旧 manager 的 wand 隐藏这一步需要修改的外层链。 *)
@@ -149,38 +151,56 @@ Proof.
   apply (f_equal idnode_addr) in Hactual. cbn [semaphore_idnode] in Hactual.
   symmetry. exact Hactual.
 Qed.
+Lemma delete_checked_safe sg id before X :
+  0 <= id <= 65535 ->
+  safeExec (LastSeen before) (abs_semaphore_delete sg id) X ->
+  safeExec (fun states => semaphore_delete_entry sg id states /\ LastSeen before states)
+    (resched <- task_atomic_cmd (abs_semaphore_delete_locked id) ;;
+      IF (resched = true) abs_ktask_assign (ret tt)) X.
+Proof.
+  intros Hrange Hsafe. unfold abs_semaphore_delete in Hsafe.
+  rewrite if_pure_cond_false in Hsafe by (unfold semaphore_id_invalid; lia).
+  now apply safeExec_assertS_seq in Hsafe.
+Qed.
+
+Lemma delete_unreferenced_at_lock sg id before locked X :
+  0 <= id <= 65535 -> Crtos_RTrans before locked -> current_task_running locked ->
+  safeExec (LastSeen before) (abs_semaphore_delete sg id) X ->
+  os_inv sg locked |-- “ semaphore_delete_unreferenced id locked ”.
+Proof.
+  intros Hrange Hrely Hrun Hsafe.
+  destruct (delete_checked_safe _ _ _ _ Hrange Hsafe)
+    as [states [[Hchecked Hlast] _]].
+  apply Hchecked; [apply (proj2 (Hlast locked)); exact Hrely | exact Hrun].
+Qed.
+
 Lemma delete_atomic_continuation__retirement_commit :
   forall sg id before locked after resched X,
-    0 <= id -> Crtos_RTrans before locked ->
+    0 <= id <= 65535 -> Crtos_RTrans before locked -> current_task_running locked ->
     MonadErr.nrm (abs_semaphore_delete_locked id) locked resched after ->
-    monadesafe_lib.safeExec (LastSeen before) (abs_semaphore_delete sg id) X ->
-    monadesafe_lib.safeExec (LastSeen after)
-      (if resched then abs_ktask_assign else MonadErr.ret tt) X.
+    safeExec (LastSeen before) (abs_semaphore_delete sg id) X ->
+    safeExec (LastSeen after) (if resched then abs_ktask_assign else ret tt) X.
 Proof.
-  intros sg id before locked after resched X Hid Hrely Hstep Hsafe.
-  unfold monadesafe_lib.safeExec, monadesafe_lib.safe in Hsafe.
-  destruct Hsafe as [states [Hlast Hwp]].
-  change (forall st, states st <-> Crtos_RTrans before st) in Hlast.
-  unfold abs_semaphore_delete in Hwp.
-  assert (Hlt : Z.ltb id 0 = false) by (apply Z.ltb_ge; exact Hid).
-  rewrite Hlt in Hwp.
-  pose proof (proj1 (MonadErrHoare.wp_bind
-    (task_atomic_cmd (abs_semaphore_delete_locked id))
-    (fun r => if r then abs_ktask_assign else MonadErr.ret tt) X states) Hwp) as Hbound.
-  unfold monadesafe_lib.safeExec, monadesafe_lib.safe.
-  exists (Crtos_RTrans after). split.
-  - change (forall st, Crtos_RTrans after st <-> Crtos_RTrans after st). tauto.
-  - apply (proj2 Hbound resched (Crtos_RTrans after)).
-    cbn [task_atomic_cmd]. exists locked, after. split.
-    + apply (proj2 (Hlast locked)). exact Hrely.
-    + split; [exact Hstep|]. change (forall st, Crtos_RTrans after st <-> Crtos_RTrans after st). tauto.
+  intros sg id before locked after resched X Hrange Hrely Hrun Hstep Hsafe.
+  pose proof (delete_checked_safe _ _ _ _ Hrange Hsafe) as Hchecked.
+  eapply (highstepbind_derive _ _ _ resched (LastSeen after)) in Hchecked.
+  2:{ intros states [_ Hlast]. exists (Crtos_RTrans after). split.
+      - apply task_atomic_cmd_intro with (before := locked).
+        + apply (proj2 (Hlast locked)). exact Hrely.
+        + exact Hrun.
+        + exact Hstep.
+      - unfold LastSeen. intro st; split; trivial. }
+  destruct resched.
+  - rewrite if_pure_cond_true in Hchecked by reflexivity. exact Hchecked.
+  - rewrite if_pure_cond_false in Hchecked by discriminate. exact Hchecked.
 Qed.
 Lemma ushort_distinct__retirement_commit : forall p q v w,
   p # UShort |-> v ** q # UShort |-> w |-- “ p <> q ”.
 Proof.
   intros p q v w. destruct (Z.eq_dec p q) as [->|Hneq].
-  - unfold store_ushort. Intros_p H1. Intros_p H2.
-    sep_apply_l_atomic (dup_store_2bytes q v w).
+  - sep_apply_l_atomic (store_ushort_undef_store_ushort q v).
+    sep_apply_l_atomic (store_ushort_undef_store_ushort q w).
+    sep_apply_l_atomic (undef_store_int_exclusive 2 2 q ltac:(lia)).
     apply derivables_false_coq_prop. tauto.
   - dump_pre_spatial. exact Hneq.
 Qed.
@@ -270,20 +290,20 @@ Proof.
       map (@getData addr) (os_ready_nodes (orvBuckets (assignReadyVector (os_assign st)))) ++
       map (@getData addr) (zombie_nodes (zombie_queue st)) ++
       semaphore_waiters sems ++ mutex_waiters (os_mutexes st) ++
-      msgqueue_waiters (os_msgqueues st) ++ event_waiters (os_events st))%list =
+      event_waiters (os_events st))%list =
       (sched_owned_tasks (os_tasks st) ++
       map (@getData addr) (os_ready_nodes (orvBuckets (assignReadyVector (os_assign st)))) ++
       map (@getData addr) (zombie_nodes (zombie_queue st)) ++
       semaphore_waiters (os_semaphores st) ++ mutex_waiters (os_mutexes st) ++
-      msgqueue_waiters (os_msgqueues st) ++ event_waiters (os_events st))%list).
+      event_waiters (os_events st))%list).
     now rewrite Hwait. }
   constructor.
   - exact Hcontext.
   - apply service_reindex__retirement_commit. exact Hrecycler.
-  - cbn [replace_semaphores os_tasks os_tick os_delays os_assign zombie_queue os_recycle os_idle os_mutexes os_msgqueues os_events os_isr os_exstatus os_semaphores]. eapply Forall_impl; [|exact Hidle].
+  - cbn [replace_semaphores os_idle]. eapply Forall_impl; [|exact Hidle].
     intros slot Hslot. apply service_reindex__retirement_commit. exact Hslot.
   - rewrite Howners. exact Hnodup.
-  - rewrite Howners. cbn [replace_semaphores os_tasks os_tick os_delays os_assign zombie_queue os_recycle os_idle os_mutexes os_msgqueues os_events os_isr os_exstatus os_semaphores]. exact Hdomain.
+  - rewrite Howners. exact Hdomain.
 Qed.
 Lemma task_inv_reindex__retirement_commit : forall sg st sems,
   task_inv sg st |-- task_inv sg (replace_semaphores sems st).
@@ -296,15 +316,24 @@ Proof.
 Qed.
 Lemma global_frame_reindex__retirement_commit : forall sg st sems,
   semaphore_waiters sems = semaphore_waiters (os_semaphores st) ->
+  (forall key q, st.(os_dataqueues).(dataqueue_map) key = Some q ->
+    dataqueue_semaphores st.(os_semaphores) q -> dataqueue_semaphores sems q) ->
   delete_global_frame sg st |-- delete_global_frame sg (replace_semaphores sems st).
 Proof.
-  intros sg st sems Hwait. unfold delete_global_frame. Intros_p Hworld.
+  intros sg st sems Hwait Hrefs. unfold delete_global_frame. Intros_p Hworld.
+  assert (Hqueues : dataqueue_inv st.(os_semaphores) st.(os_dataqueues) |--
+    dataqueue_inv sems st.(os_dataqueues)).
+  { unfold dataqueue_inv. Intros_p Hvalid. split_pure_spatial; [cancel|].
+    dump_pre_spatial. intros key q Hlookup.
+    destruct (Hvalid key q Hlookup) as [Hready Hprev].
+    split; [exact Hready | eauto]. }
+  sep_apply_l_atomic Hqueues.
   sep_apply_l_atomic (task_inv_reindex__retirement_commit sg st sems).
   assert (E1 : tick_inv sg (replace_semaphores sems st) = tick_inv sg st) by reflexivity.
   assert (E2 : delay_inv sg (replace_semaphores sems st) = delay_inv sg st) by reflexivity.
   assert (E3 : assign_inv sg (replace_semaphores sems st) = assign_inv sg st) by reflexivity.
   assert (E4 : exstatus_inv sg (replace_semaphores sems st) = exstatus_inv sg st) by reflexivity.
-  rewrite E1, E2, E3, E4. cbn [replace_semaphores os_tasks os_tick os_delays os_assign zombie_queue os_recycle os_idle os_mutexes os_msgqueues os_events os_isr os_exstatus os_semaphores].
+  rewrite E1, E2, E3, E4. cbn [replace_semaphores os_tasks os_tick os_delays os_assign zombie_queue os_recycle os_idle os_mutexes os_events os_isr os_exstatus os_semaphores os_dataqueues].
   split_pure_spatial.
   - sepcon_assoc_change. cancel.
   - dump_pre_spatial. eapply world_reindex__retirement_commit; eauto.
@@ -504,7 +533,8 @@ Proof.
   destruct Hlayout as [Hsid [Hiid [Hilink [Hval [Hpending [Hlink Hnodes]]]]]].
   assert (Hreturned : returned = semaphore_addr current) by congruence.
   assert (Hpos : 0 < semaphore_addr current).
-  { rewrite Hreturned, Hiid in Hvalid. unfold isvalidptr_short in Hvalid. lia. }
+  { destruct Hvalid as [_ Hvalid]. rewrite Hreturned, Hiid in Hvalid.
+    unfold valid_object, Arch.valid_addr_range in Hvalid. lia. }
   assert (Hlink0 : &(((semaphore_addr current)) # "Semaphore" ->ₛ "link") <> 0).
   { rewrite Hlink. lia. }
   rewrite Hret in Hidlink |- *.
@@ -545,6 +575,8 @@ Lemma retire_empty_semaphore_memory__retirement_commit :
      (idbuckets (semaphore_manager (os_semaphores drained))) nil) ->
  returned <> 0 -> &(returned # "IdNode" ->ₛ "link") <> 0 ->
  semaphore_pending_addrs current = nil ->
+ forall id, 0 <= id <= 65535 -> semaphore_id current = semaphore_query_id id ->
+ semaphore_delete_unreferenced id drained ->
  store_dll (store_semaphore (pure_suspend_sched_link (task_desc_map (os_tasks drained))))
    &("k_sem_list") ((map semaphore_link_node prefix ++ map semaphore_link_node suffix)%list) **
  store_semaphore (pure_suspend_sched_link (task_desc_map (os_tasks drained)))
@@ -561,7 +593,24 @@ Lemma retire_empty_semaphore_memory__retirement_commit :
    (semaphore_unpublish (semaphore_addr current) (os_semaphores drained)) drained) **
  SemaphoreRetired (semaphore_addr current) (semaphore_value current).
 Proof.
- intros sg drained prefix suffix current returned Hsems Hcontext Hnd Hcontains Hr0 Hrlink Hempty.
+ intros sg drained prefix suffix current returned Hsems Hcontext Hnd Hcontains Hr0 Hrlink Hempty
+   id Hrange Hid Hfree.
+ assert (Hcurrent : In current (os_semaphores drained)).
+ { rewrite Hsems. apply in_or_app. right. now left. }
+ assert (Hrefs : forall key q, drained.(os_dataqueues).(dataqueue_map) key = Some q ->
+   dataqueue_semaphores (os_semaphores drained) q ->
+   dataqueue_semaphores ((prefix ++ suffix)%list) q).
+ { intros key q Hlookup [[blank [Hblank Hblankid]] [data [Hdata Hdataid]]].
+   destruct (Hfree Hrange current Hcurrent Hid key q Hlookup) as [Hnotblank Hnotdata].
+   assert (Hkeep : forall s, In s (os_semaphores drained) ->
+     semaphore_id s <> semaphore_id current -> In s ((prefix ++ suffix)%list)).
+   { intros s Hin Hne. rewrite Hsems in Hin. apply in_app_or in Hin as [Hin|[<-|Hin]].
+     - apply in_or_app. now left.
+     - contradiction.
+     - apply in_or_app. now right. }
+   split.
+   - exists blank. split; [apply Hkeep; [exact Hblank | congruence] | exact Hblankid].
+   - exists data. split; [apply Hkeep; [exact Hdata | congruence] | exact Hdataid]. }
  assert (Hret : returned = &(((semaphore_addr current)) # "Semaphore" ->ₛ "id")).
  { eapply deleted_id_node_unique__retirement_commit; [exact Hnd| |reflexivity|exact Hcontains].
    rewrite Hsems. apply in_or_app. right. left. reflexivity. }
@@ -578,7 +627,7 @@ Proof.
  rewrite Hsems, manager_remove_current__retirement_commit by assumption.
  assert (Hwait : semaphore_waiters ((prefix ++ suffix)%list) = semaphore_waiters (os_semaphores drained)).
  { rewrite Hsems. apply waiters_remove_empty__retirement_commit. exact Hempty. }
- sep_apply_l_atomic (global_frame_reindex__retirement_commit sg drained ((prefix ++ suffix)%list) Hwait).
+ sep_apply_l_atomic (global_frame_reindex__retirement_commit sg drained ((prefix ++ suffix)%list) Hwait Hrefs).
  sep_apply_l_atomic (retired_payload__retirement_commit
    (pure_suspend_sched_link (task_desc_map (os_tasks drained))) current returned Hret Hr0 Hrlink Hempty).
  pose proof (inv_recompose__retirement_commit sg
@@ -658,7 +707,7 @@ Proof.
   unfold delete_manager_frame, delete_global_frame, os_inv, semaphore_inv.
   Intros_p Hctx. Intros_p Hwf.
   rewrite (proj1 Hctx).
-  split_pure_spatial; [cancel | split_pures; dump_pre_spatial; auto].
+  split_pure_spatial; [sepcon_assoc_change; cancel | split_pures; dump_pre_spatial; assumption].
 Qed.
 Lemma semaphore_frame_nonzero__lookup_views : forall sg st sem,
   In sem (os_semaphores st) -> delete_manager_frame sg st |--
@@ -969,13 +1018,13 @@ Proof.
   apply os_id_cell_focus__id_read_views. exact Hcurrent.
 Qed.
 Lemma delete_miss_continuation__lookup_miss : forall sg id before st X,
-  id >= 0 -> Crtos_RTrans before st ->
+  0 <= id <= 65535 -> Crtos_RTrans before st -> current_task_running st ->
   idmanager_query (semaphore_manager st.(os_semaphores))
     (unsigned_last_nbits id 16) = false ->
   monadesafe_lib.safeExec (LastSeen before) (abs_semaphore_delete sg id) X ->
   monadesafe_lib.safeExec (LastSeen st) (MonadErr.ret tt) X.
 Proof.
-  intros sg id before st X Hid Hrel Hquery Hexec.
+  intros sg id before st X Hrange Hrel Hrun Hquery Hexec.
   assert (Hmiss : forall sem, In sem st.(os_semaphores) ->
       sem.(semaphore_id) <> semaphore_query_id id).
   { unfold idmanager_query, semaphore_manager in Hquery; simpl in Hquery.
@@ -983,20 +1032,11 @@ Proof.
     intros sem Hin Heq. apply Hquery.
     change (In (semaphore_query_id id) (map semaphore_id (os_semaphores st))).
     rewrite <- Heq. apply in_map. exact Hin. }
-  unfold abs_semaphore_delete in Hexec.
-  prog_nf in Hexec.
-  assert (Hnonneg : (Z.ltb id 0) = false) by (apply Z.ltb_ge; lia).
-  rewrite Hnonneg in Hexec.
-  eapply (monadesafe_lib.highstepbind_derive
-    (task_atomic_cmd (abs_semaphore_delete_locked id))
-    (fun resched => if resched then abs_ktask_assign else MonadErr.ret tt)
-    (LastSeen before) false (LastSeen st)).
-  - intros states Hstates. exists (Crtos_RTrans st). split.
-    + exists st, st. split.
-      * apply (proj2 (Hstates st)). exact Hrel.
-      * split; [exists 0; left; repeat split; auto | intro state; split; auto].
-    + intro state; split; auto.
-  - exact Hexec.
+  change (safeExec (LastSeen st)
+    (if false then abs_ktask_assign else ret tt) X).
+  eapply (delete_atomic_continuation__retirement_commit sg id before st st false X);
+    try assumption.
+  exists 0. left. repeat split; auto.
 Qed.
 Lemma self_to_storage__retired_raw : forall p, p <> 0 ->
  store_node_self_linked p |-- NodeStorage p.

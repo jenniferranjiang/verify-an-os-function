@@ -17,12 +17,11 @@
 /*@ Extern Coq
       (TaskState :: *)
       (TaskDescriptorAbs :: *)
-      (RoleSlotAbs :: *)
+      (ServiceSlotAbs :: *)
       (ZombieQueueAbs :: *)
       (MutexStable :: *)
       (MutexState :: *)
-      (MsgQueueStable :: *)
-      (MsgQueueState :: *)
+      (DataqueueState :: *)
       (EventStable :: *)
       (EventState :: *)
       (IsrStable :: *)
@@ -39,15 +38,14 @@
       (os_zombie_head : StableGlobalState -> Z)
       (zombie_queue : VarGlobalState -> ZombieQueueAbs)
       (os_recycler_slot : StableGlobalState -> Z)
-      (os_recycle : VarGlobalState -> RoleSlotAbs)
-      (role_id : RoleSlotAbs -> Z)
+      (os_recycle : VarGlobalState -> ServiceSlotAbs)
+      (service_id : ServiceSlotAbs -> Z)
       (os_idle_array : StableGlobalState -> Z)
-      (os_idle : VarGlobalState -> list RoleSlotAbs)
+      (os_idle : VarGlobalState -> list ServiceSlotAbs)
       (CORE_COUNT : Z)
       (os_mutex_stable : StableGlobalState -> MutexStable)
       (os_mutexes : VarGlobalState -> MutexState)
-      (os_msgqueue_stable : StableGlobalState -> MsgQueueStable)
-      (os_msgqueues : VarGlobalState -> MsgQueueState)
+      (os_dataqueues : VarGlobalState -> DataqueueState)
       (os_event_stable : StableGlobalState -> EventStable)
       (os_events : VarGlobalState -> EventState)
       (os_isr_stable : StableGlobalState -> IsrStable)
@@ -55,7 +53,7 @@
       (store_prio_lookup_table : Assertion)
       (store_zombie_queue : (Z -> option TaskDescriptorAbs) -> Z -> ZombieQueueAbs -> Assertion)
       (mutex_inv : (Z -> Z -> Assertion) -> MutexStable -> MutexState -> Assertion)
-      (msgqueue_inv : (Z -> Z -> Assertion) -> MsgQueueStable -> MsgQueueState -> Assertion)
+      (dataqueue_inv : SemaphoreState -> DataqueueState -> Assertion)
       (event_inv : (Z -> Z -> Assertion) -> EventStable -> EventState -> Assertion)
       (isrmanager_inv : IsrStable -> IsrAbs -> Assertion)
       (NodeZero : Z -> Assertion)
@@ -75,8 +73,9 @@
 /*@ Extern Coq Record VarGlobalState {
   os_tasks: TaskState;
   zombie_queue: ZombieQueueAbs;
-  os_recycle: RoleSlotAbs;
-  os_idle: list RoleSlotAbs;
+  os_recycle: ServiceSlotAbs;
+  os_idle: list ServiceSlotAbs;
+  os_dataqueues: DataqueueState;
   os_mutexes: MutexState;
   os_events: EventState;
   os_isr: IsrAbs;
@@ -252,10 +251,10 @@ lock = CriticalAreaLock();
       task_inv(sg, st_lock) * tick_inv(sg, st_lock) * delay_inv(sg, st_lock) *
       assign_inv(sg, st_lock) * store_prio_lookup_table *
       store_zombie_queue(st_lock.os_tasks.task_desc_map, sg.os_zombie_head, st_lock.zombie_queue) *
-      data_at(sg.os_recycler_slot, int, role_id(st_lock.os_recycle)) *
-      IntArray::full(sg.os_idle_array, CORE_COUNT, map(role_id, st_lock.os_idle)) *
+      data_at(sg.os_recycler_slot, int, service_id(st_lock.os_recycle)) *
+      IntArray::full(sg.os_idle_array, CORE_COUNT, map(service_id, st_lock.os_idle)) *
       mutex_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), sg.os_mutex_stable, st_lock.os_mutexes) *
-      msgqueue_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), os_msgqueue_stable(sg), os_msgqueues(st_lock)) *
+      dataqueue_inv(st_lock.os_semaphores, st_lock.os_dataqueues) *
       event_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), sg.os_event_stable, st_lock.os_events) *
       isrmanager_inv(sg.os_isr_stable, st_lock.os_isr) * exstatus_inv(sg, st_lock) *
       store_idmanager(sg.os_semaphore_stable.semaphore_manager_stable, semaphore_manager(st_lock.os_semaphores), &k_sem_id_manager) *
@@ -304,10 +303,10 @@ CriticalAreaUnLock(lock);
       task_inv(sg, st_lock) * tick_inv(sg, st_lock) * delay_inv(sg, st_lock) *
       assign_inv(sg, st_lock) * store_prio_lookup_table *
       store_zombie_queue(st_lock.os_tasks.task_desc_map, sg.os_zombie_head, st_lock.zombie_queue) *
-      data_at(sg.os_recycler_slot, int, role_id(st_lock.os_recycle)) *
-      IntArray::full(sg.os_idle_array, CORE_COUNT, map(role_id, st_lock.os_idle)) *
+      data_at(sg.os_recycler_slot, int, service_id(st_lock.os_recycle)) *
+      IntArray::full(sg.os_idle_array, CORE_COUNT, map(service_id, st_lock.os_idle)) *
       mutex_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), sg.os_mutex_stable, st_lock.os_mutexes) *
-      msgqueue_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), os_msgqueue_stable(sg), os_msgqueues(st_lock)) *
+      dataqueue_inv(st_lock.os_semaphores, st_lock.os_dataqueues) *
       event_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), sg.os_event_stable, st_lock.os_events) *
       isrmanager_inv(sg.os_isr_stable, st_lock.os_isr) * exstatus_inv(sg, st_lock) *
       store_idmanager(sg.os_semaphore_stable.semaphore_manager_stable, idmanager_link(sg.os_semaphore_stable.semaphore_manager_stable, idmanager_add(semaphore_manager(st_lock.os_semaphores), id), id, &sem->id), &k_sem_id_manager) *
@@ -334,10 +333,10 @@ CriticalAreaUnLock(lock);
       task_inv(sg, st_lock) * tick_inv(sg, st_lock) * delay_inv(sg, st_lock) *
       assign_inv(sg, st_lock) * store_prio_lookup_table *
       store_zombie_queue(st_lock.os_tasks.task_desc_map, sg.os_zombie_head, st_lock.zombie_queue) *
-      data_at(sg.os_recycler_slot, int, role_id(st_lock.os_recycle)) *
-      IntArray::full(sg.os_idle_array, CORE_COUNT, map(role_id, st_lock.os_idle)) *
+      data_at(sg.os_recycler_slot, int, service_id(st_lock.os_recycle)) *
+      IntArray::full(sg.os_idle_array, CORE_COUNT, map(service_id, st_lock.os_idle)) *
       mutex_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), sg.os_mutex_stable, st_lock.os_mutexes) *
-      msgqueue_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), os_msgqueue_stable(sg), os_msgqueues(st_lock)) *
+      dataqueue_inv(st_lock.os_semaphores, st_lock.os_dataqueues) *
       event_inv(pure_suspend_sched_link(st_lock.os_tasks.task_desc_map), sg.os_event_stable, st_lock.os_events) *
       isrmanager_inv(sg.os_isr_stable, st_lock.os_isr) * exstatus_inv(sg, st_lock) *
       store_idmanager(sg.os_semaphore_stable.semaphore_manager_stable, idmanager_link(sg.os_semaphore_stable.semaphore_manager_stable, idmanager_add(semaphore_manager(st_lock.os_semaphores), id), id, &sem->id), &k_sem_id_manager) *

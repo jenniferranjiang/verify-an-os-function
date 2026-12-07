@@ -53,9 +53,36 @@ Lemma published_world_wf__publish : forall sg st p id val,
   os_world_wf sg st ->
   os_world_wf sg (replace_semaphores (semaphore_publish p id val (os_semaphores st)) st).
 Proof.
-  intros sg st p id val H. destruct H as [Hcontext Hrecycler Hidle Hcoverage].
+  intros sg st p id val H.
+  destruct H as [Hcontext Hrecycler Hidle Hnodup Hdomain].
   constructor; try assumption.
+  - unfold service_slot_wf in *. simpl.
+    destruct (service_phase (os_recycle st)); try assumption.
+    destruct Hrecycler as [desc Hd]. exists desc.
+    destruct Hd. constructor; assumption.
+  - eapply List.Forall_impl; [|exact Hidle]. intros slot Hslot.
+    unfold service_slot_wf in *.
+    destruct (service_phase slot); try assumption.
+    destruct Hslot as [desc Hd]. exists desc.
+    destruct Hd. constructor; assumption.
 Qed.
+
+(* Adding a semaphore leaves existing queue references and queue memory intact. *)
+Lemma dataqueue_inv_publish__publish : forall p id val ss qs,
+  dataqueue_inv ss qs |-- dataqueue_inv (semaphore_publish p id val ss) qs.
+Proof.
+  intros p id val ss qs. unfold dataqueue_inv.
+  Intros_p Hqueues. split_pure_spatial.
+  - cancel.
+  - dump_pre_spatial. intros queue q Hlookup.
+    destruct (Hqueues queue q Hlookup) as [Hready Hrefs].
+    split; [exact Hready |].
+    unfold dataqueue_semaphores in *.
+    destruct Hrefs as [[blank [Hblank Hblankid]] [data [Hdata Hdataid]]].
+    cbn [semaphore_publish In].
+    split; [exists blank | exists data]; auto.
+Qed.
+
 Lemma task_inv_replace__publish : forall sg st ss,
   task_inv sg st |-- task_inv sg (replace_semaphores ss st).
 Proof.
@@ -74,10 +101,13 @@ Proof.
   - simpl dllseg. Intros z.
     destruct (Z.eq_dec sem (semaphore_addr a)) as [Heq|Hneq].
     + unfold store_semaphore. Intros_p Ha.
-      subst sem. unfold store_ushort. Intros_p H1. Intros_p H2.
+      subst sem.
       sepcon_right_assoc.
       let p := constr:(semaphore_addr a) in
-      sep_apply_l_atomic (dup_store_2bytes (&(p # "Semaphore" ->ₛ "value")) (semaphore_value a) 0).
+      let field := constr:(&(p # "Semaphore" ->ₛ "value")) in
+      sep_apply_l_atomic (store_ushort_undef_store_ushort field (semaphore_value a));
+      sep_apply_l_atomic (store_ushort_undef_store_ushort field 0);
+      sep_apply_l_atomic (undef_store_int_exclusive 2 2 field ltac:(lia)).
       Intros_p Hfalse. contradiction.
     + sepcon_right_assoc. sep_apply_l_atomic (IH z x y py). Intros_p Hfresh.
       dump_pre_spatial. simpl. intuition.
@@ -119,18 +149,20 @@ Lemma atomic_normal_return__returns {A : Type}
     (cmd : program VarGlobalState A)
     (before st after : VarGlobalState) (a : A) X :
   Crtos_RTrans before st ->
+  current_task_running st ->
   MonadErr.nrm cmd st a after ->
   safeExec (LastSeen before) (task_atomic_cmd cmd) X ->
   safeExec (LastSeen after) (MonadErr.ret a) X.
 Proof.
-  intros Hrely Hstep Hsafe.
+  intros Hrely Hrun Hstep Hsafe.
   eapply (highstependret_derive (task_atomic_cmd cmd)
     (LastSeen before) a (fun _ => LastSeen after)); [|exact Hsafe].
   intros states Hstates.
   exists (Crtos_RTrans after).
   split.
-  - exists st, after. split.
+  - eapply (task_atomic_cmd_intro cmd states st a after).
     + apply (proj2 (Hstates st)). exact Hrely.
-    + split; [exact Hstep | reflexivity].
+    + exact Hrun.
+    + exact Hstep.
   - unfold LastSeen. reflexivity.
 Qed.

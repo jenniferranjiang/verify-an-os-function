@@ -191,14 +191,6 @@ int32 _SemaphoreCreate(uint16 val)
         semaphore_create_ic_effect(sg, val, before, __return, after) &&
         os_inv(sg, after))
 */
-/*@ dataqueue_ic <= general_ic
-    With (sg : StableGlobalState) (before : VarGlobalState)
-    Require os_inv(sg, before)
-    Ensure ((__return == -NOMEMORY) || (0 <= __return && __return < 128)) &&
-      (exists after,
-        semaphore_create_ic_effect(sg, val, before, __return, after) &&
-        os_inv(sg, after))
-*/
 {
 
     int32 id = 0;
