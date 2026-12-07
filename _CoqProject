@@ -32,9 +32,12 @@ lib/common/CrtosHeap.v
 lib/semaphore/KSemaphoreCreate.v
 lib/mutex/KMutexCreate.v
 lib/event/KEventCreate.v
+lib/assign/RoundRobin.v
 lib/assign/AssignInv.v
 lib/assign/AssignState.v
 lib/assign/Bitmap.v
+lib/task/KTaskTimeout.v
+lib/delay/CheckTaskDelay.v
 lib/delay/DelayInv.v
 lib/delay/DelayState.v
 lib/task/ExstatusInv.v
