@@ -50,9 +50,12 @@ lib_FILES = \
 	semaphore/KSemaphoreCreate.v \
 	mutex/KMutexCreate.v \
 	event/KEventCreate.v \
+	assign/RoundRobin.v \
 	assign/AssignInv.v \
 	assign/AssignState.v \
 	assign/Bitmap.v \
+	task/KTaskTimeout.v \
+	delay/CheckTaskDelay.v \
 	delay/DelayInv.v \
 	delay/DelayState.v \
 	task/ExstatusInv.v \
