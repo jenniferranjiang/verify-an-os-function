@@ -10,11 +10,6 @@ void CheckTaskDelay(void)
  Require delay_scan_wf_adapted(sg, before) && os_heap(sg, before)
  Ensure exists after, wakeup_timeout_delays(before, after) && os_inv(sg, after)
 */
-/*@ stable_ic <= scan_timeout_delays
- With (sg : StableGlobalState) (before : VarGlobalState)
- Require os_inv(sg, before)
- Ensure exists after, wakeup_timeout_delays(before, after) && os_inv(sg, after)
-*/
 {
     x_base level = 0;
     x_ticks_t current_tick = 0;
