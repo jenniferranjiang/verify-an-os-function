@@ -1,0 +1,1 @@
+The publish group proves the allocated ID bounds, sentinel insertion, and restoration of the OS invariant after publishing the mutex. All three parent VCs and seven split VCs were proved in the original-name group. The exact group check passed with exit code 0. No helper was added.

@@ -1,0 +1,21 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "annotation-gap",
+    "kind": "missing-premise",
+    "vcs": [
+      {
+        "name": "proof_of_LinklistResumeAll_which_implies_wit_5",
+        "parent": null,
+        "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:157, return the borrowed next-pointer cell after reading list->node_next in the published and mutex scopes"
+      },
+      {
+        "name": "proof_of_LinklistResumeAll_which_implies_wit_6",
+        "parent": null,
+        "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:157, return the borrowed next-pointer cell after reading list->node_next in the published and mutex scopes"
+      }
+    ],
+    "message": "Both alternatives of both parent VCs omit the equality between list_2 and resume_all_queue_head(selected). The owned store_ptr is at list_2.node_next, but the antecedent of mutex_resume_next_restore is store_ptr at resume_all_queue_head(selected).node_next. Choose two distinct valid aligned disjoint slot addresses and next = 0. The left partition owns the actual pointer cell and the right partition owns the expected pointer cell. On the right partition the wand holds vacuously since every heap satisfying its antecedent overlaps the expected cell already in that partition. Choose sg.os_recycler_slot disjoint from both cells, so their union cannot supply the mandatory Int cell in os_inv. This refutes each alternative, not merely its spatial split.",
+    "repair_boundary": "C body annotation only: retain list == resume_all_queue_head(selected) in the next-slot restoration which-implies antecedent for both scopes, or use list consistently as the wand's address argument."
+  }
+}

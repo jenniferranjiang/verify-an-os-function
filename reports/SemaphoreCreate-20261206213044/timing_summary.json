@@ -1,0 +1,207 @@
+{
+  "run": {
+    "status": "completed",
+    "phase": "done",
+    "created_at": "2026-12-06T13:30:44.453917Z",
+    "finished_at": "2026-12-06T14:33:52.795712Z",
+    "elapsed_seconds": 3788.341795
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 5,
+      "elapsed_seconds": 493.387784
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 1,
+      "elapsed_seconds": 1.015903
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 2,
+      "elapsed_seconds": 17.597998
+    },
+    {
+      "phase": "vc-checking",
+      "command": "dune-build",
+      "calls": 1,
+      "elapsed_seconds": 2.904453
+    },
+    {
+      "phase": "vc-checking",
+      "command": "finalize-delivery",
+      "calls": 2,
+      "elapsed_seconds": 0.234185
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 2,
+      "elapsed_seconds": 0.524363
+    },
+    {
+      "phase": "vc-proving",
+      "command": "finalize-delivery",
+      "calls": 9,
+      "elapsed_seconds": 675.683235
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-verify",
+      "calls": 1,
+      "elapsed_seconds": 144.145096
+    },
+    {
+      "phase": "final-check",
+      "command": "final-apply",
+      "calls": 1,
+      "elapsed_seconds": 151.820609
+    },
+    {
+      "phase": "done",
+      "command": "final-check",
+      "calls": 1,
+      "elapsed_seconds": 151.53192
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "SemaphoreCreate-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T13:31:32.991486Z",
+          "calls": 5,
+          "finished_at": "2026-12-06T13:40:52.820644Z",
+          "elapsed_seconds": 493.387784
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T13:41:37.079858Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T13:44:12.171789Z",
+          "elapsed_seconds": 17.597998
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T13:31:03.082007Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T13:43:55.623022Z",
+          "elapsed_seconds": 703.937619
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T13:40:26.507540Z",
+          "finished_at": "2026-12-06T13:40:27.530913Z",
+          "elapsed_seconds": 1.015903
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "SemaphoreCreate-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T13:47:48.676078Z",
+          "finished_at": "2026-12-06T13:47:48.800745Z",
+          "elapsed_seconds": 0.110167
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T13:45:27.856596Z",
+          "finished_at": "2026-12-06T13:47:48.696853Z",
+          "elapsed_seconds": 140.840257
+        }
+      ]
+    },
+    {
+      "attempt_id": "SemaphoreCreate-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "running",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T13:55:33.774665Z",
+          "calls": 4,
+          "finished_at": "2026-12-06T14:07:11.461810Z",
+          "elapsed_seconds": 292.154145
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T13:48:00.272707Z",
+          "calls": 4,
+          "finished_at": "2026-12-06T14:05:29.840789Z",
+          "elapsed_seconds": 1523.959654
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T13:47:49.136837Z",
+          "finished_at": "2026-12-06T13:47:49.421293Z",
+          "elapsed_seconds": 0.265762
+        }
+      ]
+    },
+    {
+      "attempt_id": "SemaphoreCreate-vc-checking-r2",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T14:09:12.270510Z",
+          "finished_at": "2026-12-06T14:09:12.410186Z",
+          "elapsed_seconds": 0.124018
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T14:07:45.525616Z",
+          "finished_at": "2026-12-06T14:09:12.299828Z",
+          "elapsed_seconds": 86.774212
+        }
+      ]
+    },
+    {
+      "attempt_id": "SemaphoreCreate-vc-proving-r2",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T14:11:12.541690Z",
+          "calls": 5,
+          "finished_at": "2026-12-06T14:24:10.954974Z",
+          "elapsed_seconds": 383.52909
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T14:09:18.593988Z",
+          "calls": 5,
+          "finished_at": "2026-12-06T14:23:16.957171Z",
+          "elapsed_seconds": 628.531498
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T14:09:12.736714Z",
+          "finished_at": "2026-12-06T14:09:13.011292Z",
+          "elapsed_seconds": 0.258601
+        },
+        {
+          "name": "vc-proving-verify",
+          "started_at": "2026-12-06T14:24:36.889332Z",
+          "finished_at": "2026-12-06T14:26:57.984216Z",
+          "elapsed_seconds": 144.145096
+        }
+      ]
+    }
+  ]
+}

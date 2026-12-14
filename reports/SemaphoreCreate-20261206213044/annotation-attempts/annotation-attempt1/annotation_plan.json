@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_SemaphoreCreate",
+      "meaning": "Under the current OC contract, allocation or ID exhaustion returns -NOMEMORY. A successful call publishes a fresh semaphore with the minimum free ID, initial value val, and empty waiters. Every path returns OutsideCritical and the matching abstract result."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

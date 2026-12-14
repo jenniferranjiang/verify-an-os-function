@@ -1,0 +1,3 @@
+Both assigned loop-entry witnesses (6 and 7) use the held state and the initial waiting list as existential witnesses. The proof frames the existing critical-section token and global invariant. Pure obligations follow from the entry hypotheses and reflexivity of the guarantee relation. No helper or library edit was needed.
+
+The first exact check took 19.63 s and identified a redundant tactic after all goals had already closed. The corrected exact group-check passed with exit code 0 and JSON status passed. Its tool-reported time was 30.30 s and includes a Make dependency lock wait whose duration was not isolated. The logs do not independently measure proof-writing time.

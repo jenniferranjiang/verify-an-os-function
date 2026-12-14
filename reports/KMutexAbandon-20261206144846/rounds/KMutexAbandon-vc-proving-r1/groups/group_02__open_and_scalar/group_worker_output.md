@@ -1,0 +1,3 @@
+Completed all three assigned parent witnesses and five splits. The integer conversions use the 16-bit unsigned range, and the manager loan opens the global invariant, extracts the manager while retaining its frame, and restores the exact invariant through the wand. Only assigned proof spans changed.
+
+One exact group-check exited zero with JSON status passed. The native controller result was 38.648847 seconds and the tool call log reports 38.660225 seconds. The check reused 65 base objects and emitted a Make lock wait notice; the short wait was not independently measured. Initial proof adaptation was not separately timed.

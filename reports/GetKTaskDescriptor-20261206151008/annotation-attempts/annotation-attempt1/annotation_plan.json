@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {"name":"CriticalAreaLock","meaning":"Enter a critical section at a rely-reachable state with access to the OS invariant."},
+    {"name":"CriticalAreaUnLock","meaning":"Leave the critical section after reestablishing the OS invariant with an allowed guarantee transition."},
+    {"name":"GetKTaskDescriptor","meaning":"Observe the scheduler's running-task pointer, possibly null, and return it while restoring the outside-critical state and abstract continuation."}
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

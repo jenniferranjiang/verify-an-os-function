@@ -1,0 +1,1 @@
+Reused the eight analogous proof bodies from the verified KMutexDelete manual. The management-resource VC and splits have identical statements after renaming the case prefix. The scalar proof bodies were checked against the current KMutexAbandon predicates and execution premises.

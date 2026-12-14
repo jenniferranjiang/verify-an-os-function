@@ -1,0 +1,6 @@
+From CRTOS_Verify.VC.mutex Require Import KMutexReleaseAllByHolder_goal KMutexReleaseAllByHolder_proof_auto KMutexReleaseAllByHolder_proof_manual.
+
+Module VC_Correctness : VC_Correct.
+  Include KMutexReleaseAllByHolder_proof_auto.
+  Include KMutexReleaseAllByHolder_proof_manual.
+End VC_Correctness.

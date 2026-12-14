@@ -1,0 +1,1 @@
+The checked proof generalizes the exstatus map/frame split and reconstruction pattern from the repository's historical semaphore obtain proof. It uses the current delay-window condition and tasks model, abstracts the replacement exstatus, and checks both mutex failure branches against the current original-name VC. Historical outputs are not dependencies.

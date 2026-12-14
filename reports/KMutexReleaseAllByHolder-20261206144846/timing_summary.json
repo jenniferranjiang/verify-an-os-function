@@ -1,0 +1,63 @@
+{
+  "run": {
+    "status": "running",
+    "phase": "dependencies",
+    "created_at": "2026-12-06T06:48:46.988515Z"
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 2,
+      "elapsed_seconds": 0.040954
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 8,
+      "elapsed_seconds": 15.852421
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 2.825147
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T10:01:17.220091Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T10:05:34.291226Z",
+          "elapsed_seconds": 0.040954
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:06:09.178425Z",
+          "finished_at": "2026-12-06T10:06:12.014486Z",
+          "elapsed_seconds": 2.825147
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T09:57:55.408049Z",
+          "finished_at": "2026-12-06T10:06:09.198203Z",
+          "elapsed_seconds": 493.790154
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T10:01:22.183846Z",
+          "calls": 8,
+          "finished_at": "2026-12-06T10:05:37.264741Z",
+          "elapsed_seconds": 15.852422
+        }
+      ]
+    }
+  ],
+  "rounds": []
+}

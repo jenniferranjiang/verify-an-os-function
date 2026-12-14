@@ -1,0 +1,219 @@
+{
+  "schema_version": 4,
+  "generation": 20,
+  "run_id": "GetKTaskDescriptor220-20261206133730",
+  "case": "GetKTaskDescriptor220",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/GetKTaskDescriptor220-20261206133730",
+  "report_root": "/home/xinra/crtos-verify/reports/GetKTaskDescriptor220-20261206133730",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/task/GetKTaskDescriptor.c",
+    "formal_directory": "VC/task",
+    "formal_case_lib": "VC/task/GetKTaskDescriptor220_lib.v",
+    "goal_file": "VC/task/GetKTaskDescriptor220_goal.v",
+    "proof_auto_file": "VC/task/GetKTaskDescriptor220_proof_auto.v",
+    "proof_manual_file": "VC/task/GetKTaskDescriptor220_proof_manual.v",
+    "goal_check_file": "VC/task/GetKTaskDescriptor220_goal_check.v",
+    "case_name": "GetKTaskDescriptor220",
+    "active_case_theory": "CRTOS_Verify.VC.task"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted, or alter original OS C.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check.",
+    "target_function": "GetKTaskDescriptor"
+  },
+  "formal_case_lib_policy": "create",
+  "spec_freeze": {
+    "functions": [
+      "GetKTaskDescriptor"
+    ],
+    "baseline": {
+      "extern_coq": {},
+      "import_coq": {},
+      "specs": {
+        "CriticalAreaLock::generic": "generic With (sg : StableGlobalState) (before : VarGlobalState) Require OutsideCritical(sg, before) Ensure exists current, Crtos_RTrans(before, current) && InsideCritical(sg, current) * os_inv(sg, current)",
+        "CriticalAreaUnLock::generic": "generic With (sg : StableGlobalState) (before after : VarGlobalState) Require Crtos_GTrans(before, after) && InsideCritical(sg, before) * os_inv(sg, after) Ensure OutsideCritical(sg, after)",
+        "GetKTaskDescriptor::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_get_ktask_descriptor, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)"
+      },
+      "lib": {
+        "declarations": {},
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T05:37:30.843476Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 2,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/task/GetKTaskDescriptor220_goal_check.vo",
+    "base_artifact_count": 43,
+    "current_source_count": 5,
+    "elapsed_seconds": 106.43151,
+    "snapshot": "verification_runs/GetKTaskDescriptor220-20261206133730/dependency_plan.json"
+  },
+  "attempts": {
+    "GetKTaskDescriptor220-annotation-r1": {
+      "attempt_id": "GetKTaskDescriptor220-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/GetKTaskDescriptor220-20261206133730",
+      "claimed_action": "deliver:GetKTaskDescriptor220-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T05:37:42.641519Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T05:37:42.866131Z",
+            "finished_at": "2026-12-06T05:43:11.559401Z",
+            "elapsed_seconds": 328.69327
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T05:43:11.559369Z",
+      "finished_at": "2026-12-06T05:43:13.012262Z"
+    },
+    "GetKTaskDescriptor220-vc-checking-r1": {
+      "attempt_id": "GetKTaskDescriptor220-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/GetKTaskDescriptor220-vc-checking-r1",
+      "claimed_action": "deliver:GetKTaskDescriptor220-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T05:45:18.187822Z",
+      "source_annotation": "GetKTaskDescriptor220-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T05:45:30.754319Z",
+            "finished_at": "2026-12-06T05:48:07.610858Z",
+            "elapsed_seconds": 156.856539
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T05:48:07.610823Z",
+      "finished_at": "2026-12-06T05:48:07.645456Z"
+    },
+    "GetKTaskDescriptor220-vc-proving-r1": {
+      "attempt_id": "GetKTaskDescriptor220-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T05:48:07.645474Z",
+      "source_annotation": "GetKTaskDescriptor220-annotation-r1",
+      "source_vc_checking": "GetKTaskDescriptor220-vc-checking-r1",
+      "groups": {
+        "read_result": {
+          "status": "accepted",
+          "owner": "group-worker/GetKTaskDescriptor220-vc-proving-r1:read_result",
+          "claimed_action": "deliver:GetKTaskDescriptor220-vc-proving-r1:read_result:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T05:50:53.901859Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T05:50:59.901083Z",
+                "finished_at": "2026-12-06T05:53:38.998714Z",
+                "elapsed_seconds": 159.097631
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T05:53:38.998680Z",
+          "finished_at": "2026-12-06T05:53:56.778954Z"
+        },
+        "running_slot": {
+          "status": "accepted",
+          "owner": "group-worker/GetKTaskDescriptor220-vc-proving-r1:running_slot",
+          "claimed_action": "deliver:GetKTaskDescriptor220-vc-proving-r1:running_slot:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T05:50:53.901875Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T05:54:03.416937Z",
+                "finished_at": "2026-12-06T06:00:41.405931Z",
+                "elapsed_seconds": 397.988994
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T06:00:41.405910Z",
+          "finished_at": "2026-12-06T06:01:03.233644Z"
+        }
+      },
+      "finished_at": "2026-12-06T06:36:39.802170Z"
+    }
+  },
+  "current": {
+    "annotation": "GetKTaskDescriptor220-annotation-r1",
+    "vc-checking": "GetKTaskDescriptor220-vc-checking-r1",
+    "vc-proving": "GetKTaskDescriptor220-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/GetKTaskDescriptor220-20261206133730",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "GetKTaskDescriptor220-vc-proving-r1"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T06:37:31.355077Z",
+    "files": [
+      "VC/task/GetKTaskDescriptor220_proof_manual.v",
+      "VC/task/GetKTaskDescriptor220_lib.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T06:38:21.178671Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T05:37:30.843501Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T06:38:21.185174Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file",
+      "formal_case_lib"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T06:38:21.178654Z"
+}

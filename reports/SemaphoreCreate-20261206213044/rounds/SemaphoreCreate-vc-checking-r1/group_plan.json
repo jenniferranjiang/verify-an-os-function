@@ -1,0 +1,138 @@
+{
+  "groups": [
+    {
+      "id": "publication",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_6",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_entail_wit_6_split_goal_spatial": "Apply new_object_payload__list_prepare to the self-linked pending sentinel, value field, padding and zero management link. Discharge its alignment and nonzero premises from PreH; frame the linked ID manager, DLL and unaffected global resources."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_7",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_entail_wit_7_split_goal_1": "Unfold Crtos_GTrans and show the Semaphore publication transition, instantiating the resulting state with replace_semaphores (semaphore_publish sem id val (os_semaphores st_lock)) st_lock.",
+            "proof_of__SemaphoreCreate_entail_wit_7_split_goal_spatial": "Rewrite dll_insert_after_dispatch at its head to cons the new Semaphore node. Rewrite the new manager using published_manager__publish with hoffset=16 from semaphore_context. Update world well-formedness with published_world_wf__publish, task_inv using task_inv_replace__publish and queue references using dataqueue_inv_publish__publish. Reassemble os_inv in the published state while framing all other resources."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_partial_solve_wit_8_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_partial_solve_wit_8_pure_split_goal_1": "Unfold dll_insert_anchor and select the sentinel/head alternative by reflexivity; the list and detached link remain framed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "manager_failure",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_4_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_entail_wit_4_1_split_goal_1": "Use idmanager_first_free_id = None and the manager-full/no-free-ID characterization; unrelated memory need not be unfolded.",
+            "proof_of__SemaphoreCreate_entail_wit_4_1_split_goal_spatial": "Recombine the old semaphore manager/list and other frame chunks into os_inv sg st_lock, using the supplied world and semaphore context facts. Combine insertion-ready ID fields, zero value and nodes, and padding into SemaphoreRaw. Keep the lock token."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_4_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_entail_wit_4_2_split_goal_1": "Use idmanager_min_free_id to derive 0 <= retval, contradicting retval < 0.",
+            "proof_of__SemaphoreCreate_entail_wit_4_2_split_goal_2": "Use idmanager_min_free_id to derive 0 <= retval, contradicting retval < 0; derive the requested error equality by ex falso.",
+            "proof_of__SemaphoreCreate_entail_wit_4_2_split_goal_spatial": "Use idmanager_min_free_id to derive 0 <= retval, contradicting retval < 0; no old manager needs to be recovered on this branch."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_5_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select the feasible IdInsert result alternative; both local assertion shapes have retval >= 0 and retval = -KERROR, which contradict positivity of KERROR. Eliminate both entailments using those scalar facts."
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_partial_solve_wit_6_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_partial_solve_wit_6_pure_split_goal_1": "Unfold Crtos_GTrans and establish the identity transition from st_lock to st_lock."
+          }
+        }
+      ]
+    },
+    {
+      "id": "manager_success",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_3",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_entail_wit_3_split_goal_1": "Unfold os_inv and semaphore_inv and unpack the store_dll sentinel into dllseg. Expose the private zero value field from SemaphoreZero; apply dllseg_fresh_value__open_id to the list segment and field using heap disjointness.",
+            "proof_of__SemaphoreCreate_entail_wit_3_split_goal_2": "Unfold os_inv and semaphore_inv; extract the pure semaphore_context from the current invariant and forget the spatial frame.",
+            "proof_of__SemaphoreCreate_entail_wit_3_split_goal_3": "Unfold os_inv and extract the pure os_world_wf of the locked state; the private object and lock token are framed.",
+            "proof_of__SemaphoreCreate_entail_wit_3_split_goal_spatial": "Unfold os_inv and semaphore_inv to expose the original global frame and manager/list. Unfold SemaphoreZero and convert its zero ID fields to store_idnode_insert_ready, keeping the initialized value, two zero nodes and padding. Cancel the lock token and unchanged frame."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_5_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select the IdInsert-success alternative, excluding the failure shape via its negative error return. Preserve the returned manager and all global frames. Derive retval < 128 from idmanager_min_free_id and the configured bounds in semaphore_context. Apply pend_zero_ready__list_prepare and use its stored pointer values for the existential or weaken fields to undefined as required."
+        }
+      ]
+    },
+    {
+      "id": "allocation",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_entail_wit_1_split_goal_1": "Expose the input range assertion in abs_semaphore_create; use safeExec under LastSeen to obtain the upper bound for val.",
+            "proof_of__SemaphoreCreate_entail_wit_1_split_goal_2": "Expose the same checked input range assertion in abs_semaphore_create; project the lower bound for val."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_entail_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreCreate_entail_wit_2_split_goal_1": "Substitute allocated with retval; use valid_malloc_addr for the 32-byte allocation and the Semaphore layout to prove that the link field address is nonzero.",
+            "proof_of__SemaphoreCreate_entail_wit_2_split_goal_2": "Substitute allocated with retval; use valid_malloc_addr for the 32-byte allocation and the Semaphore layout to prove that the pend_list field address is nonzero.",
+            "proof_of__SemaphoreCreate_entail_wit_2_split_goal_3": "Substitute allocated with retval; extract four-byte alignment from valid_malloc_addr.",
+            "proof_of__SemaphoreCreate_entail_wit_2_split_goal_spatial": "Frame OutsideCritical sg before. Change the zero-filled 32-byte array into SemaphoreZero retval using the concrete Semaphore layout equivalence."
+          }
+        }
+      ]
+    },
+    {
+      "id": "returns",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreCreate_return_wit_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the successful nonnegative ID branch, with after_2 the published replace_semaphores state already owned under OutsideCritical. Derive the successful locked create step from the min-free-ID and fresh-address facts, then apply atomic_normal_return__returns with Crtos_RTrans and current_task_running."
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_return_wit_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Handle both framed and pure-only return conjuncts in the generated branch disjunction. Choose after = st_lock; use the full-ID-manager locked-create normal outcome returning -NOMEMORY with no semaphore change. Feed the observed rely and running facts to atomic_normal_return__returns and retain OutsideCritical if required."
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_return_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use retval=0, retval=allocated and the nonnull consequence of valid_malloc_addr allocated 32 to dispose of either impossible return shape."
+        },
+        {
+          "name": "proof_of__SemaphoreCreate_return_wit_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the allocation-failure branch of abs_semaphore_create to derive safeExec of ret (-NOMEMORY), with before unchanged. Choose after=before when OutsideCritical is requested; discharge -5 = -NOMEMORY in the configured constants and cancel the original frame."
+        }
+      ]
+    }
+  ]
+}

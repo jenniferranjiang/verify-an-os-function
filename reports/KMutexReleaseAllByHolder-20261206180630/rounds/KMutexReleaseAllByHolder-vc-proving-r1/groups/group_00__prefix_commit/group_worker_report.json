@@ -1,0 +1,21 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "annotation-gap",
+    "kind": "missing-premise",
+    "vcs": [
+      {
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+        "parent": null,
+        "annotation_location": "KMutexReleaseAllByHolder.c:267 common post-branch Assert, case-library seed for prefix_commit helpers"
+      },
+      {
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+        "parent": null,
+        "annotation_location": "KMutexReleaseAllByHolder.c:267 common post-branch Assert, case-library seed for prefix_commit helpers"
+      }
+    ],
+    "message": "The group plan requires local helpers over the release effect, but the annotation seed lacks the CRTOS model imports. Native group-development cannot resolve even the qualified StableGlobalState binder. Group validation disallows owner additions of project imports, so this dependency cannot be restored inside the assigned library.",
+    "repair_boundary": "Annotation-side case-library seed imports and notation only. The C specification and execution, generated VC statements, and shared model stay unchanged."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "KMutexAbandon",
+      "meaning": "非负 ID 以 uint16 查询 mutex，命中后依据既有 abandon 契约返回其结果；负 ID 或查询未命中返回 -ERROR。"
+    },
+    {
+      "name": "_MutexAbandon",
+      "meaning": "依据持有关系执行底层 mutex abandon 并归还退出临界区资源。"
+    },
+    {
+      "name": "CriticalAreaLock",
+      "meaning": "从外部临界区进入可运行任务观察并获得当前全局资源。"
+    },
+    {
+      "name": "CriticalAreaUnLock",
+      "meaning": "按允许的全局转换归还更新后状态的临界区资源。"
+    },
+    {
+      "name": "IdGetObj",
+      "meaning": "查询 ID manager 并返回恢复常规 manager 所需的查询结果及资源。"
+    },
+    {
+      "name": "CONTAINER_OF_MUTEX_ID",
+      "meaning": "依据 mutex 首字段布局对齐条件取得同地址的外层对象。"
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

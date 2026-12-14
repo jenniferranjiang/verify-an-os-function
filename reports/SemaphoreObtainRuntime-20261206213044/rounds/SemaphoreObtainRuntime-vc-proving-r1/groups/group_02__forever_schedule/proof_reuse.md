@@ -1,0 +1,1 @@
+The prior `entail_wit_14_3` proof supplies the choice of the suspended state and a scheduler postcondition parameterized by the weakest precondition of the remaining status read. The current proof reconstructs that argument with `semaphore_obtain_wait` and authorization from `current_task_running`, then uses `semaphore_obtain_status_continuation` to unpack the checked read.

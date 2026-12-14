@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "updated_at": "2026-12-06T12:37:28.410466Z",
+  "elapsed_seconds": 4.658,
+  "timeout_seconds": 3600.0,
+  "profile": "standard",
+  "last_output_line": "Successfully finished symbolic execution",
+  "generated_files": [
+    {
+      "role": "goal_file",
+      "state": "present",
+      "size": 410489
+    },
+    {
+      "role": "proof_auto_file",
+      "state": "present",
+      "size": 11858
+    },
+    {
+      "role": "proof_manual_file",
+      "state": "present",
+      "size": 15355
+    },
+    {
+      "role": "goal_check_file",
+      "state": "present",
+      "size": 235
+    }
+  ],
+  "generated_bytes": 437937
+}

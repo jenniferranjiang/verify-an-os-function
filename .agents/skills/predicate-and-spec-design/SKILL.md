@@ -30,7 +30,7 @@ Spec 语义与写法见 [Spec 编写指南](references/spec-writing-guide.md)（
 - **可直接复用**：按[工程维护指南第 3.2 节](../os-verification-coordinator/references/project-maintenance-guide.md#32-已有-spec-的导入与语义保持)导入到 caller 定义前。
 - **可从已有契约推导的场景特化**：新增具名特化并记录推导义务（同场景已有特化直接复用），规则见[工程维护指南第 3.4 节](../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)。
 - **已有契约不支持且不能推导**：区分新增独立契约（单独承担证明义务）与修订原契约（说明原 spec 不适用原因，按已批准设计变更流程处理）；确需假设新契约遵循既有信任授权规则。
-- **无可用契约**：先依实现与全源码调用情况建立 general spec，再按需派生具名 instance 并记录推导义务，继续处理 general 所需依赖；不能跳过 general 仅按当前 caller 写替代接口。
+- **无可用契约**：先依实现与全源码调用情况建立覆盖全部非空/正常内部分支的**单个 general spec**（复用工程已有 `VarGlobalState` 与模块谓词，避免另造孤立子堆；仅入口判空等资源量级不同的早返回边界单独拆出），再按需用 `<=` 派生具名 instance 并记录推导义务，继续处理 general 所需依赖；不能跳过 general 仅按当前 caller 写替代接口，也不能把非空内部 `if` 分支拆成多个平行独立 spec。
 
 选中的已有契约及可推导特化作为 `reused-spec` 边界，不递归安排其函数体实现证明（用户明确指定的函数体证明目标保留）；证明缺失、Admitted 或模型不适配单独记录，caller 结论注明对未证契约的依赖。
 
@@ -51,7 +51,7 @@ Spec 语义与写法见 [Spec 编写指南](references/spec-writing-guide.md)（
 
 处理方式不明、缺契约依据、接口冲突或未解析的 dispatch/宏调用会阻塞审阅；已按规则删除、替换或由 `reused-spec` 覆盖的内部调用不作为闭包缺失（用户指定的函数体目标仍保留）。仅缺少实现证明不阻塞设计审阅，但语义不适用或不一致须解决。
 
-**`review-ready` 条件**：明确 predicate/spec 版本及对应关系；覆盖调用闭包及目标函数的返回/阻塞路径；正式 `With/Require/Ensure` 直接可读且每个 load/store 都能找到提供权限的 predicate；相关 Rocq 文件通过编译/类型检查；annotated C 完成人工结构与源码对应检查；已知路径、effect、ownership、frame 及依赖问题已处理。
+**`review-ready` 条件**：明确 predicate/spec 版本及对应关系；覆盖调用闭包及目标函数的返回/阻塞路径（非空路径已具备单个 general spec，子场景通过 `<=` 派生）；中层调用链复用已有 `VarGlobalState`/模块谓词、上下层资源无断层，且出口能恢复 `os_inv` 的函数已恢复 `os_inv`；正式 `With/Require/Ensure` 直接可读、每个 load/store 都能找到提供权限的 predicate，且复用工程公共常量、无硬编码结构体字节偏移或无用 `Extern Coq` 符号；相关 Rocq 文件通过编译/类型检查；annotated C 完成人工结构与源码对应检查；已知路径、effect、ownership、frame 及依赖问题已处理。
 
 ## 7. 联合审阅、复查与交接
 

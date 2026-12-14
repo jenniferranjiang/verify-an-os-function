@@ -1,0 +1,184 @@
+{
+  "groups": [
+    {
+      "id": "retirement_commit",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreDelete_entail_wit_5_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "This no-removal path has false and true results for the same idmanager_query manager original.semaphore_id. Contradict these antecedent facts before trying to construct retirement resources. The same contradiction proves either duplicate disjunct."
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_entail_wit_5_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Prove the whole obligation, choosing after = replace_semaphores (semaphore_unpublish (semaphore_addr current) (os_semaphores drained)) drained. Match the saved list decomposition and no-duplicate IDs; unfold idmanager_contains to get actual bucket membership and use the returned nonzero IdNode/link, range 0..65535, current/original/id equality and semaphore_delete_unreferenced id drained with retire_empty_semaphore_memory__retirement_commit. The helper consumes manager removal cells and detached list/payload resources to restore os_inv sg after and produce SemaphoreRetired. Frame InsideCritical. For safeExec, build abs_semaphore_delete_locked nrm with p = original.semaphore_addr, the original st_lock member, drained state, same resume effect and deletion result. Set resched true using the nonempty waiting list, then apply delete_atomic_continuation__retirement_commit with the recorded rely/running facts and original safeExec. The original/actual semaphore address equality aligns unpublication; establish Crtos_GTrans and preserve the scalar facts."
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_entail_wit_5_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "This no-removal path has false and true results for the same idmanager_query manager original.semaphore_id. Its antecedent is contradictory regardless of the empty waiting queue; discharge by rewriting identical queries to equate false and true."
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_entail_wit_5_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the global state obtained by unpublishing current from drained, as in the successful deletion path. Supply the managed list split, no-duplicate IDs, idmanager_contains bucket facts, returned nonzero addresses, current/original/id equalities, valid range and the unreferenced premise to retire_empty_semaphore_memory__retirement_commit; preserve the InsideCritical token. Build the locked nrm deletion step with the original member and drained resume effect, simplifying the wait-length test by the nil list to false. Apply delete_atomic_continuation__retirement_commit at st_lock using the prior rely, running and safeExec facts, so the continuation is ret tt. Discharge Crtos_GTrans and carry the saved scalar facts."
+        }
+      ]
+    },
+    {
+      "id": "lock_and_drain",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the first whole-entailment arm with os_inv present. From the branch range, actual Crtos_RTrans before st_lock, current_task_running st_lock and safeExec of the approved checked operation, apply delete_unreferenced_at_lock as a pure-producing spatial entailment. Preserve the same os_inv via pure extraction and framing. The pure split and emp arm lack os_inv and cannot justify this observation."
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_entail_wit_4_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the callee's after state for drained and preserve os_inv sg after and the InsideCritical token. Obtain original.pending <> nil from map sched_link_node original.pending <> nil by rewriting an assumed nil list. Keep original membership/ID and pending-clear effect. Derive semaphore_delete_unreferenced id after by semaphore_resume_all_preserves_unreferenced from the st_lock fact and this call's effect."
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_entail_wit_4_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose st_lock as drained. The map of the original pending list is nil, so destruct the list to show it is nil; then semaphore_resume_all_effect is reflexive. The original object supplies the nil semaphore_pending_nodes witness. Return the borrowed pending DLL via the delete_pending_restore wand, keep InsideCritical and reuse the checked unreferenced fact at st_lock."
+        }
+      ]
+    },
+    {
+      "id": "lookup_views",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_which_implies_wit_2_split_goal_1": "Derive that &(k_sem_id_manager) is nonzero by addr_of_LE_var_not_zero, and establish the pure consequent with os_inv framed.",
+            "proof_of__SemaphoreDelete_which_implies_wit_2_split_goal_spatial": "Apply os_inv_manager_view__manager_selection to separate the store_idmanager at the fixed symbol from delete_manager_frame; ignore its extra NoDup consequence, preserving both spatial resources."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use semaphore_found_close__lookup_views at the generated id and idnode. It extracts an original semaphore member from the found bucket, matches its ID and embedded address, obtains its nonnull base from the matching payload, and restores the full manager and os_inv. Keep the helper's chosen original existential."
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_entail_wit_3",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_entail_wit_3_split_goal_1": "Use Crtos_GTrans reflexivity for the unchanged lock state, framing away the manager, DLL and InsideCritical resources in the pure entailment.",
+            "proof_of__SemaphoreDelete_entail_wit_3_split_goal_2": "Use delete_miss_continuation__lookup_miss with 0 <= id <= 65535, Crtos_RTrans before st_lock, current_task_running st_lock and the initial safeExec. Convert the false idmanager query at id into the same query at unsigned_last_nbits id 16 using the in-range conversion; conclude safeExec (LastSeen st_lock) (ret tt) X and frame the heap.",
+            "proof_of__SemaphoreDelete_entail_wit_3_split_goal_spatial": "Reassemble os_inv sg st_lock with semaphore_manager_close__lookup_views, using the unchanged store_idmanager and delete_manager_frame. Frame InsideCritical sg st_lock and reorder the separating conjunction."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_8",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use resume_keeps_semaphore_fields__manager_selection with original membership, address identity and the resume effect to pick the paired current member in drained, preserving its ID/value and giving nil pending. Split drained.os_semaphores by this membership for prefix/current/suffix witnesses. Apply os_inv_manager_view__manager_selection for manager resources and NoDup. Derive the true idmanager_query by mapping current membership into the ID list and rewriting current/original ID equality, then use the id list query equivalence. Frame the supplied original/pending relations and current list equalities."
+        }
+      ]
+    },
+    {
+      "id": "pending_and_id",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_4",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_which_implies_wit_4_split_goal_spatial": "Rewrite sem = semaphore_addr original. Apply pending_dll_focus__pending_views using original membership and the address equality to extract the actual pending DLL with the expected mapped nodes and its restoring wand."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_5",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_which_implies_wit_5_split_goal_1": "Use original as the semaphore_pending_nodes existential witness, with antecedent membership, sem/address equality and reflexivity for the mapped pending list. This assertion is pure; the borrowed DLL and wand need no modification.",
+            "proof_of__SemaphoreDelete_which_implies_wit_5_split_goal_spatial": "Unfold delete_pending_restore and apply wand elimination to the exact borrowed pending DLL (with its unchanged map). Recover os_inv sg st_lock."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_6",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_which_implies_wit_6_split_goal_spatial": "Apply resume_id_cell_focus__id_read_views with original membership, sem/base equality and semaphore_resume_all_effect. It identifies the corresponding current drained member with the same ID; return the nested UShort cell plus its delete_id_restore wand."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_7",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_which_implies_wit_7_split_goal_spatial": "Unfold delete_id_restore and consume the unchanged nested semaphore-ID UShort cell paired with the wand to recover os_inv sg drained."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_partial_solve_wit_11_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_partial_solve_wit_11_pure_split_goal_1": "Unfold semaphore_pending_head at retval_3. The lvalue matches the generated pend_list field address definitionally; discharge the pure equality and frame the unchanged heap."
+          }
+        }
+      ]
+    },
+    {
+      "id": "removal_views",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_9",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_which_implies_wit_9_split_goal_1": "Unfold delete_manager_frame, extract its pure semaphore_context and discard the spatial DLL/frame for this projection.",
+            "proof_of__SemaphoreDelete_which_implies_wit_9_split_goal_spatial": "Unfold delete_manager_frame and rewrite the list decomposition through map_app. The current node reduces to Build_DL_Node current &(sem->link) by current's address equality. Rewrite the list-head pointer to &(k_sem_list) using semaphore_context, then cancel the unchanged DLL plus delete_global_frame."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_which_implies_wit_10",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_which_implies_wit_10_split_goal_spatial": "Apply retired_to_raw__retired_raw at sem and original.semaphore_value; the retired object owns every local field needed to reassemble SemaphoreRaw."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_partial_solve_wit_18_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_partial_solve_wit_18_pure_split_goal_1": "Introduce the binders, use the existing addr_of_LE_var_not_zero fact for k_sem_id_manager, and prove the pure spatial implication without consuming the manager or local cells."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_partial_solve_wit_19_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_partial_solve_wit_19_pure_split_goal_1": "The same global named-address fact is independent of resched. Use addr_of_LE_var_not_zero for k_sem_id_manager and frame the resources."
+          }
+        }
+      ]
+    },
+    {
+      "id": "early_return",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreDelete_entail_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreDelete_entail_wit_2_split_goal_1": "Unfold CrtosConstants.NULL_PTR, whose value is Z zero. Only this closed scalar fact remains in the split."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_return_wit_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after = before and cancel OutsideCritical sg before. The negative argument establishes semaphore_id_invalid id; unfold abs_semaphore_delete in the prior safeExec and rewrite if_pure_cond_true to (ret tt), supplying exactly the continuation requested for LastSeen before."
+        },
+        {
+          "name": "proof_of__SemaphoreDelete_return_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after = before and frame OutsideCritical sg before. The argument is above 65535, so the other side of semaphore_id_invalid holds. Rewrite the first IF in abs_semaphore_delete using if_pure_cond_true, and retain safeExec (LastSeen before) (ret tt) X."
+        }
+      ]
+    }
+  ]
+}

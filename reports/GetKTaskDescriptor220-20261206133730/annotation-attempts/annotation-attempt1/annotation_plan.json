@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "CriticalAreaLock",
+      "meaning": "通过环境转换进入临界区，取得当前全局不变量。"
+    },
+    {
+      "name": "CriticalAreaUnLock",
+      "meaning": "在保证关系成立时交还全局不变量并退出临界区。"
+    },
+    {
+      "name": "GetKTaskDescriptor",
+      "meaning": "自行取锁读取当前running-task地址（允许空指针），保持抽象全局状态并交还锁外资源。"
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

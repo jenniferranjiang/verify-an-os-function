@@ -1,0 +1,176 @@
+From SimpleC.Verification Require Import VCPrelude.
+From CRTOS_Verify.VC.mutex Require Import LinklistResumeAll_goal.
+Require Import CRTOS_Verify.lib.common.CrtosConstants.
+Require Import Coq.ZArith.ZArith Coq.Lists.List.
+From SimpleC.SL Require Import Mem.
+Require Import CRTOS_Verify.lib.mutex.KMutexDelete.
+Import IDNode DLL Monad MonadNotation.
+Local Open Scope monad.
+Require Import CRTOS_Verify.VC.mutex.LinklistResumeAll_lib.
+Local Open Scope sac.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_1_published_waiters_oc : LinklistResumeAll_safety_wit_1_published_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_2_null_oc : LinklistResumeAll_safety_wit_2_null_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_3_mutex_waiters_oc : LinklistResumeAll_safety_wit_3_mutex_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_4_published_waiters_oc : LinklistResumeAll_safety_wit_4_published_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_5_null_oc : LinklistResumeAll_safety_wit_5_null_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_6_mutex_waiters_oc : LinklistResumeAll_safety_wit_6_mutex_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_7_published_waiters_oc : LinklistResumeAll_safety_wit_7_published_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_8_null_oc : LinklistResumeAll_safety_wit_8_null_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_9_mutex_waiters_oc : LinklistResumeAll_safety_wit_9_mutex_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_10_published_waiters_oc : LinklistResumeAll_safety_wit_10_published_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_11_null_oc : LinklistResumeAll_safety_wit_11_null_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_12_mutex_waiters_oc : LinklistResumeAll_safety_wit_12_mutex_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_13_published_waiters_oc : LinklistResumeAll_safety_wit_13_published_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_14_null_oc : LinklistResumeAll_safety_wit_14_null_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_15_mutex_waiters_oc : LinklistResumeAll_safety_wit_15_mutex_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_16_null_oc : LinklistResumeAll_safety_wit_16_null_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_17_null_oc : LinklistResumeAll_safety_wit_17_null_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_18_live : LinklistResumeAll_safety_wit_18_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_19_live : LinklistResumeAll_safety_wit_19_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_20_live : LinklistResumeAll_safety_wit_20_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_21_live : LinklistResumeAll_safety_wit_21_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_22_live : LinklistResumeAll_safety_wit_22_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_23_live : LinklistResumeAll_safety_wit_23_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_24_live : LinklistResumeAll_safety_wit_24_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_safety_wit_25_live : LinklistResumeAll_safety_wit_25_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_1_published_waiters_oc : LinklistResumeAll_partial_solve_wit_1_published_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_2_mutex_waiters_oc : LinklistResumeAll_partial_solve_wit_2_mutex_waiters_oc.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_3_live : LinklistResumeAll_partial_solve_wit_3_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_4_live : LinklistResumeAll_partial_solve_wit_4_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_5_live : LinklistResumeAll_partial_solve_wit_5_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_6_live : LinklistResumeAll_partial_solve_wit_6_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_7_live : LinklistResumeAll_partial_solve_wit_7_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_8_live : LinklistResumeAll_partial_solve_wit_8_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_9_live : LinklistResumeAll_partial_solve_wit_9_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_10_live : LinklistResumeAll_partial_solve_wit_10_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_11_live : LinklistResumeAll_partial_solve_wit_11_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_12_live : LinklistResumeAll_partial_solve_wit_12_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_13_live : LinklistResumeAll_partial_solve_wit_13_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_14_live : LinklistResumeAll_partial_solve_wit_14_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_15_live : LinklistResumeAll_partial_solve_wit_15_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_16_live : LinklistResumeAll_partial_solve_wit_16_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_17_live : LinklistResumeAll_partial_solve_wit_17_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_18_live : LinklistResumeAll_partial_solve_wit_18_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_19_live : LinklistResumeAll_partial_solve_wit_19_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_20_live : LinklistResumeAll_partial_solve_wit_20_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_21_live : LinklistResumeAll_partial_solve_wit_21_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_22_live : LinklistResumeAll_partial_solve_wit_22_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_23_live : LinklistResumeAll_partial_solve_wit_23_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_24_live : LinklistResumeAll_partial_solve_wit_24_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_25_live : LinklistResumeAll_partial_solve_wit_25_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_partial_solve_wit_26_live : LinklistResumeAll_partial_solve_wit_26_live.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_which_implies_wit_3 : LinklistResumeAll_which_implies_wit_3.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_which_implies_wit_4 : LinklistResumeAll_which_implies_wit_4.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_which_implies_wit_15 : LinklistResumeAll_which_implies_wit_15.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResumeAll_which_implies_wit_16 : LinklistResumeAll_which_implies_wit_16.
+Proof. Admitted.
+

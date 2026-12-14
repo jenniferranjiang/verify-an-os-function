@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "KMutexReleaseAllByHolder",
+      "meaning": "Under the existing critical section, release the mutexes held by the supplied task, hand off each nonempty matching queue to its head, and preserve os_inv. NULL is the existing no-op case."
+    }
+  ],
+  "loop_invariants": [
+    {
+      "location": "KMutexReleaseAllByHolder: traversal of k_mutex_list",
+      "progress": "The ghost prefix and suffix partition the original mutex order. The public batch effect applied to the processed prefix determines the mutable state, with the original suffix appended and the cursor at its first link or at the sentinel."
+    }
+  ],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

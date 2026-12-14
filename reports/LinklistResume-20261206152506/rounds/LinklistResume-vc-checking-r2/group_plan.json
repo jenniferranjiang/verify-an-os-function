@@ -1,0 +1,235 @@
+{
+  "groups": [
+    {
+      "id": "head_borrow",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Take the spatial alternative and destruct nonempty waiting as target :: rest. Unfold linklist_pending_nodes to select the actual semaphore, mutex, or event object via In and its head equality. Extract task_world_wf and os_world_wf from os_inv. In the selected module DLL cut at the owned object's list node; within its waiting DLL expose exactly sentinel node_next and the first payload pure_suspend_sched_link. Use the payload for descriptor lookup/SUSPEND and task_wf_aligned for address alignment. Existentials are target, rest, and that descriptor. Return the borrowed next slot with a wand built by reconstructing inner DLL, outer object and module DLL, then assembling the original os_inv frame. Resource stays at the very same list_2 address."
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Take the spatial alternative and destruct nonempty waiting as target :: rest. Unfold linklist_pending_nodes to select the actual semaphore, mutex, or event object via In and its head equality. Extract task_world_wf and os_world_wf from os_inv. In the selected module DLL cut at the owned object's list node; within its waiting DLL expose exactly sentinel node_next and the first payload pure_suspend_sched_link. Use the payload for descriptor lookup/SUSPEND and task_wf_aligned for address alignment. Existentials are target, rest, and that descriptor. Return the borrowed next slot with a wand built by reconstructing inner DLL, outer object and module DLL, then assembling the original os_inv frame. Resource stays at the very same list_2 address."
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Take the spatial alternative and destruct nonempty waiting as target :: rest. Unfold linklist_pending_nodes to select the actual semaphore, mutex, or event object via In and its head equality. Extract task_world_wf and os_world_wf from os_inv. In the selected module DLL cut at the owned object's list node; within its waiting DLL expose exactly sentinel node_next and the first payload pure_suspend_sched_link. Use the payload for descriptor lookup/SUSPEND and task_wf_aligned for address alignment. Existentials are target, rest, and that descriptor. Return the borrowed next slot with a wand built by reconstructing inner DLL, outer object and module DLL, then assembling the original os_inv frame. Resource stays at the very same list_2 address."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "borrow_selected_head__head_borrow",
+          "strategy": "For sg,before,head,target,rest and linklist_pending_nodes head before (target::rest), derive the owned head-next slot, descriptor lookup/SUSPEND/alignment, and its restoration wand from os_inv. Factor sentinel borrowing over generic waiting DLL, then cut the chosen member of each outer IPC DLL and frame untouched modules.",
+          "visibility": "local"
+        }
+      ]
+    },
+    {
+      "id": "registered_id",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_11",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Open task_inv from os_inv. task_wf_map_present gives task in task_ptr_list; use task_wf_id_nodes permutation to find the ID-node record at the actual embedded address in flattened manager buckets. Select its concrete task_id and use manager link/bucket/range invariants plus idmax context and stored UShort validity for get_task_with_idnode_success and 0 <= id < 65536. Borrow only the nested TaskDescriptor.id.id UShort slot by decomposing its original bucket chain, preserving the rest in a wand that rebuilds the same manager and os_inv. The descriptor lookup and SUSPEND premise retained by this VC are for the same target."
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_12",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Open task_inv from os_inv. task_wf_map_present gives task in task_ptr_list; use task_wf_id_nodes permutation to find the ID-node record at the actual embedded address in flattened manager buckets. Select its concrete task_id and use manager link/bucket/range invariants plus idmax context and stored UShort validity for get_task_with_idnode_success and 0 <= id < 65536. Borrow only the nested TaskDescriptor.id.id UShort slot by decomposing its original bucket chain, preserving the rest in a wand that rebuilds the same manager and os_inv. The descriptor lookup and SUSPEND premise retained by this VC are for the same target."
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_13",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Open task_inv from os_inv. task_wf_map_present gives task in task_ptr_list; use task_wf_id_nodes permutation to find the ID-node record at the actual embedded address in flattened manager buckets. Select its concrete task_id and use manager link/bucket/range invariants plus idmax context and stored UShort validity for get_task_with_idnode_success and 0 <= id < 65536. Borrow only the nested TaskDescriptor.id.id UShort slot by decomposing its original bucket chain, preserving the rest in a wand that rebuilds the same manager and os_inv. The descriptor lookup and SUSPEND premise retained by this VC are for the same target."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "borrow_registered_task_id__registered_id",
+          "strategy": "Derive existence, validity, lookup and slot-restoring wand for a task present in the descriptor map. Obtain task list membership/ID-node existence from task_world_wf, then use store_idmanager validity plus actual bucket/store_ushort to supply range and heap ownership.",
+          "visibility": "local"
+        }
+      ]
+    },
+    {
+      "id": "wake_return",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResume_return_wit_1_general_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use spatial alternative, choose actual after from os_inv. Equality KOK=0 reduces. Rewrite waiting = target::rest and use actual descriptor lookup, SUSPEND and ktask_wakeup_step. Split the queue-owner disjunction in linklist_pending_nodes before, Forall2 map the chosen old member to its new one, preserving address/ID and selecting its tail via remove_found_deterministic and local NoDup from old os_world_wf. Supply the same target/rest/desc and combine before and after memberships for linklist_resume_head_effect."
+        },
+        {
+          "name": "proof_of_LinklistResume_return_wit_2_mutex_head_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use spatial alternative, choose actual after from os_inv. Equality KOK=0 reduces. Rewrite waiting = target::rest and use actual descriptor lookup, SUSPEND and ktask_wakeup_step. Split the queue-owner disjunction in linklist_pending_nodes before, Forall2 map the chosen old member to its new one, preserving address/ID and selecting its tail via remove_found_deterministic and local NoDup from old os_world_wf. Supply the same target/rest/desc and combine before and after memberships for linklist_resume_head_effect. This goal has identical generic effect; mutex_pending_head equality merely selects the printed head."
+        },
+        {
+          "name": "proof_of_LinklistResume_return_wit_3_semaphore_head_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use spatial alternative and choose actual after framing os_inv. From PreH19 and injectivity of map sched_link_node get old semaphore member at sem with target::rest. Preserve the step projections for frame; NoDup old os_sched_owners restricts task membership to this queue, so owned/event/mutex remove relations become identities. Induct over semaphore Forall2 to replace the one selected waiting list by its tail and preserve all others. Exclude another object at the same sem address via physical sentinel/DLL exclusivity (after invariant plus address preservation is sufficient), or use address uniqueness from module manager if available, to identify semaphore_set_pending sem rest. Construct wakeup_semaphore_head, then semaphore_resume_head_effect."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "step_selected_tail__wake_return",
+          "strategy": "Prove Forall2 preserves selected address and removes precisely its head when NoDup entire waiting owners supplies singleton ownership. Handle semaphore/mutex/event by component projections.",
+          "visibility": "local"
+        },
+        {
+          "name": "step_semaphore_head__wake_return",
+          "strategy": "Given a semaphore member with selected target head, old scheduling NoDup, actual wakeup step and relevant address uniqueness from after os_inv, derive exact wakeup_semaphore_head on that member. Reuse frame projections of step; Forall2 absence implies component identity, selected list shrinks to rest and same-address updates occur exactly once.",
+          "visibility": "local"
+        }
+      ]
+    },
+    {
+      "id": "head_specs",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResume_general_ic_entail_semaphore_head_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose sg, before, waiting. Map-inject the old semaphore association to its raw task sequence to establish the generic precondition. Before passing os_inv retain pure uniqueness of the physical queue owner at semaphore_pending_head sem and old os_world_wf. Derive ownership exclusivity by cutting relevant members of separately held IPC sentinel DLLs and excluding duplicate stores to the same node_next cell; this also excludes duplicate semaphore objects at sem. For result wand pick returned after unchanged. Unfold generic effect and use unique owner to recover the original semaphore and selected head. Use old NoDup scheduling owners, matching Forall2 and actual step to get exact semaphore_remove mapping and unchanged non-owner components; build semaphore_resume_head_effect, return KOK and preserve os_inv after."
+        },
+        {
+          "name": "proof_of_LinklistResume_general_ic_entail_mutex_head_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Instantiate sg_2,before_2,waiting_2 by sg,before,waiting, maintain all pure given facts across own heap; use an empty frame to introduce the result wand, pick same returned after, cancel identical generic effect and os_inv."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "semaphore_owner_unique__head_specs",
+          "strategy": "Given semaphore member at sem and os_inv before, extract the pure property that any same physical head in linklist_pending_nodes comes from this semaphore and has its exact pending list. Compare concrete head-next slots within separate module DLL resources, and for another member of the same module extract both slots via distinct list positions before deriving separation contradiction.",
+          "visibility": "local"
+        },
+        {
+          "name": "generic_semaphore_effect__head_specs",
+          "strategy": "Given old unique semaphore head owner and old NoDup scheduling owners plus linklist_resume_head_effect, obtain semaphore_resume_head_effect. Use uniqueness for source and semaphore_set_pending targeted mapping; Forall2 and NoDup make nonowner removals identity and selected removal the tail.",
+          "visibility": "local"
+        }
+      ]
+    },
+    {
+      "id": "slot_restore",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_8",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_which_implies_wit_8_split_goal_spatial": "Keep same state/field address/value; normalize spatial associativity if needed, then apply matching slot to restoration wand and frame the resulting os_inv."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_9",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_which_implies_wit_9_split_goal_spatial": "Keep same state/field address/value; normalize spatial associativity if needed, then apply matching slot to restoration wand and frame the resulting os_inv."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_10",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_which_implies_wit_10_split_goal_spatial": "Keep same state/field address/value; normalize spatial associativity if needed, then apply matching slot to restoration wand and frame the resulting os_inv."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_17",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_which_implies_wit_17_split_goal_spatial": "Keep same state/field address/value; normalize spatial associativity if needed, then apply matching slot to restoration wand and frame the resulting os_inv."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_18",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_which_implies_wit_18_split_goal_spatial": "Keep same state/field address/value; normalize spatial associativity if needed, then apply matching slot to restoration wand and frame the resulting os_inv."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_19",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_which_implies_wit_19_split_goal_spatial": "Keep same state/field address/value; normalize spatial associativity if needed, then apply matching slot to restoration wand and frame the resulting os_inv."
+          }
+        }
+      ]
+    },
+    {
+      "id": "constants",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResume_entail_wit_1_general_ic",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_entail_wit_1_general_ic_split_goal_1": "Unfold NULL_PTR (zero), or INVALID in the null return goal, then solve definitionally/reflexivity."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_entail_wit_2_null_ic",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_entail_wit_2_null_ic_split_goal_1": "Unfold NULL_PTR (zero), or INVALID in the null return goal, then solve definitionally/reflexivity."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_entail_wit_3_mutex_head_ic",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_entail_wit_3_mutex_head_ic_split_goal_1": "Unfold NULL_PTR (zero), or INVALID in the null return goal, then solve definitionally/reflexivity."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_entail_wit_4_semaphore_head_ic",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_entail_wit_4_semaphore_head_ic_split_goal_1": "Unfold NULL_PTR (zero), or INVALID in the null return goal, then solve definitionally/reflexivity."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_return_wit_4_null_ic",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_return_wit_4_null_ic_split_goal_1": "Unfold NULL_PTR (zero), or INVALID in the null return goal, then solve definitionally/reflexivity."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResume_which_implies_wit_1_split_goal_1": "Take the old semaphore member from semaphore_pending_nodes, show its pending_addrs equals waiting by map injectivity (map getData cancels sched_link_node), then introduce the semaphore alternative of linklist_pending_nodes and rewrite the head equality."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wakeup_spec",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of_KTaskWakeup_wakeup_by_id_ic_entail_registered_suspended_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose same sg and before, preserve supplied id <65536. Enter result wand; compare supplied and returned task by their get_task_with_idnode_success records and unique ID in selected bucket. Derive this via os_inv of returned branch: on error after=before; on success wakeup_task_ids makes the exact manager/bucket unchanged. The matching equal ID-node record yields equal embedded TaskDescriptor.id addresses, then address injectivity identifies the tasks. Original descriptor lookup is deterministic so status mismatch branch contradicts SUSPEND; success branch takes returned after and preserves its os_inv, KOK and actual step."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "registered_id_task_unique__wakeup_spec",
+          "strategy": "Given os_inv with identical manager bucket data to before, both get_task_with_idnode_success records for the same id at before identify the same task. Use bucket ID NoDup and embedded field address injectivity; after invariant supplies NoDup and step preserves manager state, not task status.",
+          "visibility": "local"
+        }
+      ]
+    }
+  ]
+}

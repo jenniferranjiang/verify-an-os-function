@@ -1,0 +1,66 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "LinklistResume",
+      "meaning": "Returns -INVALID for a null list. For a nonempty published IPC queue in the critical section, wakes only its suspended head, preserves exstatus and returns KOK with the updated global invariant. The mutex and semaphore cases select the corresponding instance."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": [
+    {
+      "source": {
+        "attempt": "LinklistResume-vc-checking-r1",
+        "name": "proof_of_LinklistResume_which_implies_wit_2",
+        "annotation_location": "queue-head borrowing before CONTAINER_OF, LinklistResume.c:99–106"
+      },
+      "current": [
+        "proof_of_LinklistResume_which_implies_wit_2"
+      ],
+      "old_gap": "The standalone case library could not express the helper for queue-head and physical DLL field borrowing because it lacked the shared model and heap imports.",
+      "change": "The seed now imports the shared LinklistResume and semaphore effect definitions, the field and separation-logic libraries, and the existing notation modules. The regenerated statement, including its resource preconditions and witnesses, is byte-identical to the reviewed version.",
+      "result": "resolved"
+    },
+    {
+      "source": {
+        "attempt": "LinklistResume-vc-checking-r1",
+        "name": "proof_of_LinklistResume_which_implies_wit_11",
+        "annotation_location": "task ID borrowing before KTaskWakeup, LinklistResume.c:119–123"
+      },
+      "current": [
+        "proof_of_LinklistResume_which_implies_wit_11"
+      ],
+      "old_gap": "The standalone case library could not express the helper for registered task ID bucket and field borrowing because it lacked the shared model and heap imports.",
+      "change": "The seed now imports the shared LinklistResume and semaphore effect definitions, the field and separation-logic libraries, and the existing notation modules. The regenerated statement, including its resource preconditions and witnesses, is byte-identical to the reviewed version.",
+      "result": "resolved"
+    },
+    {
+      "source": {
+        "attempt": "LinklistResume-vc-checking-r1",
+        "name": "proof_of_LinklistResume_return_wit_1_general_ic",
+        "annotation_location": "generic wakeup step to pending-head effect at the return"
+      },
+      "current": [
+        "proof_of_LinklistResume_return_wit_1_general_ic"
+      ],
+      "old_gap": "The standalone case library could not express the helper for wakeup-step to generic pending-head refinement because it lacked the shared model and heap imports.",
+      "change": "The seed now imports the shared LinklistResume and semaphore effect definitions, the field and separation-logic libraries, and the existing notation modules. The regenerated statement, including its resource preconditions and witnesses, is byte-identical to the reviewed version.",
+      "result": "resolved"
+    },
+    {
+      "source": {
+        "attempt": "LinklistResume-vc-checking-r1",
+        "name": "proof_of_LinklistResume_general_ic_entail_semaphore_head_ic",
+        "annotation_location": "semaphore_head_ic specialization of general_ic, LinklistResume.c:83"
+      },
+      "current": [
+        "proof_of_LinklistResume_general_ic_entail_semaphore_head_ic"
+      ],
+      "old_gap": "The standalone case library could not express the helper for generic head effect to semaphore specialization refinement because it lacked the shared model and heap imports.",
+      "change": "The seed now imports the shared LinklistResume and semaphore effect definitions, the field and separation-logic libraries, and the existing notation modules. The regenerated statement, including its resource preconditions and witnesses, is byte-identical to the reviewed version.",
+      "result": "resolved"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+{"at": "2026-12-06T06:48:45.151489Z", "phase": "intake", "event": "run-initialized", "details": {"run_id": "MutexObtain-20261206144845"}}
+{"at": "2026-12-06T06:51:43.164637Z", "phase": "annotation", "event": "owner-claimed", "details": {"attempt": "MutexObtain-annotation-r1", "owner": "annotation/MutexObtain-20261206144845"}}
+{"at": "2026-12-06T06:52:25.400870Z", "phase": "annotation", "event": "command-timing", "details": {"command": "coq-check", "attempt_id": "MutexObtain-annotation-r1", "stage": "coq-check", "started_at": "2026-12-06T06:52:15.742722Z", "elapsed_seconds": 9.65001554499031, "exit_code": 0}}

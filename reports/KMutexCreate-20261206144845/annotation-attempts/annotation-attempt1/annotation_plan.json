@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_MutexCreate",
+      "meaning": "创建互斥量，返回 0 至 127 的 ID 或 -NOMEMORY，并按观察到的后态归还临界区外资源。"
+    },
+    {
+      "name": "KMutexCreate",
+      "meaning": "通过固定创建入口转发互斥量创建的状态变化、返回值及临界区外资源。"
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

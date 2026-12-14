@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {"name": "CriticalAreaLock", "meaning": "借出当前观察状态的临界区与全局不变量。"},
+    {"name": "CriticalAreaUnLock", "meaning": "归还全局不变量，保留保证关系允许的锁外状态。"},
+    {"name": "IdGetObj", "meaning": "在持有 ID 管理器时查找 16 位 ID，命中时公开返回节点对应的桶成员。"},
+    {"name": "CONTAINER_OF_MUTEX_ID", "meaning": "已对齐的 Mutex 地址与偏移为零的 ID 节点使用同一地址。"},
+    {"name": "_MutexDelete", "meaning": "非空入口执行底层删除程序，空入口无操作。"},
+    {"name": "KMutexDelete", "meaning": "负 ID 无操作，非负 ID 经 16 位查找后仅在命中时执行底层删除。"}
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

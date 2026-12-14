@@ -1,0 +1,1 @@
+原名 MutexObtain 已重新生成。相对先前的 MutexObtain220，四个生成文件仅有模块名差异，对齐模块名后逐字节一致。原名 case lib 与之前的库逐字节一致，含六条 annotation 专用 continuation / update 定义。当前 annotation owner 未编辑 C 或库。按 handoff 顺序运行正式库设计检查、symexec 与正式库检查，三项均通过。当前 attempt 无 failed VC comparisons。

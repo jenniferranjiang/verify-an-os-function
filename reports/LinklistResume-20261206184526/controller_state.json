@@ -1,0 +1,323 @@
+{
+  "schema_version": 4,
+  "generation": 35,
+  "run_id": "LinklistResume-20261206184526",
+  "case": "LinklistResume",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/LinklistResume-20261206184526",
+  "report_root": "/home/xinra/crtos-verify/reports/LinklistResume-20261206184526",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/semaphore/LinklistResume.c",
+    "formal_directory": "VC/semaphore",
+    "formal_case_lib": "VC/semaphore/LinklistResume_lib.v",
+    "goal_file": "VC/semaphore/LinklistResume_goal.v",
+    "proof_auto_file": "VC/semaphore/LinklistResume_proof_auto.v",
+    "proof_manual_file": "VC/semaphore/LinklistResume_proof_manual.v",
+    "goal_check_file": "VC/semaphore/LinklistResume_goal_check.v",
+    "case_name": "LinklistResume",
+    "active_case_theory": "CRTOS_Verify.VC.semaphore"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted to manual proofs or helper lemmas, or alter original OS C. The user explicitly clarified that native QCP-generated proof_auto files may retain Admitted: preserve them, check generation freshness and compilation, and do not treat those entries as blockers or move them into manual groups. Manual proofs and new helpers must still be complete. This acceptance policy is not a claim of an axiom-free dependency closure.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nUse the existing canonical mutex stems without a version suffix (`MutexCreate`, `KMutexCreate`, `MutexDelete`, `KMutexDelete`, `MutexObtain`, `KMutexObtain`, `MutexAbandon`, `KMutexAbandon`, `KMutexReleaseAllByHolder`, `LinklistResumeAll`). Let controller regeneration replace the old generated files under those names. Earlier `220` runs are proof-reuse inputs. Recheck reused proofs against the regenerated statements. Case libraries contain only case-specific definitions and lemmas. Reuse shared definitions from `lib/` and use the absent policy when the case needs no library.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check.\n\nThe final report requested by the user must list every function that passed final-check and its proof time. Preserve `timing_summary.json`, group `tool_calls.jsonl` and owner notes. Record recognisable intervals for proof reasoning/editing and its Rocq checks, separately from annotation, VC generation/review, build lock/dependency waits, controller repair, publication and final-check replay. Deduplicate group tool calls already included in owner time. Report cumulative work and real elapsed time separately for parallel groups. Mark any legacy intervals whose contents cannot be recovered as estimates or mixed time."
+  },
+  "formal_case_lib_policy": "present",
+  "spec_freeze": {
+    "functions": [
+      "LinklistResume"
+    ],
+    "baseline": {
+      "extern_coq": {
+        "store_ptr": "addr -> addr -> Assertion",
+        "store_ushort": "addr -> Z -> Assertion",
+        "wand": "Assertion -> Assertion -> Assertion",
+        "os_world_wf": "StableGlobalState -> VarGlobalState -> Prop"
+      },
+      "import_coq": {},
+      "specs": {
+        "CONTAINER_OF_TASK_SCHED::<default>": "With task_ptr Require addr_aligned(task_ptr, ALIGN_SIZE) && sched_link_ptr == sched_link_of(task_ptr) && emp Ensure __return == task_ptr && addr_aligned(__return, ALIGN_SIZE) && sched_link_ptr == &(__return->task_dync_sched_member.sched_link)",
+        "KTaskWakeup::wakeup_by_id_ic": "wakeup_by_id_ic With (sg : StableGlobalState) (before : VarGlobalState) Require id < 65536 && os_inv(sg, before) Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState), task != 0 && get_task_with_idnode_success(sg, before, id, task) && before.os_tasks.task_desc_map(task) == Some(desc) && ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before) || (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK && ktask_wakeup_step(task, desc, before, after))) && os_inv(sg, after)",
+        "KTaskWakeup::registered_suspended_ic": "registered_suspended_ic <= wakeup_by_id_ic With (sg : StableGlobalState) (before : VarGlobalState) (task : Z) (desc : TaskDescriptorAbs) Require id < 65536 && get_task_with_idnode_success(sg, before, id, task) && before.os_tasks.task_desc_map(task) == Some(desc) && desc.tdSchedMember.tsmStat == TSK_SUSPEND && os_inv(sg, before) Ensure __return == KOK && exists after, ktask_wakeup_step(task, desc, before, after) && os_inv(sg, after)",
+        "KTaskWakeup::semaphore_pending_head_ic": "semaphore_pending_head_ic With (sg : StableGlobalState) (before : VarGlobalState) (sem task : Z) (rest : list(DL_Node Z)) Require id < 65536 && get_task_with_idnode_success(sg, before, id, task) && semaphore_pending_nodes(sem, before, cons(sched_link_node(task), rest)) && os_inv(sg, before) Ensure exists (desc : TaskDescriptorAbs) (after : VarGlobalState), __return == KOK && task != 0 && before.os_tasks.task_desc_map(task) == Some(desc) && desc.tdSchedMember.tsmStat == TSK_SUSPEND && wakeup_semaphore_head(sem, task, desc, before, after) && semaphore_pending_nodes(sem, after, rest) && os_inv(sg, after)",
+        "LinklistResume::general_ic": "general_ic With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z) Require list != NULL_PTR && waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_resume_head_effect(list, before, after) && os_inv(sg, after)",
+        "LinklistResume::null_ic": "null_ic Require list == NULL_PTR && emp Ensure __return == -INVALID && emp",
+        "LinklistResume::mutex_head_ic": "mutex_head_ic <= general_ic With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z) (mutex : addr) Require list != NULL_PTR && list == mutex_pending_head(mutex) && waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_resume_head_effect(list, before, after) && os_inv(sg, after)",
+        "LinklistResume::semaphore_head_ic": "semaphore_head_ic <= general_ic With (sg : StableGlobalState) (before : VarGlobalState) (sem : Z) (waiting : list Z) Require list != NULL_PTR && list == semaphore_pending_head(sem) && waiting != nil && semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) && os_inv(sg, before) Ensure __return == KOK && exists after, semaphore_resume_head_effect(sem, before, after) && os_inv(sg, after)"
+      },
+      "lib": {
+        "declarations": {},
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List .",
+          "From\nCoq\nRequire\nImport\nStrings\n.\nString\n.": "From Coq Require Import Strings . String .",
+          "From\nSimpleC\n.\nSL\nRequire\nImport\nMem\nSeparationLogic\nCNotation\n.": "From SimpleC . SL Require Import Mem SeparationLogic CNotation .",
+          "Require\nImport\nLogic\n.\nLogicGenerator\n.\ndemo932\n.\nInterface\n.": "Require Import Logic . LogicGenerator . demo932 . Interface .",
+          "Require\nImport\nCRTOS_Verify\n.\nlib\n.\npendlist\n.\nLinklistResume\n.": "Require Import CRTOS_Verify . lib . pendlist . LinklistResume .",
+          "Require\nImport\nCRTOS_Verify\n.\nlib\n.\nsemaphore\n.\nKSemaphoreAbandon\n.\nImport\nIDNode\nDLL\nKTaskCNotation\n.\nLocal\nOpen\nScope\nstring_scope\n.\nLocal\nOpen\nScope\nsac\n.": "Require Import CRTOS_Verify . lib . semaphore . KSemaphoreAbandon ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T10:45:26.846008Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 3,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/semaphore/LinklistResume_goal_check.vo",
+    "base_artifact_count": 62,
+    "current_source_count": 5,
+    "elapsed_seconds": 1.436825,
+    "snapshot": "verification_runs/LinklistResume-20261206184526/dependency_plan.json"
+  },
+  "attempts": {
+    "LinklistResume-annotation-r1": {
+      "attempt_id": "LinklistResume-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/LinklistResume-20261206184526",
+      "claimed_action": "deliver:LinklistResume-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:45:27.054953Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:45:27.306300Z",
+            "finished_at": "2026-12-06T10:47:06.723788Z",
+            "elapsed_seconds": 99.417488
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:47:06.723761Z",
+      "finished_at": "2026-12-06T10:47:12.224203Z"
+    },
+    "LinklistResume-vc-checking-r1": {
+      "attempt_id": "LinklistResume-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/LinklistResume-vc-checking-r1",
+      "claimed_action": "deliver:LinklistResume-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:47:16.749874Z",
+      "source_annotation": "LinklistResume-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:47:29.939201Z",
+            "finished_at": "2026-12-06T10:49:39.471012Z",
+            "elapsed_seconds": 129.531811
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:49:39.470988Z",
+      "finished_at": "2026-12-06T10:49:39.508989Z"
+    },
+    "LinklistResume-vc-proving-r1": {
+      "attempt_id": "LinklistResume-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:49:39.509008Z",
+      "source_annotation": "LinklistResume-annotation-r1",
+      "source_vc_checking": "LinklistResume-vc-checking-r1",
+      "groups": {
+        "head_borrow": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResume-vc-proving-r1:head_borrow",
+          "claimed_action": "deliver:LinklistResume-vc-proving-r1:head_borrow:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:49:39.842395Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:49:40.090020Z",
+                "finished_at": "2026-12-06T10:56:41.423640Z",
+                "elapsed_seconds": 421.33362
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T10:56:41.423609Z",
+          "finished_at": "2026-12-06T10:57:49.032705Z"
+        },
+        "registered_id": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResume-vc-proving-r1:registered_id",
+          "claimed_action": "deliver:LinklistResume-vc-proving-r1:registered_id:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:49:39.842411Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:49:40.319717Z",
+                "finished_at": "2026-12-06T10:52:11.635971Z",
+                "elapsed_seconds": 151.316254
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T10:52:11.635946Z",
+          "finished_at": "2026-12-06T10:52:50.507790Z"
+        },
+        "wake_return": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResume-vc-proving-r1:wake_return",
+          "claimed_action": "deliver:LinklistResume-vc-proving-r1:wake_return:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:49:39.842414Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:52:12.854101Z",
+                "finished_at": "2026-12-06T11:00:35.020023Z",
+                "elapsed_seconds": 502.165922
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T11:00:35.019998Z",
+          "finished_at": "2026-12-06T11:01:07.187863Z"
+        },
+        "head_specs": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResume-vc-proving-r1:head_specs",
+          "claimed_action": "deliver:LinklistResume-vc-proving-r1:head_specs:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:49:39.842415Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:56:42.703271Z",
+                "finished_at": "2026-12-06T11:08:04.754536Z",
+                "elapsed_seconds": 682.051265
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T11:08:04.754508Z",
+          "finished_at": "2026-12-06T11:08:45.142448Z"
+        },
+        "slot_restore": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResume-vc-proving-r1:slot_restore",
+          "claimed_action": "deliver:LinklistResume-vc-proving-r1:slot_restore:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:49:39.842417Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T11:00:36.225461Z",
+                "finished_at": "2026-12-06T11:02:53.012541Z",
+                "elapsed_seconds": 136.78708
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T11:02:53.012509Z",
+          "finished_at": "2026-12-06T11:03:23.709097Z"
+        },
+        "constants": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResume-vc-proving-r1:constants",
+          "claimed_action": "deliver:LinklistResume-vc-proving-r1:constants:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:49:39.842418Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T11:02:54.228621Z",
+                "finished_at": "2026-12-06T11:05:20.163363Z",
+                "elapsed_seconds": 145.934742
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T11:05:20.163335Z",
+          "finished_at": "2026-12-06T11:05:49.612375Z"
+        },
+        "wakeup_spec": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResume-vc-proving-r1:wakeup_spec",
+          "claimed_action": "deliver:LinklistResume-vc-proving-r1:wakeup_spec:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:49:39.842420Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T11:05:21.427262Z",
+                "finished_at": "2026-12-06T11:08:05.922657Z",
+                "elapsed_seconds": 164.495395
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T11:08:05.922635Z",
+          "finished_at": "2026-12-06T11:08:39.069782Z"
+        }
+      },
+      "finished_at": "2026-12-06T11:11:25.098742Z"
+    }
+  },
+  "current": {
+    "annotation": "LinklistResume-annotation-r1",
+    "vc-checking": "LinklistResume-vc-checking-r1",
+    "vc-proving": "LinklistResume-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/LinklistResume-20261206184526",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "LinklistResume-vc-proving-r1"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T11:13:29.605382Z",
+    "files": [
+      "VC/semaphore/LinklistResume_proof_manual.v",
+      "VC/semaphore/LinklistResume_lib.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T11:15:30.808948Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T10:45:26.846021Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T11:15:30.816810Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file",
+      "formal_case_lib"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T11:15:30.808932Z"
+}

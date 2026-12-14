@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_SemaphoreDelete",
+      "meaning": "The OC callee consumes the safeExec deletion action and outside-critical token, yielding an outside-critical token at its final observation and safeExec of the unit result. Under the current action, a hit is checked at the valid-ID lock observation for absence of published dataqueue references."
+    },
+    {
+      "name": "KSemaphoreDelete",
+      "meaning": "The OC wrapper forwards the checked deletion action, input ID, initial observation, continuation and token to _SemaphoreDelete and returns its unit guarantee and final outside-critical token."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

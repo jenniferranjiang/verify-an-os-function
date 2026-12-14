@@ -1,0 +1,114 @@
+{
+  "run": {
+    "status": "completed",
+    "phase": "done",
+    "created_at": "2026-12-06T06:48:45.487295Z",
+    "finished_at": "2026-12-06T07:40:18.112780Z",
+    "elapsed_seconds": 3092.625485
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 2,
+      "elapsed_seconds": 15.115348
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 1,
+      "elapsed_seconds": 0.142073
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 7.348149
+    },
+    {
+      "phase": "vc-proving",
+      "command": "dune-build",
+      "calls": 1,
+      "elapsed_seconds": 3.076629
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 1,
+      "elapsed_seconds": 0.12426
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-verify",
+      "calls": 1,
+      "elapsed_seconds": 41.6776
+    },
+    {
+      "phase": "final-check",
+      "command": "final-apply",
+      "calls": 1,
+      "elapsed_seconds": 40.291192
+    },
+    {
+      "phase": "done",
+      "command": "final-check",
+      "calls": 1,
+      "elapsed_seconds": 32.16397
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "KMutexCreate-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T06:55:21.932858Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T06:55:46.983255Z",
+          "elapsed_seconds": 15.115348
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T06:56:09.950290Z",
+          "finished_at": "2026-12-06T06:56:17.305097Z",
+          "elapsed_seconds": 7.348149
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T06:54:47.221140Z",
+          "finished_at": "2026-12-06T06:56:09.962578Z",
+          "elapsed_seconds": 82.741438
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T06:55:33.739313Z",
+          "finished_at": "2026-12-06T06:55:33.888284Z",
+          "elapsed_seconds": 0.142073
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "KMutexCreate-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T07:08:01.013915Z",
+          "finished_at": "2026-12-06T07:08:01.178596Z",
+          "elapsed_seconds": 0.12426
+        },
+        {
+          "name": "vc-proving-verify",
+          "started_at": "2026-12-06T07:37:54.634703Z",
+          "finished_at": "2026-12-06T07:38:36.326013Z",
+          "elapsed_seconds": 41.6776
+        }
+      ]
+    }
+  ]
+}

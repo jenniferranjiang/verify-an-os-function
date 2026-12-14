@@ -1,0 +1,158 @@
+{
+  "run": {
+    "status": "completed",
+    "phase": "done",
+    "created_at": "2026-12-06T07:10:08.960286Z",
+    "finished_at": "2026-12-06T07:21:49.874003Z",
+    "elapsed_seconds": 700.913717
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 1,
+      "elapsed_seconds": 0.033823
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 1,
+      "elapsed_seconds": 0.416961
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 4.975173
+    },
+    {
+      "phase": "vc-checking",
+      "command": "dune-build",
+      "calls": 1,
+      "elapsed_seconds": 9.612464
+    },
+    {
+      "phase": "vc-checking",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 0.120178
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 1,
+      "elapsed_seconds": 0.16512
+    },
+    {
+      "phase": "vc-proving",
+      "command": "finalize-delivery",
+      "calls": 2,
+      "elapsed_seconds": 75.870695
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-verify",
+      "calls": 1,
+      "elapsed_seconds": 52.028271
+    },
+    {
+      "phase": "final-check",
+      "command": "final-apply",
+      "calls": 1,
+      "elapsed_seconds": 47.70813
+    },
+    {
+      "phase": "done",
+      "command": "final-check",
+      "calls": 1,
+      "elapsed_seconds": 45.259501
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "GetKTaskDescriptor-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T07:10:55.649555Z",
+          "finished_at": "2026-12-06T07:10:55.699221Z",
+          "elapsed_seconds": 0.033823
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T07:11:35.288184Z",
+          "finished_at": "2026-12-06T07:11:40.283499Z",
+          "elapsed_seconds": 4.975173
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T07:10:10.382866Z",
+          "finished_at": "2026-12-06T07:11:35.339811Z",
+          "elapsed_seconds": 84.956945
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T07:10:59.105578Z",
+          "finished_at": "2026-12-06T07:10:59.564418Z",
+          "elapsed_seconds": 0.416961
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "GetKTaskDescriptor-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T07:13:06.628308Z",
+          "finished_at": "2026-12-06T07:13:06.765353Z",
+          "elapsed_seconds": 0.120178
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T07:11:55.451972Z",
+          "finished_at": "2026-12-06T07:13:06.668162Z",
+          "elapsed_seconds": 71.21619
+        }
+      ]
+    },
+    {
+      "attempt_id": "GetKTaskDescriptor-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T07:14:44.836095Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T07:17:09.097872Z",
+          "elapsed_seconds": 75.870695
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T07:13:07.865104Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T07:16:26.287809Z",
+          "elapsed_seconds": 197.197463
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T07:13:07.214147Z",
+          "finished_at": "2026-12-06T07:13:07.395175Z",
+          "elapsed_seconds": 0.16512
+        },
+        {
+          "name": "vc-proving-verify",
+          "started_at": "2026-12-06T07:17:41.869602Z",
+          "finished_at": "2026-12-06T07:18:33.925030Z",
+          "elapsed_seconds": 52.028271
+        }
+      ]
+    }
+  ]
+}

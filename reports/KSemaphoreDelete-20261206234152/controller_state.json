@@ -1,0 +1,161 @@
+{
+  "schema_version": 4,
+  "generation": 11,
+  "run_id": "KSemaphoreDelete-20261206234152",
+  "case": "KSemaphoreDelete",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/KSemaphoreDelete-20261206234152",
+  "report_root": "/home/xinra/crtos-verify/reports/KSemaphoreDelete-20261206234152",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/semaphore/KSemaphoreDeleteOC.c",
+    "formal_directory": "VC/semaphore",
+    "formal_case_lib": "VC/semaphore/KSemaphoreDelete_lib.v",
+    "goal_file": "VC/semaphore/KSemaphoreDelete_goal.v",
+    "proof_auto_file": "VC/semaphore/KSemaphoreDelete_proof_auto.v",
+    "proof_manual_file": "VC/semaphore/KSemaphoreDelete_proof_manual.v",
+    "goal_check_file": "VC/semaphore/KSemaphoreDelete_goal_check.v",
+    "case_name": "KSemaphoreDelete",
+    "active_case_theory": "CRTOS_Verify.VC.semaphore"
+  },
+  "problem_context": {
+    "problem_statement": "Use original stem and prove the OC forwarding wrapper under the approved checked deletion entry: exclude IDs referenced by published dataqueue on actual lock observations. Keep both frozen C contract spellings and the updated shared Rocq model. Reuse historical proofs. Native generated proof_auto Admitted is allowed, no assumptions in manual. Current CRTOS tool configs and trustbase apply. Body _SemaphoreDelete is validated by its separate canonical run. Use tools/rocq/launch-mcp run. Per-function proof budget 150 minutes.",
+    "target_function": "KSemaphoreDelete"
+  },
+  "formal_case_lib_policy": "present",
+  "spec_freeze": {
+    "functions": [
+      "KSemaphoreDelete",
+      "_SemaphoreDelete"
+    ],
+    "baseline": {
+      "extern_coq": {},
+      "import_coq": {},
+      "specs": {
+        "_SemaphoreDelete::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_semaphore_delete(sg, id), X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(tt), X) && OutsideCritical(sg, after)",
+        "KSemaphoreDelete::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_semaphore_delete(sg, id), X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(tt), X) && OutsideCritical(sg, after)"
+      },
+      "lib": {
+        "declarations": {},
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T15:41:52.856417Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 1,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/semaphore/KSemaphoreDelete_goal_check.vo",
+    "base_artifact_count": 54,
+    "current_source_count": 5,
+    "elapsed_seconds": 2.945036,
+    "snapshot": "verification_runs/KSemaphoreDelete-20261206234152/dependency_plan.json"
+  },
+  "attempts": {
+    "KSemaphoreDelete-annotation-r1": {
+      "attempt_id": "KSemaphoreDelete-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/KSemaphoreDelete-20261206234152",
+      "claimed_action": "deliver:KSemaphoreDelete-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T15:42:00.283949Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T15:42:00.603478Z",
+            "finished_at": "2026-12-06T15:43:26.594003Z",
+            "elapsed_seconds": 85.990525
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T15:43:26.593978Z",
+      "finished_at": "2026-12-06T15:43:27.642227Z"
+    },
+    "KSemaphoreDelete-vc-proving-r1": {
+      "attempt_id": "KSemaphoreDelete-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T15:44:10.624469Z",
+      "source_annotation": "KSemaphoreDelete-annotation-r1",
+      "source_vc_checking": null,
+      "groups": {},
+      "finished_at": "2026-12-06T16:20:27.230869Z"
+    }
+  },
+  "current": {
+    "annotation": "KSemaphoreDelete-annotation-r1",
+    "vc-checking": null,
+    "vc-proving": "KSemaphoreDelete-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/KSemaphoreDelete-20261206234152",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "KSemaphoreDelete-vc-proving-r1"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T16:21:43.687271Z",
+    "files": [
+      "VC/semaphore/KSemaphoreDelete_proof_manual.v",
+      "VC/semaphore/KSemaphoreDelete_lib.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T16:22:45.091907Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T15:41:52.856437Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T16:22:45.101793Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file",
+      "formal_case_lib"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T16:22:45.091882Z"
+}

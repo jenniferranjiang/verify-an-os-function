@@ -1,0 +1,91 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "CriticalAreaLock",
+      "meaning": "Obtain the current task-context observation and protected OS invariant."
+    },
+    {
+      "name": "CriticalAreaUnLock",
+      "meaning": "Publish the protected observation or permitted state update and return to outside-critical ownership."
+    },
+    {
+      "name": "GetKTaskDescriptor",
+      "meaning": "Read the cached task pointer through the canonical outside-critical getter."
+    },
+    {
+      "name": "CalculateTickFromTimeMs",
+      "meaning": "Convert the already cast unsigned delay value to ticks."
+    },
+    {
+      "name": "LinklistSuspend",
+      "meaning": "Suspend the current task and insert it in the mutex priority wait queue; the named specialization has its own derivation VC."
+    },
+    {
+      "name": "KTaskSetDelay",
+      "meaning": "Attempt a finite delay using borrowed task-delay, clock and delay resources."
+    },
+    {
+      "name": "KTaskWakeup",
+      "meaning": "Roll back a failed delay setup by waking the registered suspended task."
+    },
+    {
+      "name": "KTASK_ASSIGN",
+      "meaning": "Offer a scheduling observation after unlocking a prepared wait."
+    },
+    {
+      "name": "_MutexObtain",
+      "meaning": "For null return invalid; otherwise compose the cached-task observation with immediate acquisition, recursive/timeout outcomes or the suspend/delay/rollback protocol and post-scheduling reads."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [
+    {
+      "name": "mutex_obtain_after_observed",
+      "meaning": "Continuation after the first locked exstatus observation.",
+      "why_needed": "Keeps the independent reread and holder recheck paths in the approved program."
+    },
+    {
+      "name": "mutex_obtain_after_schedule",
+      "meaning": "Continuation after scheduling and before the first status read.",
+      "why_needed": "Provides the remaining program to the scheduling call."
+    },
+    {
+      "name": "mutex_obtain_after_get",
+      "meaning": "Continuation after obtaining the cached task descriptor.",
+      "why_needed": "Connects the getter call to the protected obtain update with the existing entry condition."
+    },
+    {
+      "name": "mutex_obtain_get_post",
+      "meaning": "Result predicate for the getter call.",
+      "why_needed": "Instantiates the higher-order safeExec continuation."
+    },
+    {
+      "name": "mutex_obtain_schedule_post",
+      "meaning": "Result predicate for the scheduling call.",
+      "why_needed": "Instantiates the remaining observation program of the wait path."
+    },
+    {
+      "name": "mutex_obtain_write",
+      "meaning": "Use the shared mutex field update with given scalar values.",
+      "why_needed": "Names the state in field-permission wands while preserving pending nodes and identity."
+    }
+  ],
+  "vc_comparisons": [
+    {
+      "source": {
+        "attempt": "MutexObtain-vc-checking-r1",
+        "name": "proof_of__MutexObtain_entail_wit_10_nonnull_oc",
+        "annotation_location": "_MutexObtain, positive-acquisition branch, Assert after recursive_cnt++ and before CriticalAreaUnLock"
+      },
+      "current": [
+        "proof_of__MutexObtain_entail_wit_10_nonnull_oc",
+        "proof_of__MutexObtain_which_implies_wit_15"
+      ],
+      "old_gap": "The closing entailment owned the wrapped UShort value unsigned_last_nbits(original.mutex_value - 1, 16), but the restoration wand required the unwrapped difference. The old premises included positivity but no upper bound.",
+      "change": "Produce original.mutex_value <= 65535 from the original UShort store at the positive-branch which-implies restoration (new pure split 1, via valid_store_ushort). Both generated closing entailment alternatives now retain that bound. Symexec emits the exact original.mutex_value - 1 store, matching the unchanged wand input. The intermediate auto partial-solve witness 20 carries the bound unchanged.",
+      "result": "resolved"
+    }
+  ]
+}

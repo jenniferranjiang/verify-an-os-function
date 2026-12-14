@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_MutexAbandon",
+      "meaning": "NULL returns -INVALID without resources; nonnull release refines abs_mutex_abandon including cached-task validation, recursive counter wrap, owner-error status, and scheduling only after waiter handoff."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [
+    {
+      "name": "mutex_abandon_get_post",
+      "meaning": "Getter continuation requires the approved release suffix at the returned task and state set.",
+      "why_needed": "Explicit instantiation of the getter safeExec continuation avoids an uninferred higher-order call argument."
+    },
+    {
+      "name": "mutex_abandon_schedule_post",
+      "meaning": "After the handoff scheduling call, continue with the approved KOK return.",
+      "why_needed": "The only scheduling branch needs a unit-valued continuation connected to the int32 result."
+    }
+  ],
+  "vc_comparisons": [
+    {
+      "source": {
+        "attempt": "MutexAbandon220-vc-checking-r1",
+        "name": "proof_of__MutexAbandon_which_implies_wit_15",
+        "annotation_location": "_MutexAbandon queued-waiter branch, which implies after recursive_cnt++ and before LinklistResume"
+      },
+      "current": [
+        "proof_of__MutexAbandon_which_implies_wit_15"
+      ],
+      "old_gap": "Independent task and waiter binders had no equality premise, but both alternatives concluded task = waiter.",
+      "change": "Add task == waiter from the CONTAINER_OF_TASK_SCHED result to the which-implies antecedent; keep the equality in its consequent to preserve the live local binding.",
+      "result": "resolved"
+    }
+  ]
+}

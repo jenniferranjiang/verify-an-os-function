@@ -1,0 +1,1 @@
+The annotation attempt's before snapshot supplied the layout proofs for which_implies_wit_1, which_implies_wit_4 and which_implies_wit_5. The empty pending-list proof now uses Arch.valid_object and Arch.valid_addr_range to extract the holder address bound. The partial_solve_wit_3_pure split proofs use the current valid_malloc_addr projections.

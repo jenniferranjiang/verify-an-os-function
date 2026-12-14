@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "LinklistResumeAll",
+      "meaning": "Returns -INVALID on NULL; otherwise drains the selected published IPC wait queue under the lock and returns KOK after its batch abstract effect. The mutex specialization selects the mutex queue."
+    }
+  ],
+  "loop_invariants": [
+    {
+      "location": "LinklistResumeAll: for (;;)",
+      "progress": "The current state owns the selected queue in its exact remaining order; completing that suffix yields the original batch effect. The lock token, abstract continuation and local slots are preserved."
+    }
+  ],
+  "new_predicates": [
+    {
+      "name": "resume_queue_pending",
+      "meaning": "Associates a selected published object with its exact waiting order.",
+      "why_needed": "The three existing IPC pending relations use different object lookup and list projections."
+    },
+    {
+      "name": "resume_queue_progress",
+      "meaning": "Completing the selected remaining suffix yields the original batch effect.",
+      "why_needed": "Retains the abstract batch relation while the C loop exposes only the next task."
+    },
+    {
+      "name": "resume_queue_unique",
+      "meaning": "Addresses of objects in the selected IPC class are distinct.",
+      "why_needed": "Preserves the address uniqueness derived from the management DLL before the wakeup call."
+    },
+    {
+      "name": "resume_next_select",
+      "meaning": "The next value is the sentinel of an empty queue or the scheduling link of the registered suspended head.",
+      "why_needed": "Keeps both cases together until the C pointer comparison, without rewriting the borrowed cell under its wand."
+    },
+    {
+      "name": "mutex_resume_next_restore",
+      "meaning": "Returning the borrowed next slot restores the same global invariant.",
+      "why_needed": "Identifies its read permission and frame independently of the branch."
+    },
+    {
+      "name": "mutex_resume_exstatus_restore",
+      "meaning": "Returning the updated exstatus slot restores the marked-state invariant.",
+      "why_needed": "Ties the concrete status write to the task descriptor update."
+    },
+    {
+      "name": "mutex_resume_id_restore",
+      "meaning": "Returning the borrowed ID slot restores the marked-state invariant.",
+      "why_needed": "The wakeup call requires full state ownership after reading the argument."
+    }
+  ],
+  "vc_comparisons": [
+    {
+      "source": {
+        "attempt": "LinklistResumeAll-vc-checking-r2",
+        "name": "proof_of_LinklistResumeAll_which_implies_wit_5",
+        "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:157, return the borrowed next-pointer cell after reading list->node_next in the published and mutex scopes"
+      },
+      "current": [
+        "proof_of_LinklistResumeAll_which_implies_wit_5"
+      ],
+      "old_gap": "Both alternatives owned list_2.node_next while the restore wand expected selected.head.node_next, without equating those addresses.",
+      "change": "Both regenerated alternatives and their spatial split carry PreH1: list_2 = resume_all_queue_head selected. This comes from the loop invariant and is preserved by the read. Substituting the equality makes the owned cell exactly the wand antecedent. The pointer value, restore wand and os_inv conclusion are unchanged.",
+      "result": "resolved"
+    },
+    {
+      "source": {
+        "attempt": "LinklistResumeAll-vc-checking-r2",
+        "name": "proof_of_LinklistResumeAll_which_implies_wit_6",
+        "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:157, return the borrowed next-pointer cell after reading list->node_next in the published and mutex scopes"
+      },
+      "current": [
+        "proof_of_LinklistResumeAll_which_implies_wit_6"
+      ],
+      "old_gap": "Both alternatives owned list_2.node_next while the restore wand expected selected.head.node_next, without equating those addresses.",
+      "change": "Both regenerated alternatives and their spatial split carry PreH1: list_2 = resume_all_queue_head selected. This comes from the loop invariant and is preserved by the read. Substituting the equality makes the owned cell exactly the wand antecedent. The pointer value, restore wand and os_inv conclusion are unchanged.",
+      "result": "resolved"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "groups": [
+    {
+      "id": "detach",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexDelete_entail_wit_6_1_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose full branch. PreH1 and PreH6 give contradictory Boolean queries for the same manager and ID."
+        },
+        {
+          "name": "proof_of__MutexDelete_entail_wit_6_2_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose full branch and instantiate after := replace_mutexes (prefix ++ suffix) held. NoDup address map plus decomposition makes remove-by-address equal prefix ++ suffix, and empty removed pending leaves os_sched_owners unchanged. Derive exact removed ID node from idmanager_contains and NoDup ID map through filter/map; compute bucket index with stable hoffset=16 and the canonical seq buckets. Removing original by ID drops exactly that node and its ID from the manager; prove through filter over prefix/original/suffix and replace_Znth at id mod 16. Use stable context to cancel global roots, rebuild os_world_wf/os_inv with unchanged frame and rejoined DLL. Convert removed store_mutex and its empty pend DLL, returned ID slot 65535, both self-linked nodes and padding to MutexRaw with existing mutex ABI/layout facts and forget values. Extract successful assertS check and eliminate safeExec of task_atomic_cmd with observed held (RTrans seen held and current_task_running held), removed original, target after; derive continuation ret tt on LastSeen after. GTrans is True."
+        }
+      ]
+    },
+    {
+      "id": "manager_open",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexDelete_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexDelete_which_implies_wit_1_split_goal_1": "Unfold mutex_manager and idmanager_query; membership of original's ID in mapped prefix ++ original :: suffix gives existsb true.",
+            "proof_of__MutexDelete_which_implies_wit_1_split_goal_2": "Project store_dll from os_inv/mutex_inv; induct over dllseg, duplicate mutex base in two payloads forces overlapping val UShort storage at same address, impossible.",
+            "proof_of__MutexDelete_which_implies_wit_1_split_goal_3": "Project store_idmanager and idbuckets_ok, then idlist_ok yields NoDup (map mutex_id held.os_mutexes).",
+            "proof_of__MutexDelete_which_implies_wit_1_split_goal_4": "Project mutex_context from mutex_inv or os_world_wf's global context.",
+            "proof_of__MutexDelete_which_implies_wit_1_split_goal_spatial": "Unfold os_inv and mutex_inv, gather non-manager/list resources as mutex_create_frame and substitute global roots from mutex_context. Using decomposition, manager bucket id mod 16 contains the canonical mutex_idnode original (seq/Znth, filter membership, map); split with store_idbuckets_split and factor the node's ushort cell from bucket DLL. Leave sep-wand by wand adjunction that restores cell, reassembles DLL segment and bucket and reconstructs full manager. Lift typed field address to generated nested Mutex.id.id using eval_addr/addr_of_arrow_field and layout. Map append and rewrite PreH2 for management DLL."
+          }
+        },
+        {
+          "name": "proof_of__MutexDelete_which_implies_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexDelete_which_implies_wit_2_split_goal_spatial": "Apply wand_elim2 to the returned UShort cell and manager wand."
+          }
+        }
+      ]
+    },
+    {
+      "id": "resume_then_lock",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexDelete_entail_wit_3_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose full entailment. Unfold abs_mutex_delete and fold mutex_delete_after_resume. Use safeExec_bind, choosing Y as continuation WLP for the residual program. SafeExec of ret at any LastSeen(seen) yields residual safeExec with that same state-set witness. Cancel OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexDelete_entail_wit_4_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose full entailment, take seen := after; specialize continuation implication at after and retval using PreH2, cancel OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexDelete_entail_wit_5_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose full entailment, held := current. Unfold safeExec/first assertS in mutex_delete_after_resume; absence of assertS error yields entry condition at LastSeen seen's witness states. Crtos_RTrans seen current and current_task_running current discharge observation hypotheses. Apply entry entailment to os_inv and frame os_inv unchanged. Extract original by lookup and induct on os_mutexes to obtain prefix ++ original :: suffix and original.addr=mutex. Cancel InsideCritical."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_published_waiters_oc_entail_mutex_waiters_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Instantiate sg_2/before_2/X_2 by sg/before/X and queue by ResumeMutex p. The head and abstract program are definitionally equal after unfolding selection. Cancel identical OS token/preconditions and introduce universal retval wand, whose two postconditions coincide."
+        }
+      ]
+    },
+    {
+      "id": "scalar_facts",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexDelete_entail_wit_1_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexDelete_entail_wit_1_nonnull_oc_split_goal_1": "NULL_PTR unfolds to 0; reflexivity."
+          }
+        },
+        {
+          "name": "proof_of__MutexDelete_entail_wit_2_null",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexDelete_entail_wit_2_null_split_goal_1": "NULL_PTR unfolds to 0; reflexivity."
+          }
+        },
+        {
+          "name": "proof_of__MutexDelete_partial_solve_wit_1_nonnull_oc_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexDelete_partial_solve_wit_1_nonnull_oc_pure_split_goal_1": "Project valid_store_ptr from stack mutex slot to get mutex >= 0. Existing mutex_field_offset_axiom applies to aligned (-20): its pend_list offset makes that address 0. If the generated field address of mutex also were 0, bridge typed/generated rvalues with eval_addr, then addr_of_arrow_field_inv forces mutex = -20, contradiction. Unfold NULL_PTR.",
+            "proof_of__MutexDelete_partial_solve_wit_1_nonnull_oc_pure_split_goal_2": "Unfold mutex_pending_head; normalize generated and typed address expressions via eval_addr and equivalence congruence."
+          }
+        },
+        {
+          "name": "proof_of__MutexDelete_partial_solve_wit_6_nonnull_oc_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexDelete_partial_solve_wit_6_nonnull_oc_pure_split_goal_1": "Use CNotation.addr_of_LE_var_not_zero on the global k_mutex_id_manager symbol.",
+            "proof_of__MutexDelete_partial_solve_wit_6_nonnull_oc_pure_split_goal_2": "Project store_ushort_range/valid_store_ushort from the delete_mutex_id stack cell and introduce the lower bound.",
+            "proof_of__MutexDelete_partial_solve_wit_6_nonnull_oc_pure_split_goal_3": "Project the UShort upper bound 65535 from the delete_mutex_id stack cell and use lia."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "KMutexReleaseAllByHolder",
+      "meaning": "Under the existing critical section, release the mutexes held by the supplied task, hand off each nonempty matching queue to its head, and preserve os_inv. NULL is the existing no-op case."
+    }
+  ],
+  "loop_invariants": [
+    {
+      "location": "KMutexReleaseAllByHolder: traversal of k_mutex_list",
+      "progress": "The ghost prefix and suffix partition the original mutex order. The public batch effect applied to the processed prefix determines the mutable state, with the original suffix appended and the cursor at its first link or at the sentinel."
+    }
+  ],
+  "new_predicates": [],
+  "vc_comparisons": [
+    {
+      "source": {
+        "attempt": "KMutexReleaseAllByHolder-vc-proving-r2:prefix_commit",
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+        "annotation_location": "KMutexReleaseAllByHolder.c: shared case-library import needed by prefix_commit"
+      },
+      "current": [
+        "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live"
+      ],
+      "old_gap": "The prior group-development diagnostic reported an unresolved release_empty_snoc__prefix_commit in proof code because the generated manual prelude did not import the independently compiled current case library.",
+      "change": "Add an Import Coq annotation for the canonical case library. Regeneration now includes Require Import CRTOS_Verify.VC.mutex.KMutexReleaseAllByHolder_lib in the manual prelude. The goal and proof files are identical to the previous accepted revision after removing this one import line. This fixes helper visibility while retaining the original entailment, which still requires manual proving.",
+      "result": "resolved"
+    },
+    {
+      "source": {
+        "attempt": "KMutexReleaseAllByHolder-vc-proving-r2:prefix_commit",
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+        "annotation_location": "KMutexReleaseAllByHolder.c: shared case-library import needed by prefix_commit"
+      },
+      "current": [
+        "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live"
+      ],
+      "old_gap": "The prior group-development diagnostic reported an unresolved release_empty_snoc__prefix_commit in proof code because the generated manual prelude did not import the independently compiled current case library.",
+      "change": "Add an Import Coq annotation for the canonical case library. Regeneration now includes Require Import CRTOS_Verify.VC.mutex.KMutexReleaseAllByHolder_lib in the manual prelude. The goal and proof files are identical to the previous accepted revision after removing this one import line. This fixes helper visibility while retaining the original entailment, which still requires manual proving.",
+      "result": "resolved"
+    }
+  ]
+}

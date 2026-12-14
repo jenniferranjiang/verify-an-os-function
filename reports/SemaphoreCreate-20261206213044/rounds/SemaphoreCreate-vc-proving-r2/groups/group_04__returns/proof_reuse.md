@@ -1,0 +1,1 @@
+Adapted the historical atomic success and full-manager execution proofs into the current whole-goal witnesses, passing the current running-task premise and selecting the matching spatial state. Reused the earlier malloc-failure choice argument in the current null-return witness.

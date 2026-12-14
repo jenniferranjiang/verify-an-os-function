@@ -1,0 +1,1 @@
+Adapted the general wand restoration route in the verified LinklistResumeAll next_restore proofs. In the current six split obligations the field address and value already match the wand premise, so no address substitution or restoration-wrapper unfolding was needed. The current group-check recompiled all assigned split and parent proofs.

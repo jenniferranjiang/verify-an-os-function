@@ -1,0 +1,285 @@
+{
+  "groups": [
+    {
+      "id": "next_restore",
+      "estimated_difficulty": 1,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_5",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_which_implies_wit_5_split_goal_spatial": "Substitute list_2 = resume_all_queue_head selected. Unfold mutex_resume_next_restore, commute the owned next-pointer cell into the wand antecedent and apply wand elimination to restore os_inv sg current."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_6",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_which_implies_wit_6_split_goal_spatial": "Substitute list_2 = resume_all_queue_head selected. Unfold mutex_resume_next_restore, commute the owned next-pointer cell into the wand antecedent and apply wand elimination to restore os_inv sg current."
+          }
+        }
+      ],
+      "helpers": []
+    },
+    {
+      "id": "specs_and_constants",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_1_published_waiters_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_entail_wit_1_published_waiters_oc_split_goal_1": "Discharge NULL_PTR = 0 by the project constant definition."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_2_null_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_entail_wit_2_null_oc_split_goal_1": "Discharge NULL_PTR = 0 by the project constant definition."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_3_mutex_waiters_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_entail_wit_3_mutex_waiters_oc_split_goal_1": "Discharge NULL_PTR = 0 by the project constant definition."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_return_wit_3_null_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_return_wit_3_null_oc_split_goal_1": "Reduce the INVALID constant and match -10, preserving emp."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_published_waiters_oc_entail_mutex_waiters_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose sg, before, ResumeMutex p and X. The head and the abstract computation reduce to their mutex counterparts (unfold the entry, locked and wrapper definitions). Frame a universally quantified identity postcondition wand, preserving the witness after and the caller continuation."
+        },
+        {
+          "name": "proof_of_KTaskWakeup_wakeup_by_id_ic_entail_registered_suspended_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Instantiate sg and before identically. Extract from os_inv the task part of os_world_wf and the ID manager uniqueness/association at the input state. In each of the general post disjuncts invert get_task_with_idnode_success at the same id: the same bucket permits only one node for that id, and the embedded id addresses determine task via field address injection. Then the descriptor map lookups equate descs, excluding the non-suspended result. Choose the successful after and preserve os_inv. No input-state spatial frame may be retained across this call except the wand capturing pure lookup uniqueness."
+        }
+      ],
+      "helpers": []
+    },
+    {
+      "id": "batch_entry",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_4_published_waiters_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose current for held and select the concrete observed queue by the entry check extracted from safeExec (wp_assertS), using Crtos_RTrans, current_task_running and the owned os_inv. Its present witness fixes waiting. Instantiate the progress continuation by proving the legal initial snapshot\u2019s complete per-head sequence implies the published aggregate effect, simultaneously transporting ready insertion, task update, delay cancellation and the selected queue filter. Frame the same IC/invariant and forget local pointer values."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_5_mutex_waiters_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose current for held and select the concrete observed queue by the entry check extracted from safeExec (wp_assertS), using Crtos_RTrans, current_task_running and the owned os_inv. Its present witness fixes waiting. Instantiate the progress continuation by proving the legal initial snapshot\u2019s complete per-head sequence implies the published aggregate effect, simultaneously transporting ready insertion, task update, delay cancellation and the selected queue filter. Frame the same IC/invariant and forget local pointer values. Use ResumeMutex p and convert the mutex-specific assertion/program to the queue-indexed one."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "complete_batch_effect__batch_entry",
+          "visibility": "local",
+          "strategy": "With os_inv of the initial state, its selected pending sequence, completed step relation and empty selected final pending, prove the corresponding public effect for each queue constructor. Extract NoDup, suspended registration, cross-queue disjointness and delay address uniqueness from legal initial ownership. Induct on waiting to compose singleton steps. Show prior updates preserve rest-timeslice and sched fields read by RRR on other descriptors, transport the ready fold, characterize delay inactive map and active filter by NoDup links, and collapse selected queue pending updates; preserve other queues, task registration and scheduler runtime components. For mutex nil, prove setting already-nil pending to nil is identity using the initial unique address lookup."
+        }
+      ]
+    },
+    {
+      "id": "loop_entry",
+      "estimated_difficulty": 1,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_6_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose held and waiting as current/remaining, using selected = queue and Crtos_GTrans reflexivity. Frame IC and os_inv (or use the generated pure alternative)."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_7_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Same choices with selected = ResumeMutex p; reflexivity establishes GTrans and no heap update is needed."
+        }
+      ],
+      "helpers": []
+    },
+    {
+      "id": "next_read",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use list = selected head and exact pending witness. Split os_inv by queue kind and management list location; obtain NoDup addresses from exclusive object/list fields and registered suspended members from the typed waiting-list view plus task map. Open the selected sentinel DLL and choose its concrete next: head for nil, sched_link_of first otherwise. DLL ownership rules out next=head for a nonempty queue. Frame all complementary resources into mutex_resume_next_restore and preserve the pure owner/queue/world facts."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use list = selected head and exact pending witness. Split os_inv by queue kind and management list location; obtain NoDup addresses from exclusive object/list fields and registered suspended members from the typed waiting-list view plus task map. Open the selected sentinel DLL and choose its concrete next: head for nil, sched_link_of first otherwise. DLL ownership rules out next=head for a nonempty queue. Frame all complementary resources into mutex_resume_next_restore and preserve the pure owner/queue/world facts."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_7",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Destruct resume_next_select. The empty case contradicts next <> list via the supplied head equality. In the nonempty case retain the exact target, rest and registered suspended descriptor; repackage the given link, alignment and lookup facts."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_8",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Destruct resume_next_select. The empty case contradicts next <> list via the supplied head equality. In the nonempty case retain the exact target, rest and registered suspended descriptor; repackage the given link, alignment and lookup facts."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "borrow_selected_next__next_read",
+          "visibility": "local",
+          "strategy": "For a selected queue with explicit pending witness, expose one next slot and a wand to restore os_inv using the appropriate object collection and DLL split. Obtain queue address uniqueness and derive the registered/suspended head selector from the node and task resources before closing the wand."
+        }
+      ]
+    },
+    {
+      "id": "exstatus",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_9",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_which_implies_wit_9_split_goal_spatial": "With exact descriptor map lookup, split the exstatus owner and borrow the concrete Int slot. Frame everything else, showing replace_task_desc_map at target changes only tdExstatus=-KERROR and leaves scheduler, delay, all queue predicates and global consistency unchanged. The returned wand consumes the new value to reconstruct os_inv at mutex_delete_set_exstatus."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_10",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_which_implies_wit_10_split_goal_spatial": "With exact descriptor map lookup, split the exstatus owner and borrow the concrete Int slot. Frame everything else, showing replace_task_desc_map at target changes only tdExstatus=-KERROR and leaves scheduler, delay, all queue predicates and global consistency unchanged. The returned wand consumes the new value to reconstruct os_inv at mutex_delete_set_exstatus."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_11",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_which_implies_wit_11_split_goal_spatial": "Unfold mutex_resume_exstatus_restore and apply wand elimination to the new Int cell. The exact target and value agree syntactically."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_12",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_which_implies_wit_12_split_goal_spatial": "Unfold mutex_resume_exstatus_restore and apply wand elimination to the new Int cell. The exact target and value agree syntactically."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_partial_solve_wit_15_live_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_partial_solve_wit_15_live_pure_split_goal_1": "Normalize KERROR to 1 to equate the concrete -1 store with the modeled -KERROR."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_partial_solve_wit_16_live_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_partial_solve_wit_16_live_pure_split_goal_1": "Normalize KERROR to 1, keeping the field address and frame unchanged."
+          }
+        }
+      ],
+      "helpers": [
+        {
+          "name": "borrow_exstatus_for_error__exstatus",
+          "visibility": "local",
+          "strategy": "From os_inv and exact target lookup expose its exstatus cell and a restore wand for the marked state. Prove field-only map update stability of the remaining os_inv components using their projections."
+        }
+      ]
+    },
+    {
+      "id": "registered_id",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_13",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the preserved TSK_SUSPEND fact, plus the before lookup to compute the marked descriptor lookup and unchanged status. Open task registration from os_inv of the marked state, find the matching ID bucket occurrence with the embedded task ID address and join manager query plus membership into get_task_with_idnode_success. Borrow the exact UShort slot, derive its 16-bit bounds, and preserve a wand to restore the marked invariant."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_14",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the preserved TSK_SUSPEND fact, plus the before lookup to compute the marked descriptor lookup and unchanged status. Open task registration from os_inv of the marked state, find the matching ID bucket occurrence with the embedded task ID address and join manager query plus membership into get_task_with_idnode_success. Borrow the exact UShort slot, derive its 16-bit bounds, and preserve a wand to restore the marked invariant."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_17",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_which_implies_wit_17_split_goal_spatial": "Unfold mutex_resume_id_restore and eliminate the wand with the supplied UShort cell."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_18",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_LinklistResumeAll_which_implies_wit_18_split_goal_spatial": "Unfold mutex_resume_id_restore and eliminate the wand with the supplied UShort cell."
+          }
+        }
+      ],
+      "helpers": [
+        {
+          "name": "borrow_registered_task_id__registered_id",
+          "visibility": "local",
+          "strategy": "Within os_inv, combine task world registration and ID manager membership to expose the target ID slot with valid ushort value, registered lookup and a wand to restore the precise OS invariant. Inputs are the marked descriptor lookup and common frame."
+        }
+      ]
+    },
+    {
+      "id": "wakeup_step",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_8_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select after and rest. From remaining=target::rest, selected pending, unique object class, legal current state and registered suspended descriptor, refine generic ktask_wakeup_step after the exstatus write to removing the exact queue head, leaving other source lists unchanged. Reconstruct resume_queue_pending for after, prove GTrans for the marked update and wakeup and compose with prior GTrans; for resume_queue_progress prepend this singleton step to every complete tail sequence (preserve selected event owner id via unchanged metadata). Frame os_inv sg after and IC held and forget the node/task pointer values."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_9_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select after and rest. From remaining=target::rest, selected pending, unique object class, legal current state and registered suspended descriptor, refine generic ktask_wakeup_step after the exstatus write to removing the exact queue head, leaving other source lists unchanged. Reconstruct resume_queue_pending for after, prove GTrans for the marked update and wakeup and compose with prior GTrans; for resume_queue_progress prepend this singleton step to every complete tail sequence (preserve selected event owner id via unchanged metadata). Frame os_inv sg after and IC held and forget the node/task pointer values."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "wakeup_refines_selected_queue__wakeup_step",
+          "visibility": "local",
+          "strategy": "Using exact selected pending, NoDup object addresses and world/ownership disjointness, characterize generic owner removals with target head removal in the selected event, mutex or semaphore only. Establish next pending and the selected per-head step from current through marked state to after, including GTrans stability."
+        }
+      ]
+    },
+    {
+      "id": "batch_exit",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_10_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "next=list and list=selected head force remaining=nil by resume_next_select. Use the empty trace for selected queue at current (mutex uses found empty object; event retains its current id witness) and instantiate resume_queue_progress with final=current. Feed the resulting batch normal step from held to current into the safeExec at before via Crtos_RTrans and current_task_running held. Choose current as after, preserve GTrans and frame os_inv/IC."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_entail_wit_11_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "next=list and list=selected head force remaining=nil by resume_next_select. Use the empty trace for selected queue at current (mutex uses found empty object; event retains its current id witness) and instantiate resume_queue_progress with final=current. Feed the resulting batch normal step from held to current into the safeExec at before via Crtos_RTrans and current_task_running held. Choose current as after, preserve GTrans and frame os_inv/IC."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_return_wit_1_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Instantiate after_2 with after; normalize KOK = 0 and reuse safeExec of ret with unchanged LastSeen and OutsideCritical."
+        },
+        {
+          "name": "proof_of_LinklistResumeAll_return_wit_2_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Instantiate after_2 with after; normalize KOK = 0 and reuse safeExec of ret with unchanged LastSeen and OutsideCritical."
+        }
+      ],
+      "helpers": []
+    }
+  ]
+}

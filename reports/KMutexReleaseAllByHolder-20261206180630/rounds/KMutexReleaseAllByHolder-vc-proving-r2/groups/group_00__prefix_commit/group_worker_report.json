@@ -1,0 +1,13 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "annotation-gap",
+    "kind": "missing-dependency",
+    "vcs": [
+      {"name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live", "parent": null, "annotation_location": "KMutexReleaseAllByHolder.c: shared case-library import needed by prefix_commit"},
+      {"name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live", "parent": null, "annotation_location": "KMutexReleaseAllByHolder.c: shared case-library import needed by prefix_commit"}
+    ],
+    "message": "The independent group case library compiles its prefix composition helpers, but the staged and canonical manual preludes do not import that case library. The actual group-development run fails at release_empty_snoc__prefix_commit with an unresolved variable. The group cannot edit the immutable prelude.",
+    "repair_boundary": "Add the existing case module import to C annotations and regenerate; preserve all executable C, frozen specs, and existing shared model semantics."
+  }
+}

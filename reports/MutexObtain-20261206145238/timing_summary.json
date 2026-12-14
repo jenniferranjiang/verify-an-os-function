@@ -1,0 +1,210 @@
+{
+  "run": {
+    "status": "completed",
+    "phase": "done",
+    "created_at": "2026-12-06T06:52:38.015772Z",
+    "finished_at": "2026-12-06T12:46:40.085950Z",
+    "elapsed_seconds": 21242.070178
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 4,
+      "elapsed_seconds": 81.199459
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 2,
+      "elapsed_seconds": 7.942027
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 2,
+      "elapsed_seconds": 43.192156
+    },
+    {
+      "phase": "vc-checking",
+      "command": "dune-build",
+      "calls": 2,
+      "elapsed_seconds": 13.173176
+    },
+    {
+      "phase": "vc-checking",
+      "command": "finalize-delivery",
+      "calls": 2,
+      "elapsed_seconds": 0.204678
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 1,
+      "elapsed_seconds": 0.359533
+    },
+    {
+      "phase": "vc-proving",
+      "command": "finalize-delivery",
+      "calls": 14,
+      "elapsed_seconds": 813.813707
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-verify",
+      "calls": 1,
+      "elapsed_seconds": 503.250164
+    },
+    {
+      "phase": "final-check",
+      "command": "final-apply",
+      "calls": 1,
+      "elapsed_seconds": 468.221428
+    },
+    {
+      "phase": "done",
+      "command": "final-check",
+      "calls": 1,
+      "elapsed_seconds": 568.922362
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "MutexObtain-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T06:53:43.080903Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T06:54:03.124838Z",
+          "elapsed_seconds": 16.826027
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T06:54:37.507205Z",
+          "finished_at": "2026-12-06T06:54:46.433927Z",
+          "elapsed_seconds": 8.920674
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T06:52:46.160553Z",
+          "finished_at": "2026-12-06T06:54:37.518767Z",
+          "elapsed_seconds": 111.358214
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T06:53:52.683757Z",
+          "finished_at": "2026-12-06T06:53:55.468842Z",
+          "elapsed_seconds": 2.777736
+        }
+      ]
+    },
+    {
+      "attempt_id": "MutexObtain-annotation-r2",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T07:29:10.718617Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T07:30:21.005336Z",
+          "elapsed_seconds": 64.373432
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T07:30:53.621651Z",
+          "finished_at": "2026-12-06T07:31:27.922548Z",
+          "elapsed_seconds": 34.271482
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T07:28:24.288796Z",
+          "finished_at": "2026-12-06T07:30:53.731350Z",
+          "elapsed_seconds": 149.442554
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T07:30:00.251039Z",
+          "finished_at": "2026-12-06T07:30:05.430163Z",
+          "elapsed_seconds": 5.164291
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "MutexObtain-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "blocked",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T07:28:23.067440Z",
+          "finished_at": "2026-12-06T07:28:23.158374Z",
+          "elapsed_seconds": 0.079874
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T07:23:49.507668Z",
+          "finished_at": "2026-12-06T07:28:23.088790Z",
+          "elapsed_seconds": 273.581122
+        }
+      ]
+    },
+    {
+      "attempt_id": "MutexObtain-vc-checking-r2",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T07:51:28.443507Z",
+          "finished_at": "2026-12-06T07:51:28.578313Z",
+          "elapsed_seconds": 0.124804
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T07:45:06.613510Z",
+          "finished_at": "2026-12-06T07:51:28.463488Z",
+          "elapsed_seconds": 381.849978
+        }
+      ]
+    },
+    {
+      "attempt_id": "MutexObtain-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T08:34:46.379155Z",
+          "calls": 14,
+          "finished_at": "2026-12-06T12:20:39.256473Z",
+          "elapsed_seconds": 813.813707
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T07:51:42.380988Z",
+          "calls": 14,
+          "finished_at": "2026-12-06T12:18:57.157461Z",
+          "elapsed_seconds": 23211.986392
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T07:51:28.814275Z",
+          "finished_at": "2026-12-06T07:51:29.185977Z",
+          "elapsed_seconds": 0.359533
+        },
+        {
+          "name": "vc-proving-verify",
+          "started_at": "2026-12-06T12:20:53.431298Z",
+          "finished_at": "2026-12-06T12:29:08.152746Z",
+          "elapsed_seconds": 503.250164
+        }
+      ]
+    }
+  ]
+}

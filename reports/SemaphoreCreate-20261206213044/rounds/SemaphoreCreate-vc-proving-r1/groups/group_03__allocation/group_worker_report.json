@@ -1,0 +1,21 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "plan-defect",
+    "kind": "unprovable-split-route",
+    "vcs": [
+      {
+        "name": "proof_of__SemaphoreCreate_entail_wit_1_split_goal_1",
+        "parent": "proof_of__SemaphoreCreate_entail_wit_1",
+        "annotation_location": "annotated_C/src/kernel/semaphore/_SemaphoreCreateOC.c:211"
+      },
+      {
+        "name": "proof_of__SemaphoreCreate_entail_wit_1_split_goal_2",
+        "parent": "proof_of__SemaphoreCreate_entail_wit_1",
+        "annotation_location": "annotated_C/src/kernel/semaphore/_SemaphoreCreateOC.c:211"
+      }
+    ],
+    "message": "Both pure splits omit the UShort resource. With X always true, the sole safeExec premise admits val=65536 for split 1 and val=-1 for split 2. The whole entailment retains the cell and can extract its range.",
+    "repair_boundary": "VC group plan for proof_of__SemaphoreCreate_entail_wit_1: select LLM_pre_process, keeping the annotated C and contracts unchanged."
+  }
+}

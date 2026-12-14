@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "LinklistResume",
+      "meaning": "Returns -INVALID for a null list. For a nonempty published IPC queue in the critical section, wakes only its suspended head, preserves exstatus and returns KOK with the updated global invariant. The mutex and semaphore cases select the corresponding instance."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

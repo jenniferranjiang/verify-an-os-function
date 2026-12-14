@@ -1,0 +1,365 @@
+{
+  "run": {
+    "status": "completed",
+    "phase": "done",
+    "created_at": "2026-12-06T10:06:30.940003Z",
+    "finished_at": "2026-12-06T12:55:24.399804Z",
+    "elapsed_seconds": 10133.459801
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 11,
+      "elapsed_seconds": 89.720244
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 15,
+      "elapsed_seconds": 25.057629
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 4,
+      "elapsed_seconds": 19.906504
+    },
+    {
+      "phase": "vc-checking",
+      "command": "dune-build",
+      "calls": 4,
+      "elapsed_seconds": 13.221835
+    },
+    {
+      "phase": "vc-checking",
+      "command": "finalize-delivery",
+      "calls": 4,
+      "elapsed_seconds": 0.30157
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 3,
+      "elapsed_seconds": 0.532612
+    },
+    {
+      "phase": "vc-proving",
+      "command": "finalize-delivery",
+      "calls": 11,
+      "elapsed_seconds": 612.612132
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-verify",
+      "calls": 1,
+      "elapsed_seconds": 389.699482
+    },
+    {
+      "phase": "final-check",
+      "command": "final-apply",
+      "calls": 1,
+      "elapsed_seconds": 235.973754
+    },
+    {
+      "phase": "done",
+      "command": "final-check",
+      "calls": 1,
+      "elapsed_seconds": 254.529148
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T10:07:45.779427Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T10:08:02.926975Z",
+          "elapsed_seconds": 1.832241
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:08:45.071964Z",
+          "finished_at": "2026-12-06T10:08:48.823406Z",
+          "elapsed_seconds": 3.739788
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:06:31.574518Z",
+          "finished_at": "2026-12-06T10:08:45.090581Z",
+          "elapsed_seconds": 133.516063
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T10:07:51.802823Z",
+          "finished_at": "2026-12-06T10:07:54.260080Z",
+          "elapsed_seconds": 2.446461
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r2",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T10:13:14.661062Z",
+          "calls": 5,
+          "finished_at": "2026-12-06T10:18:53.177749Z",
+          "elapsed_seconds": 3.590938
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:19:57.542759Z",
+          "finished_at": "2026-12-06T10:19:59.426369Z",
+          "elapsed_seconds": 1.877789
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:12:14.205381Z",
+          "finished_at": "2026-12-06T10:19:57.554720Z",
+          "elapsed_seconds": 463.349339
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T10:13:16.094024Z",
+          "calls": 12,
+          "finished_at": "2026-12-06T10:18:52.291424Z",
+          "elapsed_seconds": 19.935901
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r3",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T10:34:43.583830Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T10:36:02.571296Z",
+          "elapsed_seconds": 73.101833
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:36:32.006640Z",
+          "finished_at": "2026-12-06T10:36:39.169588Z",
+          "elapsed_seconds": 7.153875
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:33:34.594109Z",
+          "finished_at": "2026-12-06T10:36:32.026465Z",
+          "elapsed_seconds": 177.432356
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T10:34:54.849910Z",
+          "finished_at": "2026-12-06T10:34:56.223518Z",
+          "elapsed_seconds": 1.364522
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r4",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T10:45:19.451273Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T10:45:31.946383Z",
+          "elapsed_seconds": 11.195234
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:46:02.694664Z",
+          "finished_at": "2026-12-06T10:46:09.841557Z",
+          "elapsed_seconds": 7.135052
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:44:44.958898Z",
+          "finished_at": "2026-12-06T10:46:02.715880Z",
+          "elapsed_seconds": 77.756982
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T10:45:25.276573Z",
+          "finished_at": "2026-12-06T10:45:26.598070Z",
+          "elapsed_seconds": 1.310745
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "blocked",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:12:13.604563Z",
+          "finished_at": "2026-12-06T10:12:13.655320Z",
+          "elapsed_seconds": 0.04444
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:09:19.342691Z",
+          "finished_at": "2026-12-06T10:12:13.618133Z",
+          "elapsed_seconds": 174.275442
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r2",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:28:22.508161Z",
+          "finished_at": "2026-12-06T10:28:22.590685Z",
+          "elapsed_seconds": 0.07495
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:22:49.257495Z",
+          "finished_at": "2026-12-06T10:28:22.523363Z",
+          "elapsed_seconds": 333.265868
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "running",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:31:52.194405Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T10:33:34.071503Z",
+          "elapsed_seconds": 0.196584
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T10:28:23.187446Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T10:33:33.983474Z",
+          "elapsed_seconds": 265.686072
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T10:28:22.784254Z",
+          "finished_at": "2026-12-06T10:28:22.963102Z",
+          "elapsed_seconds": 0.170706
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r3",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:38:34.339552Z",
+          "finished_at": "2026-12-06T10:38:34.429760Z",
+          "elapsed_seconds": 0.080934
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:37:05.465763Z",
+          "finished_at": "2026-12-06T10:38:34.360971Z",
+          "elapsed_seconds": 88.895208
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-proving-r2",
+      "phase": "vc-proving",
+      "status": "running",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:44:44.340991Z",
+          "finished_at": "2026-12-06T10:44:44.453754Z",
+          "elapsed_seconds": 0.100749
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T10:38:35.045150Z",
+          "finished_at": "2026-12-06T10:44:44.360974Z",
+          "elapsed_seconds": 369.315824
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T10:38:34.618972Z",
+          "finished_at": "2026-12-06T10:38:34.812587Z",
+          "elapsed_seconds": 0.184044
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r4",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:48:25.541896Z",
+          "finished_at": "2026-12-06T10:48:25.655136Z",
+          "elapsed_seconds": 0.101246
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:46:27.257311Z",
+          "finished_at": "2026-12-06T10:48:25.565234Z",
+          "elapsed_seconds": 118.307923
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-proving-r3",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T11:06:12.482512Z",
+          "calls": 8,
+          "finished_at": "2026-12-06T12:38:49.784279Z",
+          "elapsed_seconds": 612.314801
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T10:48:26.255775Z",
+          "calls": 8,
+          "finished_at": "2026-12-06T12:36:03.191022Z",
+          "elapsed_seconds": 14206.844708
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T10:48:25.837263Z",
+          "finished_at": "2026-12-06T10:48:26.026601Z",
+          "elapsed_seconds": 0.177862
+        },
+        {
+          "name": "vc-proving-verify",
+          "started_at": "2026-12-06T12:39:47.159357Z",
+          "finished_at": "2026-12-06T12:46:08.090630Z",
+          "elapsed_seconds": 389.699482
+        }
+      ]
+    }
+  ]
+}

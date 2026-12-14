@@ -1,0 +1,1 @@
+Both allocation witnesses and the four active splits pass the exact group check. The range proof uses the retained UShort cell, and the two generated pure splits for that parent remain in their controller-protected inactive form.

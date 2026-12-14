@@ -1,0 +1,148 @@
+{
+  "schema_version": 4,
+  "generation": 3,
+  "run_id": "MutexObtain-20261206144845",
+  "case": "MutexObtain",
+  "phase": "annotation",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/MutexObtain-20261206144845",
+  "report_root": "/home/xinra/crtos-verify/reports/MutexObtain-20261206144845",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/mutex/_MutexObtain.c",
+    "formal_directory": "VC/mutex",
+    "formal_case_lib": "VC/mutex/MutexObtain_lib.v",
+    "goal_file": "VC/mutex/MutexObtain_goal.v",
+    "proof_auto_file": "VC/mutex/MutexObtain_proof_auto.v",
+    "proof_manual_file": "VC/mutex/MutexObtain_proof_manual.v",
+    "goal_check_file": "VC/mutex/MutexObtain_goal_check.v",
+    "case_name": "MutexObtain",
+    "active_case_theory": "CRTOS_Verify.VC.mutex"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted to manual proofs or helper lemmas, or alter original OS C. The user explicitly clarified that native QCP-generated proof_auto files may retain Admitted: preserve them, check generation freshness and compilation, and do not treat those entries as blockers or move them into manual groups. Manual proofs and new helpers must still be complete. This acceptance policy is not a claim of an axiom-free dependency closure.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check."
+  },
+  "formal_case_lib_policy": "present",
+  "spec_freeze": {
+    "functions": [
+      "_MutexObtain"
+    ],
+    "baseline": {
+      "extern_coq": {
+        "mutex_obtain_get_post": "StableGlobalState -> addr -> Z -> (Z -> (VarGlobalState -> Prop) -> Prop) -> addr -> (VarGlobalState -> Prop) -> Prop",
+        "mutex_obtain_schedule_post": "StableGlobalState -> addr -> addr -> (Z -> (VarGlobalState -> Prop) -> Prop) -> unit -> (VarGlobalState -> Prop) -> Prop",
+        "mutex_obtain_after_get": "StableGlobalState -> addr -> Z -> addr -> program (VarGlobalState -> Prop) Z",
+        "mutex_obtain_after_schedule": "StableGlobalState -> addr -> addr -> program (VarGlobalState -> Prop) Z",
+        "mutex_obtain_after_observed": "StableGlobalState -> addr -> addr -> Z -> program (VarGlobalState -> Prop) Z",
+        "abs_mutex_read_status": "StableGlobalState -> addr -> program (VarGlobalState -> Prop) Z",
+        "mutex_wait_ticks": "Z -> Z",
+        "mutex_obtain_write": "addr -> Z -> Z -> addr -> Z -> VarGlobalState -> VarGlobalState",
+        "mutex_task_status": "addr -> Z -> VarGlobalState -> VarGlobalState",
+        "coq_prop": "Prop -> Assertion",
+        "andp": "Assertion -> Assertion -> Assertion",
+        "derivable1": "Assertion -> Assertion -> Prop",
+        "delay_list_window": "Z -> list(DL_Node TaskDelayAbs) -> Prop",
+        "wand": "Assertion -> Assertion -> Assertion",
+        "sepcon": "Assertion -> Assertion -> Assertion",
+        "store_int": "addr -> Z -> Assertion",
+        "store_uchar": "addr -> Z -> Assertion",
+        "store_ushort": "addr -> Z -> Assertion",
+        "store_ptr": "addr -> addr -> Assertion",
+        "unsigned_last_nbits": "Z -> Z -> Z"
+      },
+      "import_coq": {
+        "CRTOS_Verify.VC.mutex.MutexObtain220_lib": "CRTOS_Verify.VC.mutex.MutexObtain220_lib"
+      },
+      "specs": {
+        "CriticalAreaLock::ordinary": "ordinary With (sg : StableGlobalState) (before : VarGlobalState) Require OutsideCritical(sg, before) Ensure exists current, Crtos_RTrans(before, current) && current_task_running(current) && InsideCritical(sg, current) * os_inv(sg, current)",
+        "CriticalAreaUnLock::ordinary": "ordinary With (sg : StableGlobalState) (before after : VarGlobalState) Require Crtos_GTrans(before, after) && InsideCritical(sg, before) * os_inv(sg, after) Ensure OutsideCritical(sg, after)",
+        "GetKTaskDescriptor::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_get_ktask_descriptor, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)",
+        "CalculateTickFromTimeMs::<default>": "Require emp Ensure __return == tick_from_time_ms(ms) && emp",
+        "LinklistSuspend::mutex_prio_ic": "mutex_prio_ic <= mutex_ic With (sg : StableGlobalState) (before : VarGlobalState) (mutex : Z) (waiting : list Z) Require list == mutex_pending_head(mutex) && flag == 1 && mutex_pending_nodes(mutex, before, map(sched_link_node, waiting)) && task == before.os_assign.assignRunningTask && current_task_running(before) && linklist_suspend_admissible(task, flag, before) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_mutex_suspend_prio(mutex, task, before, after) && os_inv(sg, after)",
+        "LinklistSuspend::mutex_ic": "mutex_ic With (sg : StableGlobalState) (before : VarGlobalState) (mutex : Z) (waiting : list Z) Require list == mutex_pending_head(mutex) && mutex_pending_nodes(mutex, before, map(sched_link_node, waiting)) && linklist_suspend_admissible(task, flag, before) && os_inv(sg, before) Ensure exists after, linklist_mutex_suspend_step(mutex, task, flag, before, __return, after) && os_inv(sg, after)",
+        "KTaskSetDelay::for_null_inactive": "for_null_inactive With (sg : StableGlobalState) (st_before : VarGlobalState) (desc : TaskDescriptorAbs) Require 0 <= ticks && ticks < KTICK_HALF_RANGE && st_before.os_tasks.task_desc_map(task) == Some(desc) && os_global_context(sg) && (desc.tdDelay != 0 => st_before.os_delays.delay_inactive_map(desc.tdDelay) != None) && store_ptr(&(task->task_dync_sched_member.delay), desc.tdDelay) * delay_inv(sg, st_before) * tick_inv(sg, st_before) Ensure exists st_after delay_after, ktask_set_delay_step(task, desc, ticks, delay_after, st_before, __return, st_after) && store_ptr(&(task->task_dync_sched_member.delay), delay_after) * delay_inv(sg, st_after) * tick_inv(sg, st_after)",
+        "KTaskSetDelay::tick_out_of_bound": "tick_out_of_bound Require ticks >= KTICK_HALF_RANGE && emp Ensure __return == -INVALID && emp",
+        "KTaskWakeup::registered_suspended_ic": "registered_suspended_ic With (sg : StableGlobalState) (before : VarGlobalState) (task : Z) (desc : TaskDescriptorAbs) Require id < 65536 && get_task_with_idnode_success(sg, before, id, task) && before.os_tasks.task_desc_map(task) == Some(desc) && desc.tdSchedMember.tsmStat == TSK_SUSPEND && os_inv(sg, before) Ensure __return == KOK && exists after, ktask_wakeup_step(task, desc, before, after) && os_inv(sg, after)",
+        "KTASK_ASSIGN::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_ktask_assign, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(tt), X) && OutsideCritical(sg, after)",
+        "_MutexObtain::nonnull_oc": "nonnull_oc With (sg : StableGlobalState) (before : VarGlobalState) X Require mutex != NULL_PTR && safeExec(LastSeen(before), abs_mutex_obtain(sg, mutex, msec), X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)",
+        "_MutexObtain::null": "null Require mutex == NULL_PTR && emp Ensure __return == -INVALID && emp"
+      },
+      "lib": {
+        "declarations": {
+          "mutex_obtain_after_observed": "Definition\nmutex_obtain_after_observed\n(\nsg\n:\nStableGlobalState\n)\n(\np\ntask\nobserved\n:\nZ\n)\n:\nprogram\n(\nVarGlobalState\n->\nProp\n)\nZ\n:=\nIF\n(\nobserved\n<>\nKOK\n)\n(\nabs_mutex_read_status\nsg\ntask\n)\n(\nassertS\n(\nmutex_runtime_entry\nsg\np\ntask\n)\n;\n;\ntask_atomic_cmd\n(\nmutex_obtain_recheck_locked\np\ntask\n)\n)\n.",
+          "mutex_obtain_after_schedule": "Definition\nmutex_obtain_after_schedule\n(\nsg\n:\nStableGlobalState\n)\n(\np\ntask\n:\nZ\n)\n:\nprogram\n(\nVarGlobalState\n->\nProp\n)\nZ\n:=\nobserved\n<-\nabs_mutex_read_status\nsg\ntask\n;\n;\nmutex_obtain_after_observed\nsg\np\ntask\nobserved\n.",
+          "mutex_obtain_after_get": "Definition\nmutex_obtain_after_get\n(\nsg\n:\nStableGlobalState\n)\n(\np\nmsec\ntask\n:\nZ\n)\n:\nprogram\n(\nVarGlobalState\n->\nProp\n)\nZ\n:=\nlet\nticks\n:=\nmutex_wait_ticks\nmsec\nin\nassertS\n(\nmutex_obtain_entry\nsg\np\ntask\nticks\n)\n;\n;\naction\n<-\ntask_atomic_cmd\n(\nmutex_obtain_locked\np\ntask\nticks\n)\n;\n;\nmatch\naction\nwith\n|\nMutexObtainReturn\nresult\n=>\nret\nresult\n|\nMutexObtainWait\n=>\nabs_ktask_assign\n;\n;\nmutex_obtain_after_schedule\nsg\np\ntask\nend\n.",
+          "mutex_obtain_get_post": "Definition\nmutex_obtain_get_post\n(\nsg\n:\nStableGlobalState\n)\n(\np\nmsec\n:\nZ\n)\n(\nX\n:\nZ\n->\n(\nVarGlobalState\n->\nProp\n)\n->\nProp\n)\n(\ntask\n:\nZ\n)\n(\nstates\n:\nVarGlobalState\n->\nProp\n)\n:\nProp\n:=\nsafeExec\n(\neq\nstates\n)\n(\nmutex_obtain_after_get\nsg\np\nmsec\ntask\n)\nX\n.",
+          "mutex_obtain_schedule_post": "Definition\nmutex_obtain_schedule_post\n(\nsg\n:\nStableGlobalState\n)\n(\np\ntask\n:\nZ\n)\n(\nX\n:\nZ\n->\n(\nVarGlobalState\n->\nProp\n)\n->\nProp\n)\n(\n_\n:\nunit\n)\n(\nstates\n:\nVarGlobalState\n->\nProp\n)\n:\nProp\n:=\nsafeExec\n(\neq\nstates\n)\n(\nmutex_obtain_after_schedule\nsg\np\ntask\n)\nX\n.",
+          "mutex_obtain_write": "Definition\nmutex_obtain_write\n(\np\nvalue\ncount\nholder\npriority\n:\nZ\n)\n(\nst\n:\nVarGlobalState\n)\n:\nVarGlobalState\n:=\nmutex_runtime_write\np\n(\nfun\nm\n=>\nmutex_runtime_fields\nm\nvalue\ncount\nholder\npriority\n)\nst\n."
+        },
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List .",
+          "Require\nImport\nCRTOS_Verify\n.\nlib\n.\nmutex\n.\nKMutexObtain\n.": "Require Import CRTOS_Verify . lib . mutex . KMutexObtain .",
+          "From\nSimpleC\n.\nSL\nRequire\nImport\nMem\nIntLib\n.": "From SimpleC . SL Require Import Mem IntLib .",
+          "From\nMonadLib\n.\nMonadErr\nRequire\nImport\nMonadErrBasic\nMonadErrHoare\nmonadesafe_lib\n.\nImport\nMonadErr\nMonad\nMonadNotation\n.\nLocal\nOpen\nScope\nmonad\n.": "From MonadLib . MonadErr Require Import MonadErrBasic MonadErrHoare monadesafe_lib ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T06:48:45.134870Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 3,
+  "dune_preparation": null,
+  "attempts": {
+    "MutexObtain-annotation-r1": {
+      "attempt_id": "MutexObtain-annotation-r1",
+      "phase": "annotation",
+      "status": "running",
+      "owner": "annotation/MutexObtain-20261206144845",
+      "claimed_action": "deliver:MutexObtain-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T06:51:42.695893Z",
+      "failed_vcs": [],
+      "started_at": "2026-12-06T06:51:43.141775Z"
+    }
+  },
+  "current": {
+    "annotation": "MutexObtain-annotation-r1",
+    "vc-checking": null,
+    "vc-proving": null
+  },
+  "annotation_owner": "annotation/MutexObtain-20261206144845",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": null,
+  "final_apply": null,
+  "final_check": null,
+  "created_at": "2026-12-06T06:48:45.134893Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T06:51:43.158294Z"
+}

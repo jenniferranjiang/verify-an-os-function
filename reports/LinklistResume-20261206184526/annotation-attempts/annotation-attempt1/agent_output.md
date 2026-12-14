@@ -1,0 +1,1 @@
+只在原名 LinklistResume 的 C 注解中追加当前 case library 的 Coq 导入。既有契约、普通 C 语句、case library 保持不变。生成 goal、manual、auto 各新增一条导入。去掉新增行后，四个生成文件与上一 run 第二轮验收快照逐字节一致。三个 controller 检查都以状态 passed 和退出 0 完成。此轮是注解依赖准备，未执行手工证明。

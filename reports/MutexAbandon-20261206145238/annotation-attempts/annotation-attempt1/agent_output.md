@@ -1,0 +1,3 @@
+The existing _MutexAbandon annotations and frozen contracts were reused for the canonical MutexAbandon case. The preexisting helper definitions in MutexAbandon_lib.v are byte-identical to the 220 library. No C annotations or Rocq declarations were changed during this attempt.
+
+The controller passed formal-case-lib-design, symexec, and formal-case-lib. After substituting the canonical module name, all four generated files are byte-identical to the 220 files. The canonical output contains 59 automatic obligations and 27 manual obligations. In particular the generated queued-waiter obligation retains the task and waiter equality in its input as in the repaired 220 version. Earlier proofs remain candidates for reuse and require checking against the canonical files.

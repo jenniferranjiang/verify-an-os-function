@@ -1,0 +1,219 @@
+{
+  "groups": [
+    {
+      "id": "entry_checks",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexAbandon_entail_wit_1_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_entail_wit_1_nonnull_oc_split_goal_1": "Unfold NULL_PTR for the pure constant equality. The previous int bounds and nonnull guard need no spatial resources."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_entail_wit_2_null",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_entail_wit_2_null_split_goal_1": "Unfold NULL_PTR. The null version has the same constant equality."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_partial_solve_wit_1_nonnull_oc_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_partial_solve_wit_1_nonnull_oc_pure_split_goal_1": "Unfold abs_mutex_abandon as a bind from the getter to mutex_abandon_after_get. Use the safeExec bind-prefix rule with continuation mutex_abandon_get_post, which encodes the continuation at exactly the intermediate state-set. Frame the local variables and OC resource."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_entail_wit_3_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the first disjunct with seen=after. Unfold safeExec for return, noting that LastSeen after is equality at its rely set. Apply mutex_abandon_get_post at that same state-set, then frame OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexAbandon_entail_wit_4_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose held=current. From safeExec through the initial assertS, recover mutex_runtime_entry on LastSeen seen. Apply to current using RTrans, running and os_inv. The mutex_present witness yields first find_addr success and matching address. Preserve the lock and invariant."
+        }
+      ]
+    },
+    {
+      "id": "holder_counter",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_1_split_goal_spatial": "Split global mutex store_dll at the first find_addr match; unfold its store_mutex payload and borrow holder. Return wand by adjunction, reassembling the same payload/DLL and framing untouched modules."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_3",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_3_split_goal_spatial": "Apply the holder wand to its matching holder cell."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_5",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_5_split_goal_spatial": "Apply the holder wand to its matching holder cell."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_6",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_6_split_goal_spatial": "Split global DLL by the first find_addr match. Borrow recursive_cnt; rebuilding with the uint8-decrement value replaces the same first object. Other fields, ID manager, task state and pending links are unaffected. Establish os_world_wf for the modified mutex record by preserving identity and pending-list projections."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_8",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_8_split_goal_spatial": "Rewrite the unsigned count using its zero premise, then apply the recursive_cnt wand."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nonholder",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Apply mutex_runtime_entry extracted from safeExec to actual held with RTrans/running and os_inv. Get the cached descriptor from the registered task map. Borrow its exstatus cell and package rebuilding the invariant by changing only this descriptor exstatus. Frame all other task fields and OS modules."
+        },
+        {
+          "name": "proof_of__MutexAbandon_entail_wit_5_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_entail_wit_5_nonnull_oc_split_goal_1": "Unfold Crtos_GTrans and the project critical transition, which is True for every pair of states.",
+            "proof_of__MutexAbandon_entail_wit_5_nonnull_oc_split_goal_2": "Construct the nonholder mutex_abandon_step using the find_addr equation and holder inequality. Consume the successful assertS at the actual held observation using safeExec at LastSeen seen, Crtos_RTrans and the lock running premise. Instantiate task_atomic_cmd by held and mutex_task_status cached (-KERROR) held with (-KERROR,false), then select the no-schedule IF branch. If spatial facts are needed to discharge the checked entry, reconstruct the post invariant via the exstatus wand and use the exact safeExec assertion semantics at the initial state-set.",
+            "proof_of__MutexAbandon_entail_wit_5_nonnull_oc_split_goal_spatial": "Reduce KERROR so the stored -1 is the supplied wand argument. Apply wand elimination and frame InsideCritical."
+          }
+        }
+      ]
+    },
+    {
+      "id": "queued_spatial",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_9",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_9_split_goal_spatial": "Show the first matching object in the written state is the zero-count record. Borrow its pending store_dll from the mutex payload; its pending addresses and task map are unchanged. Form the wand by recomposing with the borrowed DLL."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_10",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "The nonempty mapped pending list is waiter::rest. Open the pending DLL head and its pure_suspend_sched_link node payload to discover a map descriptor and aligned task address. Factor a head-next-cell reconstruction wand by recomposing the DLL then applying the original DLL wand. No task payload ownership is duplicated."
+        },
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_12",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_12_split_goal_spatial": "Apply the wand to the exact head next cell and regenerate the zero-count invariant."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_13",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_13_split_goal_spatial": "Locate the first same-address mutex in the zero-count state and the waiter descriptor from the task map equation. Borrow holder, origin_prio, count and the task priority cell; use the task cell unchanged and frame task invariant when reconstructing. Repeated first-match edits collapse to the final write, with all ID and pending fields unchanged."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_15",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_15_split_goal_spatial": "The updated holder and cur_prio field both refer to waiter in the current declaration. Supply the four matching cells to the existing wand. No separate task/waiter equality is needed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_or_recursive",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexAbandon_which_implies_wit_16",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_which_implies_wit_16_split_goal_1": "Case-split pending_addrs; the mapped cons cannot be nil.",
+            "proof_of__MutexAbandon_which_implies_wit_16_split_goal_spatial": "Use the existing wand to recover the zero-count invariant from the pending DLL. Borrow value, holder and priority for the empty branch and make a reconstruction wand for the final write. The update preserves ID, address and pending lists and composes at the same first occurrence."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_entail_wit_6_2_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Take released=the final empty-pending mutex_abandon_write state. Apply the three-cell reconstruction wand. Build the normal mutex_abandon_step with original using mapped nil, count zero and owner equality; choose (KOK,false), apply task_atomic_cmd at actual held, select the unscheduled branch, and establish trivial GTrans."
+        },
+        {
+          "name": "proof_of__MutexAbandon_entail_wit_6_3_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Take released=the decrement write state and apply the counter-cell wand. Construct the nonzero-count owner step with original and (KOK,false), consume task_atomic_cmd at held, retain ret KOK. GTrans is trivial."
+        }
+      ]
+    },
+    {
+      "id": "wake_transition",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexAbandon_partial_solve_wit_21_nonnull_oc_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_partial_solve_wit_21_nonnull_oc_pure_split_goal_1": "Use original.addr = mutex and the matching updated mutex object in the invariant. Non-null field address follows from store_mutex alignment, representable base address from store_ptr, and the pend_list offset. Frame all other resources.",
+            "proof_of__MutexAbandon_partial_solve_wit_21_nonnull_oc_pure_split_goal_2": "Unfold mutex_pending_head and normalize the identical generated field address expression.",
+            "proof_of__MutexAbandon_partial_solve_wit_21_nonnull_oc_pure_split_goal_3": "Rewrite pending_addrs using its cons equation and discriminate.",
+            "proof_of__MutexAbandon_partial_solve_wit_21_nonnull_oc_pure_split_goal_4": "Use the mutex disjunct of linklist_pending_nodes. Exhibit the updated original MutexAbs from the first-match mutex_runtime_update; prove membership using the find_addr equation by induction over the input list, and use the unchanged address and pending-list projections."
+          }
+        },
+        {
+          "name": "proof_of__MutexAbandon_entail_wit_6_1_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Take released=after. Normalize the field head to mutex_pending_head. Build mutex_abandon_step with original, waiter, rest and desc, using the observed wakeup effect; the write changes the same found object and count wraps to zero. Consume checked state-set/atomic transition with (KOK,true). Select scheduling branch, extract assign prefix with mutex_abandon_schedule_post. Frame os_inv after and the lock, rewriting original address to mutex. GTrans is trivial."
+        },
+        {
+          "name": "proof_of_LinklistResume_general_ic_entail_mutex_head_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Instantiate sg_2=sg, before_2=before and waiting_2=waiting. Drop only the extra specialized head-equality fact from the precondition. Use wand adjunction and the same after witness to transfer the general result unchanged to the specialized result."
+        }
+      ]
+    },
+    {
+      "id": "return_values",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexAbandon_return_wit_1_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after_2=after. Consume safeExec of ret tt with schedule_post and rewrite KOK to zero; keep OutsideCritical unchanged."
+        },
+        {
+          "name": "proof_of__MutexAbandon_return_wit_2_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose released as the existential post state. Existing safeExec ret KOK is exact after rewriting KOK=0. Match OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexAbandon_return_wit_3_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose mutex_task_status cached (-KERROR) held. Unfold KERROR to rewrite the return value and preserve OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexAbandon_return_wit_4_null",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexAbandon_return_wit_4_null_split_goal_1": "Reduce INVALID to close -10 = -INVALID."
+          }
+        }
+      ]
+    }
+  ]
+}

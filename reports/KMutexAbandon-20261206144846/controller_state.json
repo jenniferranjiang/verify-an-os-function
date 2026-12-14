@@ -1,0 +1,233 @@
+{
+  "schema_version": 4,
+  "generation": 23,
+  "run_id": "KMutexAbandon-20261206144846",
+  "case": "KMutexAbandon",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/KMutexAbandon-20261206144846",
+  "report_root": "/home/xinra/crtos-verify/reports/KMutexAbandon-20261206144846",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/mutex/KMutexAbandon.c",
+    "formal_directory": "VC/mutex",
+    "formal_case_lib": "VC/mutex/KMutexAbandon_lib.v",
+    "goal_file": "VC/mutex/KMutexAbandon_goal.v",
+    "proof_auto_file": "VC/mutex/KMutexAbandon_proof_auto.v",
+    "proof_manual_file": "VC/mutex/KMutexAbandon_proof_manual.v",
+    "goal_check_file": "VC/mutex/KMutexAbandon_goal_check.v",
+    "case_name": "KMutexAbandon",
+    "active_case_theory": "CRTOS_Verify.VC.mutex"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted to manual proofs or helper lemmas, or alter original OS C. The user explicitly clarified that native QCP-generated proof_auto files may retain Admitted: preserve them, check generation freshness and compilation, and do not treat those entries as blockers or move them into manual groups. Manual proofs and new helpers must still be complete. This acceptance policy is not a claim of an axiom-free dependency closure.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check."
+  },
+  "formal_case_lib_policy": "absent",
+  "spec_freeze": {
+    "functions": [
+      "KMutexAbandon"
+    ],
+    "baseline": {
+      "extern_coq": {},
+      "import_coq": {},
+      "specs": {
+        "CriticalAreaLock::ordinary": "ordinary With (sg : StableGlobalState) (before : VarGlobalState) Require OutsideCritical(sg, before) Ensure exists current, Crtos_RTrans(before, current) && current_task_running(current) && InsideCritical(sg, current) * os_inv(sg, current)",
+        "CriticalAreaUnLock::ordinary": "ordinary With (sg : StableGlobalState) (before after : VarGlobalState) Require Crtos_GTrans(before, after) && InsideCritical(sg, before) * os_inv(sg, after) Ensure OutsideCritical(sg, after)",
+        "IdGetObj::<default>": "With (sm: StableIdmanager) (m: VarIdmanager) Require 0 <= id && id < 65536 && store_idmanager(sm, m, manager) Ensure (manager == 0 && __return == NULL_PTR && store_idmanager(sm, m, manager)) || (manager != 0 && __return == NULL_PTR && idmanager_query(m, id) == false && store_idmanager(sm, m, manager)) || (manager != 0 && __return != 0 && idmanager_query(m, id) == true && store_idmanager_found(sm, m, manager, __return, id))",
+        "CONTAINER_OF_MUTEX_ID::<default>": "With (p : addr) Require idnode == p && addr_aligned(p, ALIGN_SIZE) && emp Ensure __return == p && idnode == &(__return->id) && addr_aligned(__return, ALIGN_SIZE)",
+        "_MutexAbandon::nonnull_oc": "nonnull_oc With (sg : StableGlobalState) (before : VarGlobalState) X Require mutex != NULL_PTR && safeExec(LastSeen(before), abs_mutex_abandon(sg, mutex), X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)",
+        "_MutexAbandon::null": "null Require mutex == NULL_PTR && emp Ensure __return == -INVALID && emp",
+        "KMutexAbandon::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_kmutex_abandon(sg, id), X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)"
+      },
+      "lib": {}
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T06:48:46.585338Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 3,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/mutex/KMutexAbandon_goal_check.vo",
+    "base_artifact_count": 65,
+    "current_source_count": 4,
+    "elapsed_seconds": 3.494254,
+    "snapshot": "verification_runs/KMutexAbandon-20261206144846/dependency_plan.json"
+  },
+  "attempts": {
+    "KMutexAbandon-annotation-r1": {
+      "attempt_id": "KMutexAbandon-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/KMutexAbandon-20261206144846",
+      "claimed_action": "deliver:KMutexAbandon-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T09:46:50.081186Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T09:46:50.445099Z",
+            "finished_at": "2026-12-06T09:49:06.445363Z",
+            "elapsed_seconds": 136.000264
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T09:49:06.445332Z",
+      "finished_at": "2026-12-06T09:49:06.928616Z"
+    },
+    "KMutexAbandon-vc-checking-r1": {
+      "attempt_id": "KMutexAbandon-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/KMutexAbandon-vc-checking-r1",
+      "claimed_action": "deliver:KMutexAbandon-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T09:49:10.830108Z",
+      "source_annotation": "KMutexAbandon-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T09:49:17.923161Z",
+            "finished_at": "2026-12-06T09:52:55.262538Z",
+            "elapsed_seconds": 217.339377
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T09:52:55.262493Z",
+      "finished_at": "2026-12-06T09:52:55.311410Z"
+    },
+    "KMutexAbandon-vc-proving-r1": {
+      "attempt_id": "KMutexAbandon-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T09:52:55.311436Z",
+      "source_annotation": "KMutexAbandon-annotation-r1",
+      "source_vc_checking": "KMutexAbandon-vc-checking-r1",
+      "groups": {
+        "lookup_hit": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexAbandon-vc-proving-r1:lookup_hit",
+          "claimed_action": "deliver:KMutexAbandon-vc-proving-r1:lookup_hit:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T09:52:55.743246Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:52:56.150523Z",
+                "finished_at": "2026-12-06T09:55:46.159430Z",
+                "elapsed_seconds": 170.008907
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:55:46.159395Z",
+          "finished_at": "2026-12-06T09:56:27.727140Z"
+        },
+        "lookup_miss_and_negative": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexAbandon-vc-proving-r1:lookup_miss_and_negative",
+          "claimed_action": "deliver:KMutexAbandon-vc-proving-r1:lookup_miss_and_negative:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T09:52:55.743267Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:55:53.706625Z",
+                "finished_at": "2026-12-06T09:57:47.192777Z",
+                "elapsed_seconds": 113.486152
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:57:47.192741Z",
+          "finished_at": "2026-12-06T09:58:20.702243Z"
+        },
+        "open_and_scalar": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexAbandon-vc-proving-r1:open_and_scalar",
+          "claimed_action": "deliver:KMutexAbandon-vc-proving-r1:open_and_scalar:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T09:52:55.743272Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:55:54.183791Z",
+                "finished_at": "2026-12-06T09:58:16.517553Z",
+                "elapsed_seconds": 142.333762
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:58:16.517512Z",
+          "finished_at": "2026-12-06T09:58:52.177842Z"
+        }
+      },
+      "finished_at": "2026-12-06T10:00:11.723187Z"
+    }
+  },
+  "current": {
+    "annotation": "KMutexAbandon-annotation-r1",
+    "vc-checking": "KMutexAbandon-vc-checking-r1",
+    "vc-proving": "KMutexAbandon-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/KMutexAbandon-20261206144846",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "KMutexAbandon-vc-proving-r1"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T10:01:24.841615Z",
+    "files": [
+      "VC/mutex/KMutexAbandon_proof_manual.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T10:02:42.506454Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T06:48:46.585359Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T10:02:42.524843Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T10:02:42.506421Z"
+}

@@ -1,0 +1,1 @@
+The historical `_SemaphoreObtain_entail_wit_11` proof in annotation history supplied the frame split, state transport, and restore arguments. Both current witness bodies adapt its assumptions and select the appropriate postcondition branch. The delay-window witness uses the current invariant lemma.

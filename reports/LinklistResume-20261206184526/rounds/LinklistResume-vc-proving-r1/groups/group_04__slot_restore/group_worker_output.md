@@ -1,0 +1,3 @@
+All six assigned parent obligations and six spatial splits have passed the exact group-check. For each split, the owned pointer or unsigned-short cell is the antecedent of the restoration wand, so wand elimination recovers the same os_inv; parent witnesses dispatch to the corresponding checked splits. No library helper was added.
+
+The single exact group-check returned exit 0 and status passed, with native reported duration 27.2685 s and 62 reused base objects. No build lock or rebuild progress was observed in its output. Proof reading, reasoning and editing were not independently timed; the recorded check includes controller dependency/staging activity.

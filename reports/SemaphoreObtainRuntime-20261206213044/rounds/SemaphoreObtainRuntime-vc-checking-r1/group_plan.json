@@ -1,0 +1,352 @@
+{
+  "groups": [
+    {
+      "id": "delay_frame",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_10",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the left, full entailment alternative that retains os_inv, then apply os_inv_delay_window. The pure split discards the only source of the delay window."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_11_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment and use the actual remainder of os_inv as delay_frame after splitting off tick_inv, delay_inv and the selected task delay pointer, retaining the original lock token. Prove the quantified restoration from KTaskSetDelay step: failure preserves the state and zero pointer; success updates the task descriptor delay and active delay state, leaving other resource projections unchanged. Build the same frame reassembly using the new pointer and delay invariant."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_11_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the same full entailment frame as the null case. The pre-existing inactive-delay pointer is borrowed from the same task descriptor; the success arm can reuse its address and the failure arm is impossible for nonzero old pointers. Use the post-step delay_inv to reassemble the updated state."
+        }
+      ]
+    },
+    {
+      "id": "timed_schedule",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_14_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment and st_after as prepared. Restore os_inv via delay_frame and the successful delay step. Assemble ObtainWait for the actual task from the suspend and successful delay steps. Expose the abs_ktask_assign continuation with safeExec bind. Factor the subsequent status checked observation and atomic read with semaphore_obtain_status_continuation."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_14_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the same successful delay/assign route with the nonzero old delay object. Specialize quantified frame reassembly and build ObtainWait from the exact step before exposing the scheduler continuation."
+        }
+      ]
+    },
+    {
+      "id": "forever_schedule",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_14_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment and preserve suspended as prepared. Nonpositive nonzero wait_time in the valid tick range is KWAIT_FOREVER. Assemble the no-delay ObtainWait step, then derive the same scheduler continuation and checked status read."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_14_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment at suspended for the other null/inactive alternative. The nonpositive nonzero request is the forever sentinel, so no delay is added. Reuse the existing os_inv and factor the deferred status-read continuation."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_15",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment and instantiate scheduled from the scheduler postcondition. Apply the stored universal continuation to the scheduler ret witness and frame its OutsideCritical."
+        }
+      ]
+    },
+    {
+      "id": "rollback",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_12_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_12_1_split_goal_1": "Invert ktask_set_delay_step under retval <> 0. The success arm contradicts the guard; substitute -NOMEMORY, zero delay pointer and suspended state.",
+            "proof_of__SemaphoreObtain_entail_wit_12_1_split_goal_spatial": "Apply the quantified delay_frame reassembly to the actual failed step, preserving InsideCritical separately. Strip the duplicated context pure assertion from the frame."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_12_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_12_2_split_goal_1": "Invert ktask_set_delay_step under retval <> 0. The nonzero previous-delay alternative contradicts the failure case; the asserted conclusion follows by contradiction.",
+            "proof_of__SemaphoreObtain_entail_wit_12_2_split_goal_spatial": "Both failure and success alternatives contradict the branch facts, using old delay nonzero and retval nonzero respectively."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_11",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the full entailment. Borrow the nested task ID from the exact suspended task entry and manager representation; choose the descriptor ID as rollback_id, establish range and get_task_with_idnode_success from the matching manager node, and frame the restoration wand."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_12",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_which_implies_wit_12_split_goal_spatial": "Apply the borrowed task ID UShort to the restoration wand at rollback_id; preserving task equality is direct."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_13_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the full entailment. The rollback ID is from the same task; use uniqueness/functionality of get_task_with_idnode_success in the invariant to identify task_2 with task, then identify desc_2 with sd by map functionality. Its nonsuspended guard contradicts the suspended descriptor."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_13_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the full entailment with after as after_wakeup. Identify the rollback task and descriptor from the shared ID and map using ID uniqueness. Combine the suspend relation, failed delay step and wakeup step into semaphore_obtain_wait_setup, select ObtainNoMemory in the original safeExec, and return -NOMEMORY at the actual after state. Frame os_inv and derive the guarantee from preserved protocol projections."
+        }
+      ]
+    },
+    {
+      "id": "lookup_manager",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_3",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_which_implies_wit_3_split_goal_spatial": "Split os_inv to semaphore_inv, project manager at the configured symbol, and retain all other resources plus an implication rebuilding the invariant when that manager is returned."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_3_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_3_1_split_goal_1": "Use reflexivity of Crtos_GTrans for the unchanged held state.",
+            "proof_of__SemaphoreObtain_entail_wit_3_1_split_goal_2": "The actual C address &k_sem_id_manager is nonzero by addr_of_LE_var_not_zero. Contradict the null-manager path.",
+            "proof_of__SemaphoreObtain_entail_wit_3_1_split_goal_spatial": "Consume the manager wand with the borrowed manager and frame InsideCritical."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_3_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_3_2_split_goal_1": "Use reflexivity of Crtos_GTrans for the unchanged held state.",
+            "proof_of__SemaphoreObtain_entail_wit_3_2_split_goal_2": "Convert idmanager_query=false to the absence of a matching semaphore, construct ObtainMissing, and advance safeExec at the actual running held observation to return -KERROR; discharge the entry check from the original safeExec bind.",
+            "proof_of__SemaphoreObtain_entail_wit_3_2_split_goal_spatial": "Consume the manager wand with the borrowed manager and frame InsideCritical."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_4_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment alternative. Null return and the nonzero branch contradict after unfolding NULL_PTR."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_4_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment alternative. Null return contradicts the nonzero branch independently of the false query."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_4_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment alternative. Recover the selected semaphore from store_idmanager_found for the matching bucket, then fold its ordinary manager and consume its restoration wand. Use the member address, node field equality and value bounds from its representation, and pass the unchanged lock and original abstract continuation."
+        }
+      ]
+    },
+    {
+      "id": "value_transition",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use full entailment. From the selected member in semaphore_inv, borrow the value cell and use its intrinsic unsigned range to split zero versus positive. Build a same-state wand for zero and a decremented-state wand for positive, preserving semaphore ID membership and all referenced dataqueue IDs. The pending list and other projections are unchanged."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_5",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_5_split_goal_1": "Use the current general Crtos_GTrans relation for the transition from held to the concrete updated semaphore state.",
+            "proof_of__SemaphoreObtain_entail_wit_5_split_goal_2": "Construct ObtainAcquired with the selected member and positive value and concrete decremented state; take the running held observation and continue safeExec with KOK.",
+            "proof_of__SemaphoreObtain_entail_wit_5_split_goal_spatial": "Use the value-minus-one cell to apply the wand to the decremented os_inv; frame the original Lock token."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_6",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_which_implies_wit_6_split_goal_spatial": "Rewrite the zero field equality and apply the value wand to the borrowed UShort cell."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_6",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_6_split_goal_1": "Use reflexivity of Crtos_GTrans on held.",
+            "proof_of__SemaphoreObtain_entail_wit_6_split_goal_2": "Use the member with zero value and zero ticks to establish ObtainTimeout and take its observation from the original safeExec. The heap is unchanged."
+          }
+        }
+      ]
+    },
+    {
+      "id": "initial_running",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_7",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment. Destruct current_task_running, instantiate running_desc with the map hit, and specialize the checked condition from the original safeExec at the running held state. Apply the resulting entailment to os_inv and use member, ID, zero value and nonzero ticks to obtain ktask_not_os_service; retain the frame."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_7",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_which_implies_wit_7_split_goal_spatial": "Borrow the running-task pointer from assign_inv, apply its restoration wand inside the full os_inv frame, and use the projected address of Assign.os_running_task."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_8",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_which_implies_wit_8_split_goal_spatial": "Use the post-call pointer equality to apply the getter restoration wand, returning os_inv unchanged."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_8",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment and use running_desc as desc by the exact map hit. Borrow the task exstatus cell from os_inv and supply a wand for storing zero. Preserve task-world and resource predicates under a descriptor update at the same key changing only exstatus; preserve the unchanged critical token."
+        }
+      ]
+    },
+    {
+      "id": "suspend",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_9",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_9_split_goal_1": "Use the known current descriptor map hit, running stat and non-service premise; clear_status changes only exstatus and preserves all suspend-admissibility projections.",
+            "proof_of__SemaphoreObtain_entail_wit_9_split_goal_2": "The selected semaphore and its waiter sequence are untouched by clear_status; use the member witness to establish the pending-head relation.",
+            "proof_of__SemaphoreObtain_entail_wit_9_split_goal_spatial": "Consume the exstatus-zero cell with its restoration wand; frame the initial lock state."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_partial_solve_wit_19_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_1": "Unfold semaphore_pending_head and compare the same field address.",
+            "proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_2": "Clear-status leaves os_assign unchanged; use task = running.",
+            "proof_of__SemaphoreObtain_partial_solve_wit_19_pure_split_goal_3": "Use the same task and the updated map entry: the replaced descriptor changes only exstatus, so its scheduling status remains TSK_RUNNING."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_10",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the actual after state as suspended and the descriptor from linklist_suspend_prio_running_post as sd, justified by the running descriptor of the clear-status state. Split the null/inactive disjunction and frame the unchanged resources."
+        }
+      ]
+    },
+    {
+      "id": "status_read",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_16",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the full entailment and the actual second-lock observed state. Specialize semaphore_status_entry using RTrans, current_task_running and os_inv to obtain the cached task map witness, then borrow its exstatus field with same-value restoration wand and retain the actual critical token."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_17",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_17_split_goal_1": "Use identity guarantee on observed.",
+            "proof_of__SemaphoreObtain_entail_wit_17_split_goal_2": "Use the cached descriptor map hit to construct the semaphore_read_status normal step and choose observed with the current-running and RTrans facts; take the ret continuation.",
+            "proof_of__SemaphoreObtain_entail_wit_17_split_goal_spatial": "Restore os_inv by applying the same-value exstatus wand; retain the observed lock token."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tick_conversion",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_which_implies_wit_1_split_goal_spatial": "Convert the identical four initialized bytes by unfolding the signed Int cell; pure range belongs to the Int ownership."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_which_implies_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_which_implies_wit_2_split_goal_spatial": "Fold the identical four initialized bytes into the signed Int cell under the generated ranges, if any."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_1_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_1": "Reduce KTICK_HALF_RANGE to its positive constant.",
+            "proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_2": "Reduce KWAIT_FOREVER to -1 and solve by lia.",
+            "proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_3": "Reduce semaphore_wait_ticks at zero.",
+            "proof_of__SemaphoreObtain_entail_wit_1_1_split_goal_4": "Reduce the sentinel bound by lia."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_1_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_1": "Reduce the constants and compare -1 with KTICK_HALF_RANGE.",
+            "proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_2": "Reduce KWAIT_FOREVER to -1.",
+            "proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_3": "Reduce semaphore_wait_ticks at its forever sentinel.",
+            "proof_of__SemaphoreObtain_entail_wit_1_2_split_goal_4": "Reduce the sentinel bound."
+          }
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_entail_wit_1_3",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_1": "Use tick_from_time_ms upper and lower bounds on positive signed msec, remove signed_last_nbits at 32 bits, then use the half-range bound.",
+            "proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_2": "Use the positive-ms conversion lower bound and signed-range identity.",
+            "proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_3": "Rewrite retval by the conversion postcondition, use the positive-msec branches of semaphore_wait_ticks, and remove signed_last_nbits using conversion bounds.",
+            "proof_of__SemaphoreObtain_entail_wit_1_3_split_goal_4": "Use the nonnegative msec guard and unfold KWAIT_FOREVER."
+          }
+        }
+      ]
+    },
+    {
+      "id": "returns",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of__SemaphoreObtain_return_wit_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Take the full entailment, existentially choose the unlock post-state supporting saved safeExec(ret -NOMEMORY), project OutsideCritical, and solve the constant conversion."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_return_wit_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Take the full entailment and unlock post-state from successful decrement. Identify KOK with the C literal zero, reuse safeExec and frame OutsideCritical."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_return_wit_5",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the unlock post-state on the lookup miss and identify KERROR with 1. Frame OutsideCritical and forward the existing pure safeExec return."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_return_wit_6",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose before. Select the invalid-ms IF arm of abs_semaphore_obtain from msec < 0 and msec <> KWAIT_FOREVER, identify KERROR with 1 and retain OutsideCritical."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_return_wit_7",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose before. Select the invalid-id IF arm by id < 0, identify KERROR with the returned C constant and retain OutsideCritical."
+        },
+        {
+          "name": "proof_of__SemaphoreObtain_return_wit_8",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose before. Select the invalid-id IF arm by id > 65535 and project the same OutsideCritical."
+        }
+      ]
+    }
+  ]
+}

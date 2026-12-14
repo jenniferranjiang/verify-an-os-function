@@ -1,0 +1,73 @@
+{
+  "groups": [
+    {
+      "id": "lookup_hit",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexObtain_entail_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Open store_idmanager_found and choose the found object using membership of Build_IdNodeAbs in the selected bucket, then bucket nth membership and the mutex_manager map/filter projection. Restore store_idmanager with the unchanged concrete fields and bucket, apply its restoration wand, and retain InsideCritical. Use os_inv world NoDup of mutex IDs to obtain the unique mutex_delete_find_id result from found membership and its id equality. Use a local entailment/induction over the mutex DLL to derive alignment from store_mutex for a member with that base address while preserving the entire os_inv. Instantiate found and carry current running, RTrans and original safeExec unchanged."
+        },
+        {
+          "name": "proof_of_KMutexObtain_entail_wit_4",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexObtain_entail_wit_4_split_goal_1": "Use reflexivity of Crtos_GTrans at current.",
+            "proof_of_KMutexObtain_entail_wit_4_split_goal_2": "Rewrite the printed id member address to idnode via PreH1. Unfold abs_kmutex_obtain and select the nonnegative guard. View current as a state in LastSeen(before) using Crtos_RTrans, and run task_atomic_cmd with the current task running at current. Use the successful abs_mutex_lookup_locked normal step returning Some idnode, witness found, and unchanged current. Refine the bind to its continuation at LastSeen(current) via the weakest-precondition bind rule, retaining msec and X.",
+            "proof_of_KMutexObtain_entail_wit_4_split_goal_3": "Rewrite the field address by PreH1 and NULL_PTR to 0, then apply idnode nonzero."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lookup_miss_and_negative",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexObtain_entail_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexObtain_entail_wit_2_split_goal_1": "Use Crtos_GTrans reflexivity at current; spatial heap is irrelevant for this split.",
+            "proof_of_KMutexObtain_entail_wit_2_split_goal_2": "Use pure id-map and bucket consistency from the owned manager assertion, keeping it framed. At id cast to uint16 the lookup-miss fact excludes an occurrence from the manager idlist, and the valid bucket contents include each mutex ID in its canonical filtered bucket. Derive mutex_delete_find_id = None by list induction and the manager bucket projection. Select the nonnegative guard, witness current in LastSeen(before) using RTrans, and execute the atomic lookup None step using current_task_running. Reduce the resulting bind continuation to ret (-1) at LastSeen(current).",
+            "proof_of_KMutexObtain_entail_wit_2_split_goal_spatial": "Frame InsideCritical, then eliminate the manager restoration wand against exactly the same-ID-manager resource."
+          }
+        },
+        {
+          "name": "proof_of_KMutexObtain_return_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select the negative branch of abs_kmutex_obtain with id < 0; reduce the return constant KERROR to 1, retaining the initial safeExec post. Choose the before state for the return existential and frame OutsideCritical on the full-resource alternative, or use emp on the pure alternative."
+        }
+      ]
+    },
+    {
+      "id": "open_and_scalar",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexObtain_entail_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexObtain_entail_wit_1_split_goal_1": "Reduce NULL_PTR to 0; no spatial resource is needed."
+          }
+        },
+        {
+          "name": "proof_of_KMutexObtain_partial_solve_wit_3_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexObtain_partial_solve_wit_3_pure_split_goal_1": "Use unsigned_last_nbits range with width 16 and project the lower bound.",
+            "proof_of_KMutexObtain_partial_solve_wit_3_pure_split_goal_2": "Use unsigned_last_nbits range with width 16 and normalize 2^16 to 65536 for the upper bound."
+          }
+        },
+        {
+          "name": "proof_of_KMutexObtain_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexObtain_which_implies_wit_1_split_goal_1": "Extract the stable global mutex context from os_inv/os_world_wf and obtain the nonzero concrete manager address.",
+            "proof_of_KMutexObtain_which_implies_wit_1_split_goal_spatial": "Open os_inv, isolate mutex_inv, and split out its unchanged manager component. Move all other resources including global and mutex pure contexts into the residual frame. Use wand introduction to reinsert the same manager resource and reassemble mutex_inv and os_inv."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+All four whole-goal return witnesses pass the exact group check. The allocation-success result selects the published state. Exhaustion returns in the observed state unchanged. The impossible zero-address result contradicts positive valid allocation, and real allocation failure selects the pre-lock return.

@@ -1,0 +1,49 @@
+{
+  "run": {
+    "status": "running",
+    "phase": "annotation",
+    "created_at": "2026-12-06T06:38:24.415074Z"
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 2,
+      "elapsed_seconds": 112.659314
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 5,
+      "elapsed_seconds": 12.929073
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "MutexObtain220-annotation-r1",
+      "phase": "annotation",
+      "status": "running",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T06:42:48.305474Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T06:46:07.284445Z",
+          "elapsed_seconds": 112.659314
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T06:40:38.954218Z"
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T06:44:36.097972Z",
+          "calls": 5,
+          "finished_at": "2026-12-06T06:45:44.955759Z",
+          "elapsed_seconds": 12.929074
+        }
+      ]
+    }
+  ],
+  "rounds": []
+}

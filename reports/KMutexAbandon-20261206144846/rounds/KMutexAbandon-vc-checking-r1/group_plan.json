@@ -1,0 +1,73 @@
+{
+  "groups": [
+    {
+      "id": "lookup_hit",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexAbandon_entail_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select a whole entailment branch. Unpack found manager for the bucket equal to prefix ++ Build_IdNodeAbs query retval :: suffix. Use idbuckets_ok length and positive hoffset to place the Znth bucket in the actual bucket list; unfold mutex_manager and invert map/filter membership to find the object in current.os_mutexes with exact clipped ID and retval = mutex_idnode address. Extract NoDup (map mutex_id _) from idlist_ok and show by local induction that membership plus matching ID implies mutex_delete_find_id query = Some found, excluding a different matching head by NoDup. Preserve these pure facts, restore store_idmanager using store_idmanager_found_store_idmanager, and apply its restore wand. Borrow found object's payload from management DLL by local induction on dllseg/map. store_mutex gives alignment, allowing mutex_field_offset_axiom at offset zero to turn retval into the object base. Reassemble DLL and os_inv, frame InsideCritical, and instantiate found."
+        },
+        {
+          "name": "proof_of_KMutexAbandon_entail_wit_4",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexAbandon_entail_wit_4_split_goal_1": "Use reflexive no-change Crtos_GTrans at current.",
+            "proof_of_KMutexAbandon_entail_wit_4_split_goal_2": "Rewrite the field address to idnode with PreH1. Select the nonnegative branch of abs_kmutex_abandon and take the normal no-change lookup step at current returning Some idnode, using the stated find result and base equality. Lift with task_atomic_cmd_intro using LastSeen before current and current_task_running current. Eliminate bind at LastSeen current and simplify Some. This split has sufficient pure facts without os_inv.",
+            "proof_of_KMutexAbandon_entail_wit_4_split_goal_3": "Rewrite field address to idnode using PreH1 and NULL_PTR to 0; use idnode <> 0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lookup_miss_and_negative",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexAbandon_entail_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexAbandon_entail_wit_2_split_goal_1": "Use the reflexive no-change Crtos_GTrans current current.",
+            "proof_of_KMutexAbandon_entail_wit_2_split_goal_2": "Unfold mutex_manager and idmanager_query and use id_in_ids_false_iff to get absence of the clipped ID in map mutex_id. By local induction on object list and ID equality, search returns None. Select nonnegative branch and no-change lookup step at current yielding None; use RTrans and current_task_running for task_atomic_cmd_intro at LastSeen before. Eliminate bind with safeExec_bind_reta and simplify the None continuation to ret (-KERROR); compute KERROR = 1.",
+            "proof_of_KMutexAbandon_entail_wit_2_split_goal_spatial": "Eliminate separating wand on its matching manager resource and frame InsideCritical unchanged."
+          }
+        },
+        {
+          "name": "proof_of_KMutexAbandon_return_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use full resource branch with after := before. Reduce abs_kmutex_abandon on the negative guard to ret (-KERROR), with KERROR = 1. Conjoin resulting safeExec and unchanged OutsideCritical. No lookup transition is needed."
+        }
+      ]
+    },
+    {
+      "id": "open_and_scalar",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexAbandon_entail_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexAbandon_entail_wit_1_split_goal_1": "Use the concrete NULL_PTR definition (=0)."
+          }
+        },
+        {
+          "name": "proof_of_KMutexAbandon_partial_solve_wit_3_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexAbandon_partial_solve_wit_3_pure_split_goal_1": "Use unsigned_Lastnbits_range id 16 with 16 > 0 and expose its lower bound.",
+            "proof_of_KMutexAbandon_partial_solve_wit_3_pure_split_goal_2": "Use unsigned_Lastnbits_range id 16, compute 2^16=65536 and expose the strict upper bound."
+          }
+        },
+        {
+          "name": "proof_of_KMutexAbandon_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexAbandon_which_implies_wit_1_split_goal_1": "Apply CNotation.addr_of_LE_var_not_zero to the concrete global LE_var k_mutex_id_manager; no ownership premises are needed.",
+            "proof_of_KMutexAbandon_which_implies_wit_1_split_goal_spatial": "Unfold os_inv and mutex_inv enough to extract the manager resource and the mutex_context pointer equality. Rewrite the abstract manager pointer to the global address. Keep remaining resources and pure facts as a frame, introduce the restoration wand, supply the matching manager, and reassemble exact os_inv."
+          }
+        }
+      ]
+    }
+  ]
+}

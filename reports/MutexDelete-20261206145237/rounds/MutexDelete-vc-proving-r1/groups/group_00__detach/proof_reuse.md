@@ -1,0 +1,1 @@
+Reused the two assigned proof bodies and their completed `__detach` helper closure from the historical MutexDelete220 detach group. The goal files agree after normalizing the module stem. The original-name manual prelude and library seed were preserved. The original-name exact group-check passed.

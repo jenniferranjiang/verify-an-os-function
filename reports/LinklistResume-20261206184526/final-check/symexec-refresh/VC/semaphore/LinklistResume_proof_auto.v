@@ -1,0 +1,161 @@
+From SimpleC.Verification Require Import VCPrelude.
+From CRTOS_Verify.VC.semaphore Require Import LinklistResume_goal.
+Require Import CRTOS_Verify.lib.common.CrtosConstants.
+Require Import CRTOS_Verify.lib.id.IdModuleSpec.
+Require Import CRTOS_Verify.lib.semaphore.KSemaphoreDelete CRTOS_Verify.lib.delay.KTaskUnSetDelay.
+Require Import CRTOS_Verify.lib.list.DoubleLinkListSpec CRTOS_Verify.lib.task.TaskStatusMemory CRTOS_Verify.lib.task.KTaskParseInfo.
+Import IDNode DLL.
+From MonadLib.MonadErr Require Import MonadErrBasic MonadErrHoare monadesafe_lib.
+Import Monad MonadNotation.
+Local Open Scope monad.
+Require Import CRTOS_Verify.lib.pendlist.LinklistResume.
+Require Import CRTOS_Verify.lib.semaphore.KSemaphoreAbandon.
+Require Import CRTOS_Verify.lib.semaphore.KSemaphoreObtain.
+Require Import CRTOS_Verify.lib.mutex.MutexDeleteState.
+Require Import CRTOS_Verify.VC.semaphore.LinklistResume_lib.
+Local Open Scope sac.
+
+Lemma proof_of_LinklistResume_safety_wit_1_general_ic : LinklistResume_safety_wit_1_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_2_null_ic : LinklistResume_safety_wit_2_null_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_3_mutex_head_ic : LinklistResume_safety_wit_3_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_4_semaphore_head_ic : LinklistResume_safety_wit_4_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_5_general_ic : LinklistResume_safety_wit_5_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_6_null_ic : LinklistResume_safety_wit_6_null_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_7_mutex_head_ic : LinklistResume_safety_wit_7_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_8_semaphore_head_ic : LinklistResume_safety_wit_8_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_9_general_ic : LinklistResume_safety_wit_9_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_10_null_ic : LinklistResume_safety_wit_10_null_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_11_mutex_head_ic : LinklistResume_safety_wit_11_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_12_semaphore_head_ic : LinklistResume_safety_wit_12_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_13_null_ic : LinklistResume_safety_wit_13_null_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_14_null_ic : LinklistResume_safety_wit_14_null_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_15_general_ic : LinklistResume_safety_wit_15_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_16_mutex_head_ic : LinklistResume_safety_wit_16_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_safety_wit_17_semaphore_head_ic : LinklistResume_safety_wit_17_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_1_semaphore_head_ic : LinklistResume_partial_solve_wit_1_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_2_semaphore_head_ic : LinklistResume_partial_solve_wit_2_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_3_mutex_head_ic : LinklistResume_partial_solve_wit_3_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_4_general_ic : LinklistResume_partial_solve_wit_4_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_5_semaphore_head_ic : LinklistResume_partial_solve_wit_5_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_6_mutex_head_ic : LinklistResume_partial_solve_wit_6_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_7_general_ic : LinklistResume_partial_solve_wit_7_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_8_general_ic : LinklistResume_partial_solve_wit_8_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_9_mutex_head_ic : LinklistResume_partial_solve_wit_9_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_10_semaphore_head_ic : LinklistResume_partial_solve_wit_10_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_11_semaphore_head_ic : LinklistResume_partial_solve_wit_11_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_12_mutex_head_ic : LinklistResume_partial_solve_wit_12_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_13_general_ic : LinklistResume_partial_solve_wit_13_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_14_semaphore_head_ic : LinklistResume_partial_solve_wit_14_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_15_mutex_head_ic : LinklistResume_partial_solve_wit_15_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_16_general_ic : LinklistResume_partial_solve_wit_16_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_17_semaphore_head_ic : LinklistResume_partial_solve_wit_17_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_18_mutex_head_ic : LinklistResume_partial_solve_wit_18_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_19_general_ic : LinklistResume_partial_solve_wit_19_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_20_semaphore_head_ic : LinklistResume_partial_solve_wit_20_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_21_mutex_head_ic : LinklistResume_partial_solve_wit_21_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_22_general_ic : LinklistResume_partial_solve_wit_22_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_23_general_ic : LinklistResume_partial_solve_wit_23_general_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_24_mutex_head_ic : LinklistResume_partial_solve_wit_24_mutex_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_partial_solve_wit_25_semaphore_head_ic : LinklistResume_partial_solve_wit_25_semaphore_head_ic.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_which_implies_wit_5 : LinklistResume_which_implies_wit_5.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_which_implies_wit_6 : LinklistResume_which_implies_wit_6.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_which_implies_wit_7 : LinklistResume_which_implies_wit_7.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_which_implies_wit_14 : LinklistResume_which_implies_wit_14.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_which_implies_wit_15 : LinklistResume_which_implies_wit_15.
+Proof. Admitted.
+
+Lemma proof_of_LinklistResume_which_implies_wit_16 : LinklistResume_which_implies_wit_16.
+Proof. Admitted.
+

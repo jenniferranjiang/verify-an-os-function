@@ -1,0 +1,553 @@
+{
+  "schema_version": 4,
+  "generation": 66,
+  "run_id": "MutexObtain-20261206145238",
+  "case": "MutexObtain",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/MutexObtain-20261206145238",
+  "report_root": "/home/xinra/crtos-verify/reports/MutexObtain-20261206145238",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/mutex/_MutexObtain.c",
+    "formal_directory": "VC/mutex",
+    "formal_case_lib": "VC/mutex/MutexObtain_lib.v",
+    "goal_file": "VC/mutex/MutexObtain_goal.v",
+    "proof_auto_file": "VC/mutex/MutexObtain_proof_auto.v",
+    "proof_manual_file": "VC/mutex/MutexObtain_proof_manual.v",
+    "goal_check_file": "VC/mutex/MutexObtain_goal_check.v",
+    "case_name": "MutexObtain",
+    "active_case_theory": "CRTOS_Verify.VC.mutex"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted to manual proofs or helper lemmas, or alter original OS C. The user explicitly clarified that native QCP-generated proof_auto files may retain Admitted: preserve them, check generation freshness and compilation, and do not treat those entries as blockers or move them into manual groups. Manual proofs and new helpers must still be complete. This acceptance policy is not a claim of an axiom-free dependency closure.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nUse the existing canonical mutex stems without a version suffix (`MutexCreate`, `KMutexCreate`, `MutexDelete`, `KMutexDelete`, `MutexObtain`, `KMutexObtain`, `MutexAbandon`, `KMutexAbandon`, `KMutexReleaseAllByHolder`, `LinklistResumeAll`). Let controller regeneration replace the old generated files under those names. Earlier `220` runs are proof-reuse inputs. Recheck reused proofs against the regenerated statements. Case libraries contain only case-specific definitions and lemmas. Reuse shared definitions from `lib/` and use the absent policy when the case needs no library.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check."
+  },
+  "formal_case_lib_policy": "present",
+  "spec_freeze": {
+    "functions": [
+      "_MutexObtain"
+    ],
+    "baseline": {
+      "extern_coq": {
+        "mutex_obtain_get_post": "StableGlobalState -> addr -> Z -> (Z -> (VarGlobalState -> Prop) -> Prop) -> addr -> (VarGlobalState -> Prop) -> Prop",
+        "mutex_obtain_schedule_post": "StableGlobalState -> addr -> addr -> (Z -> (VarGlobalState -> Prop) -> Prop) -> unit -> (VarGlobalState -> Prop) -> Prop",
+        "mutex_obtain_after_get": "StableGlobalState -> addr -> Z -> addr -> program (VarGlobalState -> Prop) Z",
+        "mutex_obtain_after_schedule": "StableGlobalState -> addr -> addr -> program (VarGlobalState -> Prop) Z",
+        "mutex_obtain_after_observed": "StableGlobalState -> addr -> addr -> Z -> program (VarGlobalState -> Prop) Z",
+        "abs_mutex_read_status": "StableGlobalState -> addr -> program (VarGlobalState -> Prop) Z",
+        "mutex_wait_ticks": "Z -> Z",
+        "mutex_obtain_write": "addr -> Z -> Z -> addr -> Z -> VarGlobalState -> VarGlobalState",
+        "mutex_task_status": "addr -> Z -> VarGlobalState -> VarGlobalState",
+        "coq_prop": "Prop -> Assertion",
+        "andp": "Assertion -> Assertion -> Assertion",
+        "derivable1": "Assertion -> Assertion -> Prop",
+        "delay_list_window": "Z -> list(DL_Node TaskDelayAbs) -> Prop",
+        "wand": "Assertion -> Assertion -> Assertion",
+        "sepcon": "Assertion -> Assertion -> Assertion",
+        "store_int": "addr -> Z -> Assertion",
+        "store_uchar": "addr -> Z -> Assertion",
+        "store_ushort": "addr -> Z -> Assertion",
+        "store_ptr": "addr -> addr -> Assertion",
+        "unsigned_last_nbits": "Z -> Z -> Z"
+      },
+      "import_coq": {
+        "CRTOS_Verify.VC.mutex.MutexObtain_lib": "CRTOS_Verify.VC.mutex.MutexObtain_lib"
+      },
+      "specs": {
+        "CriticalAreaLock::ordinary": "ordinary With (sg : StableGlobalState) (before : VarGlobalState) Require OutsideCritical(sg, before) Ensure exists current, Crtos_RTrans(before, current) && current_task_running(current) && InsideCritical(sg, current) * os_inv(sg, current)",
+        "CriticalAreaUnLock::ordinary": "ordinary With (sg : StableGlobalState) (before after : VarGlobalState) Require Crtos_GTrans(before, after) && InsideCritical(sg, before) * os_inv(sg, after) Ensure OutsideCritical(sg, after)",
+        "GetKTaskDescriptor::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_get_ktask_descriptor, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)",
+        "CalculateTickFromTimeMs::<default>": "Require emp Ensure __return == tick_from_time_ms(ms) && emp",
+        "LinklistSuspend::mutex_prio_ic": "mutex_prio_ic <= mutex_ic With (sg : StableGlobalState) (before : VarGlobalState) (mutex : Z) (waiting : list Z) Require list == mutex_pending_head(mutex) && flag == 1 && mutex_pending_nodes(mutex, before, map(sched_link_node, waiting)) && task == before.os_assign.assignRunningTask && current_task_running(before) && linklist_suspend_admissible(task, flag, before) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_mutex_suspend_prio(mutex, task, before, after) && os_inv(sg, after)",
+        "LinklistSuspend::mutex_ic": "mutex_ic With (sg : StableGlobalState) (before : VarGlobalState) (mutex : Z) (waiting : list Z) Require list == mutex_pending_head(mutex) && mutex_pending_nodes(mutex, before, map(sched_link_node, waiting)) && linklist_suspend_admissible(task, flag, before) && os_inv(sg, before) Ensure exists after, linklist_mutex_suspend_step(mutex, task, flag, before, __return, after) && os_inv(sg, after)",
+        "KTaskSetDelay::for_null_inactive": "for_null_inactive With (sg : StableGlobalState) (st_before : VarGlobalState) (desc : TaskDescriptorAbs) Require 0 <= ticks && ticks < KTICK_HALF_RANGE && st_before.os_tasks.task_desc_map(task) == Some(desc) && os_global_context(sg) && (desc.tdDelay != 0 => st_before.os_delays.delay_inactive_map(desc.tdDelay) != None) && store_ptr(&(task->task_dync_sched_member.delay), desc.tdDelay) * delay_inv(sg, st_before) * tick_inv(sg, st_before) Ensure exists st_after delay_after, ktask_set_delay_step(task, desc, ticks, delay_after, st_before, __return, st_after) && store_ptr(&(task->task_dync_sched_member.delay), delay_after) * delay_inv(sg, st_after) * tick_inv(sg, st_after)",
+        "KTaskSetDelay::tick_out_of_bound": "tick_out_of_bound Require ticks >= KTICK_HALF_RANGE && emp Ensure __return == -INVALID && emp",
+        "KTaskWakeup::registered_suspended_ic": "registered_suspended_ic With (sg : StableGlobalState) (before : VarGlobalState) (task : Z) (desc : TaskDescriptorAbs) Require id < 65536 && get_task_with_idnode_success(sg, before, id, task) && before.os_tasks.task_desc_map(task) == Some(desc) && desc.tdSchedMember.tsmStat == TSK_SUSPEND && os_inv(sg, before) Ensure __return == KOK && exists after, ktask_wakeup_step(task, desc, before, after) && os_inv(sg, after)",
+        "KTASK_ASSIGN::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_ktask_assign, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(tt), X) && OutsideCritical(sg, after)",
+        "_MutexObtain::nonnull_oc": "nonnull_oc With (sg : StableGlobalState) (before : VarGlobalState) X Require mutex != NULL_PTR && safeExec(LastSeen(before), abs_mutex_obtain(sg, mutex, msec), X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)",
+        "_MutexObtain::null": "null Require mutex == NULL_PTR && emp Ensure __return == -INVALID && emp"
+      },
+      "lib": {
+        "declarations": {
+          "mutex_obtain_after_observed": "Definition\nmutex_obtain_after_observed\n(\nsg\n:\nStableGlobalState\n)\n(\np\ntask\nobserved\n:\nZ\n)\n:\nprogram\n(\nVarGlobalState\n->\nProp\n)\nZ\n:=\nIF\n(\nobserved\n<>\nKOK\n)\n(\nabs_mutex_read_status\nsg\ntask\n)\n(\nassertS\n(\nmutex_runtime_entry\nsg\np\ntask\n)\n;\n;\ntask_atomic_cmd\n(\nmutex_obtain_recheck_locked\np\ntask\n)\n)\n.",
+          "mutex_obtain_after_schedule": "Definition\nmutex_obtain_after_schedule\n(\nsg\n:\nStableGlobalState\n)\n(\np\ntask\n:\nZ\n)\n:\nprogram\n(\nVarGlobalState\n->\nProp\n)\nZ\n:=\nobserved\n<-\nabs_mutex_read_status\nsg\ntask\n;\n;\nmutex_obtain_after_observed\nsg\np\ntask\nobserved\n.",
+          "mutex_obtain_after_get": "Definition\nmutex_obtain_after_get\n(\nsg\n:\nStableGlobalState\n)\n(\np\nmsec\ntask\n:\nZ\n)\n:\nprogram\n(\nVarGlobalState\n->\nProp\n)\nZ\n:=\nlet\nticks\n:=\nmutex_wait_ticks\nmsec\nin\nassertS\n(\nmutex_obtain_entry\nsg\np\ntask\nticks\n)\n;\n;\naction\n<-\ntask_atomic_cmd\n(\nmutex_obtain_locked\np\ntask\nticks\n)\n;\n;\nmatch\naction\nwith\n|\nMutexObtainReturn\nresult\n=>\nret\nresult\n|\nMutexObtainWait\n=>\nabs_ktask_assign\n;\n;\nmutex_obtain_after_schedule\nsg\np\ntask\nend\n.",
+          "mutex_obtain_get_post": "Definition\nmutex_obtain_get_post\n(\nsg\n:\nStableGlobalState\n)\n(\np\nmsec\n:\nZ\n)\n(\nX\n:\nZ\n->\n(\nVarGlobalState\n->\nProp\n)\n->\nProp\n)\n(\ntask\n:\nZ\n)\n(\nstates\n:\nVarGlobalState\n->\nProp\n)\n:\nProp\n:=\nsafeExec\n(\neq\nstates\n)\n(\nmutex_obtain_after_get\nsg\np\nmsec\ntask\n)\nX\n.",
+          "mutex_obtain_schedule_post": "Definition\nmutex_obtain_schedule_post\n(\nsg\n:\nStableGlobalState\n)\n(\np\ntask\n:\nZ\n)\n(\nX\n:\nZ\n->\n(\nVarGlobalState\n->\nProp\n)\n->\nProp\n)\n(\n_\n:\nunit\n)\n(\nstates\n:\nVarGlobalState\n->\nProp\n)\n:\nProp\n:=\nsafeExec\n(\neq\nstates\n)\n(\nmutex_obtain_after_schedule\nsg\np\ntask\n)\nX\n.",
+          "mutex_obtain_write": "Definition\nmutex_obtain_write\n(\np\nvalue\ncount\nholder\npriority\n:\nZ\n)\n(\nst\n:\nVarGlobalState\n)\n:\nVarGlobalState\n:=\nmutex_runtime_write\np\n(\nfun\nm\n=>\nmutex_runtime_fields\nm\nvalue\ncount\nholder\npriority\n)\nst\n."
+        },
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List .",
+          "Require\nImport\nCRTOS_Verify\n.\nlib\n.\nmutex\n.\nKMutexObtain\n.": "Require Import CRTOS_Verify . lib . mutex . KMutexObtain .",
+          "From\nSimpleC\n.\nSL\nRequire\nImport\nMem\nIntLib\n.": "From SimpleC . SL Require Import Mem IntLib .",
+          "From\nMonadLib\n.\nMonadErr\nRequire\nImport\nMonadErrBasic\nMonadErrHoare\nmonadesafe_lib\n.\nImport\nMonadErr\nMonad\nMonadNotation\n.\nLocal\nOpen\nScope\nmonad\n.": "From MonadLib . MonadErr Require Import MonadErrBasic MonadErrHoare monadesafe_lib ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "updated_at": "2026-12-06T11:55:14.469312Z",
+    "pause_count": 1
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 3,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/mutex/MutexObtain_goal_check.vo",
+    "base_artifact_count": 65,
+    "current_source_count": 5,
+    "elapsed_seconds": 7.31414,
+    "snapshot": "verification_runs/MutexObtain-20261206145238/dependency_plan.json"
+  },
+  "attempts": {
+    "MutexObtain-annotation-r1": {
+      "attempt_id": "MutexObtain-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/MutexObtain-20261206145238",
+      "claimed_action": "deliver:MutexObtain-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T06:52:45.809301Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T06:52:46.160553Z",
+            "finished_at": "2026-12-06T06:54:37.518767Z",
+            "elapsed_seconds": 111.358214
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T06:54:37.518741Z",
+      "finished_at": "2026-12-06T06:54:46.415925Z"
+    },
+    "MutexObtain-vc-checking-r1": {
+      "attempt_id": "MutexObtain-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "blocked",
+      "owner": "vc-checking/MutexObtain-vc-checking-r1",
+      "claimed_action": "deliver:MutexObtain-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T07:00:00.795496Z",
+      "source_annotation": "MutexObtain-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T07:23:49.507668Z",
+            "finished_at": "2026-12-06T07:28:23.088790Z",
+            "elapsed_seconds": 273.581122
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T07:28:23.088756Z",
+      "blocker": {
+        "failure_class": "annotation-gap",
+        "kind": "missing-premise",
+        "vcs": [
+          {
+            "name": "proof_of__MutexObtain_entail_wit_10_nonnull_oc",
+            "parent": null,
+            "annotation_location": "_MutexObtain, positive-acquisition branch, Assert after recursive_cnt++ and before CriticalAreaUnLock"
+          }
+        ],
+        "message": "The UShort decrement cell contains unsigned_last_nbits(original.mutex_value - 1, 16), whereas the restoration wand requires the unwrapped original.mutex_value - 1. Both alternative antecedents retain only original.mutex_value > 0; the old value 65537 makes the actual cell store 0 and the wand vacuous (its input would store 65536). The antecedent has no independent os_inv resource; both consequents require one. See agent_output for the full countermodel and bound source.",
+        "repair_boundary": "C body annotation only: preserve the old UShort value upper bound from its store before decrement through the assertion after the four field writes."
+      },
+      "finished_at": "2026-12-06T07:28:23.127110Z"
+    },
+    "MutexObtain-annotation-r2": {
+      "attempt_id": "MutexObtain-annotation-r2",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/MutexObtain-20261206145238",
+      "claimed_action": "deliver:MutexObtain-annotation-r2:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T07:28:23.766787Z",
+      "feedback_sources": [
+        {
+          "phase": "vc-checking",
+          "attempt_id": "MutexObtain-vc-checking-r1",
+          "evidence": [
+            "/home/xinra/crtos-verify/reports/MutexObtain-20261206145238/rounds/MutexObtain-vc-checking-r1/agent_report.json",
+            "/home/xinra/crtos-verify/reports/MutexObtain-20261206145238/rounds/MutexObtain-vc-checking-r1/agent_output.md"
+          ]
+        }
+      ],
+      "reason": "vc-checking-annotation-gap",
+      "failed_vcs": [
+        {
+          "source_attempt": "MutexObtain-vc-checking-r1",
+          "manual": "/home/xinra/crtos-verify/verification_runs/MutexObtain-20261206145238/annotation_history/annotation-attempt1/after/VC/mutex/MutexObtain_proof_manual.v",
+          "message": "The UShort decrement cell contains unsigned_last_nbits(original.mutex_value - 1, 16), whereas the restoration wand requires the unwrapped original.mutex_value - 1. Both alternative antecedents retain only original.mutex_value > 0; the old value 65537 makes the actual cell store 0 and the wand vacuous (its input would store 65536). The antecedent has no independent os_inv resource; both consequents require one. See agent_output for the full countermodel and bound source.",
+          "name": "proof_of__MutexObtain_entail_wit_10_nonnull_oc",
+          "parent": null,
+          "annotation_location": "_MutexObtain, positive-acquisition branch, Assert after recursive_cnt++ and before CriticalAreaUnLock"
+        }
+      ],
+      "retry_reason": "vc-checking-annotation-gap",
+      "retry_previous_attempt": "MutexObtain-vc-checking-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T07:28:24.288796Z",
+            "finished_at": "2026-12-06T07:30:53.731350Z",
+            "elapsed_seconds": 149.442554
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T07:30:53.731300Z",
+      "finished_at": "2026-12-06T07:31:27.850447Z"
+    },
+    "MutexObtain-vc-checking-r2": {
+      "attempt_id": "MutexObtain-vc-checking-r2",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/MutexObtain-vc-checking-r2",
+      "claimed_action": "deliver:MutexObtain-vc-checking-r2:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T07:31:49.867799Z",
+      "source_annotation": "MutexObtain-annotation-r2",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T07:45:06.613510Z",
+            "finished_at": "2026-12-06T07:51:28.463488Z",
+            "elapsed_seconds": 381.849978
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T07:51:28.463457Z",
+      "finished_at": "2026-12-06T07:51:28.540685Z"
+    },
+    "MutexObtain-vc-proving-r1": {
+      "attempt_id": "MutexObtain-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T07:51:28.540709Z",
+      "source_annotation": "MutexObtain-annotation-r2",
+      "source_vc_checking": "MutexObtain-vc-checking-r2",
+      "groups": {
+        "positive_acquire": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:positive_acquire",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:positive_acquire:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125520Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T07:51:42.380988Z",
+                "finished_at": "2026-12-06T08:34:46.394362Z",
+                "elapsed_seconds": 2584.013374
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T08:34:46.394312Z",
+          "finished_at": "2026-12-06T08:36:05.279915Z"
+        },
+        "numeric_entry": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:numeric_entry",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:numeric_entry:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125540Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T08:38:42.189135Z",
+                "finished_at": "2026-12-06T08:41:21.704893Z",
+                "elapsed_seconds": 159.515758
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T08:41:21.704860Z",
+          "finished_at": "2026-12-06T08:41:50.809145Z"
+        },
+        "convert_ticks": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:convert_ticks",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:convert_ticks:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125544Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T08:41:23.020083Z",
+                "finished_at": "2026-12-06T08:44:45.140078Z",
+                "elapsed_seconds": 202.119995
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T08:44:45.140054Z",
+          "finished_at": "2026-12-06T08:45:16.074933Z"
+        },
+        "getter_bind_entry": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:getter_bind_entry",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:getter_bind_entry:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125547Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T08:44:46.381460Z",
+                "finished_at": "2026-12-06T08:49:56.604591Z",
+                "elapsed_seconds": 310.223131
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T08:49:56.604559Z",
+          "finished_at": "2026-12-06T08:50:33.765550Z"
+        },
+        "initial_status_holder": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:initial_status_holder",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:initial_status_holder:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125549Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T08:49:57.922982Z",
+                "finished_at": "2026-12-06T09:08:24.873600Z",
+                "elapsed_seconds": 1106.950618
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:08:24.873566Z",
+          "finished_at": "2026-12-06T09:09:50.068643Z"
+        },
+        "recursive_acquire": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:recursive_acquire",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:recursive_acquire:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125551Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:08:26.154627Z",
+                "finished_at": "2026-12-06T09:23:24.087558Z",
+                "elapsed_seconds": 897.932931
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:23:24.087528Z",
+          "finished_at": "2026-12-06T09:24:09.912637Z"
+        },
+        "early_status_failures": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:early_status_failures",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:early_status_failures:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125553Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:23:25.362687Z",
+                "finished_at": "2026-12-06T09:41:25.644017Z",
+                "elapsed_seconds": 1080.28133
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:41:25.643989Z",
+          "finished_at": "2026-12-06T09:42:38.099043Z"
+        },
+        "pend_setup": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:pend_setup",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:pend_setup:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125554Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:41:26.926758Z",
+                "finished_at": "2026-12-06T09:50:54.498024Z",
+                "elapsed_seconds": 567.571266
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:50:54.497994Z",
+          "finished_at": "2026-12-06T09:51:48.236262Z"
+        },
+        "timed_delay_frame": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:timed_delay_frame",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:timed_delay_frame:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125556Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:50:56.921313Z",
+                "finished_at": "2026-12-06T10:07:32.052642Z",
+                "elapsed_seconds": 995.131329
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T10:07:32.052613Z",
+          "finished_at": "2026-12-06T10:08:58.518202Z"
+        },
+        "rollback": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:rollback",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:rollback:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125558Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:58:37.819520Z",
+                "finished_at": "2026-12-06T10:17:48.689882Z",
+                "elapsed_seconds": 1150.870362
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T10:17:48.689690Z",
+          "finished_at": "2026-12-06T10:18:51.890436Z"
+        },
+        "schedule_bind": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:schedule_bind",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:schedule_bind:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125560Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:11:00.747343Z",
+                "finished_at": "2026-12-06T10:15:55.359495Z",
+                "elapsed_seconds": 294.612152
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T10:15:55.359441Z",
+          "finished_at": "2026-12-06T10:16:28.834719Z"
+        },
+        "status_reads": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:status_reads",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:status_reads:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125562Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:16:10.863536Z",
+                "finished_at": "2026-12-06T12:04:25.480755Z",
+                "elapsed_seconds": 6494.617219
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T12:04:25.480720Z",
+          "finished_at": "2026-12-06T12:05:24.671505Z"
+        },
+        "holder_recheck": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:holder_recheck",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:holder_recheck:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125563Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:18:58.165964Z",
+                "finished_at": "2026-12-06T12:18:57.157461Z",
+                "elapsed_seconds": 7198.991497
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T12:18:57.157429Z",
+          "finished_at": "2026-12-06T12:20:39.146569Z"
+        },
+        "return_results": {
+          "status": "accepted",
+          "owner": "group-worker/MutexObtain-vc-proving-r1:return_results",
+          "claimed_action": "deliver:MutexObtain-vc-proving-r1:return_results:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:51:29.125565Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:19:58.961813Z",
+                "finished_at": "2026-12-06T10:22:48.117243Z",
+                "elapsed_seconds": 169.15543
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T10:22:48.117220Z",
+          "finished_at": "2026-12-06T10:23:19.141044Z"
+        }
+      },
+      "finished_at": "2026-12-06T12:29:08.108804Z"
+    }
+  },
+  "current": {
+    "annotation": "MutexObtain-annotation-r2",
+    "vc-checking": "MutexObtain-vc-checking-r2",
+    "vc-proving": "MutexObtain-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/MutexObtain-20261206145238",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "MutexObtain-vc-proving-r1"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T12:37:12.514577Z",
+    "files": [
+      "VC/mutex/MutexObtain_proof_manual.v",
+      "VC/mutex/MutexObtain_lib.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T12:46:40.085977Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T06:52:38.015772Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T12:46:40.103851Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file",
+      "formal_case_lib"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T12:46:40.085950Z"
+}

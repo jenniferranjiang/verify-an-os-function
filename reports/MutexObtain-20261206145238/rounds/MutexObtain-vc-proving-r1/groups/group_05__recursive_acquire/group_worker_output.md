@@ -1,0 +1,5 @@
+# recursive_acquire
+
+The four which-implies parents and their spatial splits, plus the recursive-success entailment, passed exact group-check. The helpers borrow the recursive-count byte, rebuild the selected DLL entry, and show that the ID manager and pending owners remain unchanged. The final entailment consumes the updated-slot wand and takes the recursive return of the abstract program. All ten helpers append to the group library with the assigned suffix.
+
+Recorded first controller check through successful exact check spans 695.60 seconds. This excludes the initial proof draft and includes interactive edits and tool runs. The 19 development invocations total 343.16 seconds, including structural and tactic failures. The 1 exact check takes 45.15 seconds. Several short Make lock waits were observed in controller output. Logs do not isolate the duration of all such waits, base dependency refresh, or proof reasoning. These measurements are mixed elapsed time, with no independent pure reasoning figure.

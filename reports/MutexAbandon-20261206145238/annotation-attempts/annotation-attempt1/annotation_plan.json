@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_MutexAbandon",
+      "meaning": "NULL returns -INVALID. Nonnull releases a recursive mutex, reporting ownership errors and scheduling only when the final release hands the mutex to a waiter."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [
+    {
+      "name": "mutex_abandon_after_get",
+      "meaning": "Requires the remainder of release to be safe for the task observed by the getter.",
+      "why_needed": "Describes the abstract continuation after observing the caller task."
+    },
+    {
+      "name": "mutex_abandon_write",
+      "meaning": "Owns the mutex value, count, holder and priority fields being updated.",
+      "why_needed": "Describes the local field updates used to close the mutex invariant."
+    },
+    {
+      "name": "mutex_abandon_get_post",
+      "meaning": "Transports the approved release continuation through the getter contract.",
+      "why_needed": "Instantiates the getter's higher-order continuation explicitly."
+    },
+    {
+      "name": "mutex_abandon_schedule_post",
+      "meaning": "Connects the scheduling continuation to a KOK return after waiter handoff.",
+      "why_needed": "Connects the scheduling contract's unit result to the function's int32 result."
+    }
+  ],
+  "vc_comparisons": []
+}
