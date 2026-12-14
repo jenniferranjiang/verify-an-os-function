@@ -42,3 +42,6 @@ annotated_C/dep/
 /APP_Framework/
 
 # Verification settings use workspace-relative paths and are versioned.
+
+/change.md
+/.doc/.report/change.md
