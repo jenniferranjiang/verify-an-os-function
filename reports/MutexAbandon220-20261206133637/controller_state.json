@@ -1,0 +1,226 @@
+{
+  "schema_version": 4,
+  "generation": 17,
+  "run_id": "MutexAbandon220-20261206133637",
+  "case": "MutexAbandon220",
+  "phase": "vc-checking",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/MutexAbandon220-20261206133637",
+  "report_root": "/home/xinra/crtos-verify/reports/MutexAbandon220-20261206133637",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/mutex/_MutexAbandon.c",
+    "formal_directory": "VC/mutex",
+    "formal_case_lib": "VC/mutex/MutexAbandon220_lib.v",
+    "goal_file": "VC/mutex/MutexAbandon220_goal.v",
+    "proof_auto_file": "VC/mutex/MutexAbandon220_proof_auto.v",
+    "proof_manual_file": "VC/mutex/MutexAbandon220_proof_manual.v",
+    "goal_check_file": "VC/mutex/MutexAbandon220_goal_check.v",
+    "case_name": "MutexAbandon220",
+    "active_case_theory": "CRTOS_Verify.VC.mutex"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted, or alter original OS C.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check.",
+    "target_function": "_MutexAbandon"
+  },
+  "formal_case_lib_policy": "create",
+  "spec_freeze": {
+    "functions": [
+      "_MutexAbandon"
+    ],
+    "baseline": {
+      "extern_coq": {},
+      "import_coq": {},
+      "specs": {
+        "CriticalAreaLock::ordinary": "ordinary With (sg : StableGlobalState) (before : VarGlobalState) Require OutsideCritical(sg, before) Ensure exists current, Crtos_RTrans(before, current) && current_task_running(current) && InsideCritical(sg, current) * os_inv(sg, current)",
+        "CriticalAreaUnLock::ordinary": "ordinary With (sg : StableGlobalState) (before after : VarGlobalState) Require Crtos_GTrans(before, after) && InsideCritical(sg, before) * os_inv(sg, after) Ensure OutsideCritical(sg, after)",
+        "GetKTaskDescriptor::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_get_ktask_descriptor, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)",
+        "CONTAINER_OF_TASK_SCHED::<default>": "With (p : addr) Require addr_aligned(p, ALIGN_SIZE) && sched_link_ptr == sched_link_of(p) && emp Ensure __return == p && addr_aligned(__return, ALIGN_SIZE) && sched_link_ptr == &(__return->task_dync_sched_member.sched_link)",
+        "IsDoubleLinkListEmpty::dll": "dll With {A} (storeA : Z -> A -> Assertion) (nodes : list(DL_Node A)) Require store_dll(storeA, linklist, nodes) Ensure ((__return == 1 && nodes == nil) || (__return == 0 && nodes != nil)) && store_dll(storeA, linklist, nodes)",
+        "LinklistResume::general_ic": "general_ic With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z) Require list != NULL_PTR && waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_resume_head_effect(list, before, after) && os_inv(sg, after)",
+        "LinklistResume::null_ic": "null_ic Require list == NULL_PTR && emp Ensure __return == -INVALID && emp",
+        "LinklistResume::mutex_head_ic": "mutex_head_ic <= general_ic With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z) (mutex : addr) Require list != NULL_PTR && list == mutex_pending_head(mutex) && waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_resume_head_effect(list, before, after) && os_inv(sg, after)",
+        "KTASK_ASSIGN::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_ktask_assign, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(tt), X) && OutsideCritical(sg, after)",
+        "_MutexAbandon::nonnull_oc": "nonnull_oc With (sg : StableGlobalState) (before : VarGlobalState) X Require mutex != NULL_PTR && safeExec(LastSeen(before), abs_mutex_abandon(sg, mutex), X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)",
+        "_MutexAbandon::null": "null Require mutex == NULL_PTR && emp Ensure __return == -INVALID && emp"
+      },
+      "lib": {
+        "declarations": {},
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T05:36:37.317820Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 3,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/mutex/MutexAbandon220_goal_check.vo",
+    "base_artifact_count": 65,
+    "current_source_count": 5,
+    "elapsed_seconds": 4.628711,
+    "snapshot": "verification_runs/MutexAbandon220-20261206133637/dependency_plan.json"
+  },
+  "attempts": {
+    "MutexAbandon220-annotation-r1": {
+      "attempt_id": "MutexAbandon220-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/MutexAbandon220-20261206133637",
+      "claimed_action": "deliver:MutexAbandon220-annotation-r1:1",
+      "repair_index": 1,
+      "created_at": "2026-12-06T05:36:49.526581Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T05:36:49.765887Z",
+            "finished_at": "2026-12-06T05:54:45.970673Z",
+            "elapsed_seconds": 1076.204786
+          },
+          {
+            "started_at": "2026-12-06T05:54:53.612068Z",
+            "finished_at": "2026-12-06T05:57:29.883260Z",
+            "elapsed_seconds": 156.271192
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T05:57:29.883078Z",
+      "finished_at": "2026-12-06T05:57:36.459028Z"
+    },
+    "MutexAbandon220-vc-checking-r1": {
+      "attempt_id": "MutexAbandon220-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "blocked",
+      "owner": "vc-checking/MutexAbandon220-vc-checking-r1",
+      "claimed_action": "deliver:MutexAbandon220-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T05:59:17.283921Z",
+      "source_annotation": "MutexAbandon220-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T06:36:11.608475Z",
+            "finished_at": "2026-12-06T06:37:10.211548Z",
+            "elapsed_seconds": 58.603073
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T06:37:10.211048Z",
+      "blocker": {
+        "failure_class": "annotation-gap",
+        "kind": "missing-premise",
+        "vcs": [
+          {
+            "name": "proof_of__MutexAbandon_which_implies_wit_15",
+            "parent": null,
+            "annotation_location": "_MutexAbandon queued-waiter branch, which implies after recursive_cnt++ and before LinklistResume"
+          }
+        ],
+        "message": "The antecedent binds task and waiter independently. It owns holder |-> waiter and the cur_prio cell at task, plus a wand from exactly the owned field bundle to the new invariant. The consequent asserts task = waiter. The holder cell stores waiter but contains no equality with the different base pointer task. Pick distinct aligned addresses with disjoint fields and the stated contents. With no invariant footprint supplied, the wand can hold vacuously when its non-empty antecedent cannot be added disjointly; it does not establish that equality. Both generated alternatives assert the same missing equality.",
+        "repair_boundary": "C body annotation only; use the earlier container-of pointer bridge in the antecedent, or drop redundant consequent equality."
+      },
+      "finished_at": "2026-12-06T06:37:10.242261Z"
+    },
+    "MutexAbandon220-annotation-r2": {
+      "attempt_id": "MutexAbandon220-annotation-r2",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/MutexAbandon220-20261206133637",
+      "claimed_action": "deliver:MutexAbandon220-annotation-r2:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T06:37:14.721133Z",
+      "feedback_sources": [
+        {
+          "phase": "vc-checking",
+          "attempt_id": "MutexAbandon220-vc-checking-r1",
+          "evidence": [
+            "/home/xinra/crtos-verify/reports/MutexAbandon220-20261206133637/rounds/MutexAbandon220-vc-checking-r1/agent_report.json",
+            "/home/xinra/crtos-verify/reports/MutexAbandon220-20261206133637/rounds/MutexAbandon220-vc-checking-r1/agent_output.md"
+          ]
+        }
+      ],
+      "reason": "vc-checking-annotation-gap",
+      "failed_vcs": [
+        {
+          "source_attempt": "MutexAbandon220-vc-checking-r1",
+          "manual": "/home/xinra/crtos-verify/verification_runs/MutexAbandon220-20261206133637/annotation_history/annotation-attempt1/after/VC/mutex/MutexAbandon220_proof_manual.v",
+          "message": "The antecedent binds task and waiter independently. It owns holder |-> waiter and the cur_prio cell at task, plus a wand from exactly the owned field bundle to the new invariant. The consequent asserts task = waiter. The holder cell stores waiter but contains no equality with the different base pointer task. Pick distinct aligned addresses with disjoint fields and the stated contents. With no invariant footprint supplied, the wand can hold vacuously when its non-empty antecedent cannot be added disjointly; it does not establish that equality. Both generated alternatives assert the same missing equality.",
+          "name": "proof_of__MutexAbandon_which_implies_wit_15",
+          "parent": null,
+          "annotation_location": "_MutexAbandon queued-waiter branch, which implies after recursive_cnt++ and before LinklistResume"
+        }
+      ],
+      "retry_reason": "vc-checking-annotation-gap",
+      "retry_previous_attempt": "MutexAbandon220-vc-checking-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T06:37:18.673045Z",
+            "finished_at": "2026-12-06T06:39:06.979729Z",
+            "elapsed_seconds": 108.306684
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T06:39:06.979701Z",
+      "finished_at": "2026-12-06T06:44:14.443079Z"
+    },
+    "MutexAbandon220-vc-checking-r2": {
+      "attempt_id": "MutexAbandon220-vc-checking-r2",
+      "phase": "vc-checking",
+      "status": "prepared",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T06:44:43.489933Z",
+      "source_annotation": "MutexAbandon220-annotation-r2"
+    }
+  },
+  "current": {
+    "annotation": "MutexAbandon220-annotation-r2",
+    "vc-checking": "MutexAbandon220-vc-checking-r2",
+    "vc-proving": null
+  },
+  "annotation_owner": "annotation/MutexAbandon220-20261206133637",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": null,
+  "final_apply": null,
+  "final_check": null,
+  "created_at": "2026-12-06T05:36:37.317844Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T06:44:43.556672Z"
+}

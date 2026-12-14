@@ -1,0 +1,245 @@
+{
+  "schema_version": 4,
+  "generation": 16,
+  "run_id": "MutexCreate220-20261206133521",
+  "case": "MutexCreate220",
+  "phase": "vc-proving",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/MutexCreate220-20261206133521",
+  "report_root": "/home/xinra/crtos-verify/reports/MutexCreate220-20261206133521",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/mutex/_MutexCreate.c",
+    "formal_directory": "VC/mutex",
+    "formal_case_lib": "VC/mutex/MutexCreate220_lib.v",
+    "goal_file": "VC/mutex/MutexCreate220_goal.v",
+    "proof_auto_file": "VC/mutex/MutexCreate220_proof_auto.v",
+    "proof_manual_file": "VC/mutex/MutexCreate220_proof_manual.v",
+    "goal_check_file": "VC/mutex/MutexCreate220_goal_check.v",
+    "case_name": "MutexCreate220",
+    "active_case_theory": "CRTOS_Verify.VC.mutex"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted, or alter original OS C.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check.",
+    "target_function": "_MutexCreate"
+  },
+  "formal_case_lib_policy": "create",
+  "spec_freeze": {
+    "functions": [
+      "_MutexCreate"
+    ],
+    "baseline": {
+      "extern_coq": {
+        "valid_malloc_addr": "Z -> Z -> Prop",
+        "MutexAbs": ": *",
+        "MutexStable": ": *",
+        "TaskState": ": *",
+        "TaskDescriptorAbs": ": *",
+        "option": ": * => *",
+        "map": "{A} {B} -> (A -> B) -> list A -> list B",
+        "In": "{A} -> A -> list A -> Prop",
+        "os_mutex_stable": "StableGlobalState -> MutexStable",
+        "os_mutexes": "VarGlobalState -> MutexState",
+        "mutex_manager_stable": "MutexStable -> StableIdmanager",
+        "mutex_manager": "MutexState -> VarIdmanager",
+        "mutex_context": "MutexStable -> Prop",
+        "mutex_addr": "MutexAbs -> addr",
+        "mutex_created": "Z -> Z -> MutexAbs",
+        "mutex_publish": "Z -> Z -> MutexState -> MutexState",
+        "mutex_link_node": "MutexAbs -> DL_Node MutexAbs",
+        "replace_mutexes": "MutexState -> VarGlobalState -> VarGlobalState",
+        "os_tasks": "VarGlobalState -> TaskState",
+        "task_desc_map": "TaskState -> addr -> option TaskDescriptorAbs",
+        "pure_suspend_sched_link": "(addr -> option TaskDescriptorAbs) -> addr -> addr -> Assertion",
+        "store_mutex": "(addr -> addr -> Assertion) -> addr -> MutexAbs -> Assertion",
+        "mutex_create_frame": "StableGlobalState -> VarGlobalState -> Assertion",
+        "MutexZero": "addr -> Assertion",
+        "MutexPadding": "addr -> Assertion",
+        "NodeZero": "addr -> Assertion"
+      },
+      "import_coq": {
+        "CRTOS_Verify.lib.common.AllocationAddress": "CRTOS_Verify.lib.common.AllocationAddress"
+      },
+      "specs": {
+        "x_malloc::delay_object": "delay_object Require 0 <= size && size <= UINT_MAX && emp Ensure exists allocated, __return == allocated && ((allocated == 0 && emp) || (valid_malloc_addr(allocated, size) && CharArray::undef_full(allocated, size)))",
+        "memset::<default>": "Require 0 <= n && n <= UINT_MAX && 0 <= c && c <= 127 && CharArray::undef_full(s, n) Ensure __return == s && CharArray::full(s, n, repeat_Z(c, n))",
+        "CriticalAreaLock::ordinary": "ordinary With (sg : StableGlobalState) (st1 : VarGlobalState) Require OutsideCritical(sg, st1) Ensure exists st_lock, Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) && InsideCritical(sg, st_lock) * os_inv(sg, st_lock)",
+        "IdInsertObj::<default>": "With (sm: StableIdmanager) (m: VarIdmanager) Require store_idmanager(sm, m, manager) * store_idnode_insert_ready(idnode) Ensure (__return == -1 && store_idmanager(sm, m, manager) * store_idnode_insert_ready(idnode)) || (idmanager_min_free_id(sm, m, __return) && store_idmanager(sm, idmanager_link(sm, idmanager_add(m, __return), __return, idnode), manager))",
+        "InitDoubleLinkList::<default>": "Require undef_data_at(&(linklist_head->node_prev)) * undef_data_at(&(linklist_head->node_next)) Ensure linklist_head != 0 && store_node_self_linked(linklist_head)",
+        "DoubleLinkListInsertNodeAfter::dispatch_case": "dispatch_case With {A} (storeA: addr -> A -> Assertion) (nodes: list(DL_Node A)) (a: A) (head: addr) Require dll_insert_anchor(head, nodes, linklist) && linklist_node != 0 && store_dll(storeA, head, nodes) * storeA(linklist_node, a) * occupy_dll_node(linklist_node) Ensure store_dll( storeA, head, dll_insert_after_dispatch( head, nodes, linklist, Build_DL_Node(a, linklist_node)))",
+        "CriticalAreaUnLock::stable": "stable With (sg : StableGlobalState) (st1 st2 : VarGlobalState) Require Crtos_GTrans(st1, st2) && InsideCritical(sg, st1) * os_inv(sg, st2) Ensure OutsideCritical(sg, st2)",
+        "x_free::mutex_object": "mutex_object Require MutexRaw(ptr) Ensure emp",
+        "_MutexCreate::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_mutex_create(sg), X) && OutsideCritical(sg, before) Ensure (exists after, __return == -NOMEMORY && safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)) || (exists after, 0 <= __return && __return < 128 && safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after))"
+      },
+      "lib": {
+        "declarations": {},
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T05:35:21.070617Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 3,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/mutex/MutexCreate220_goal_check.vo",
+    "base_artifact_count": 51,
+    "current_source_count": 5,
+    "elapsed_seconds": 311.455459,
+    "snapshot": "verification_runs/MutexCreate220-20261206133521/dependency_plan.json"
+  },
+  "attempts": {
+    "MutexCreate220-annotation-r1": {
+      "attempt_id": "MutexCreate220-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/MutexCreate220-20261206133521",
+      "claimed_action": "deliver:MutexCreate220-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T05:35:43.445137Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T05:35:51.198935Z",
+            "finished_at": "2026-12-06T05:39:38.065751Z",
+            "elapsed_seconds": 226.866816
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T05:39:38.065727Z",
+      "finished_at": "2026-12-06T05:39:39.534966Z"
+    },
+    "MutexCreate220-vc-checking-r1": {
+      "attempt_id": "MutexCreate220-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/MutexCreate220-vc-checking-r1",
+      "claimed_action": "deliver:MutexCreate220-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T05:45:38.069920Z",
+      "source_annotation": "MutexCreate220-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T05:54:24.259934Z",
+            "finished_at": "2026-12-06T05:58:12.416497Z",
+            "elapsed_seconds": 228.156563
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T05:58:12.416469Z",
+      "finished_at": "2026-12-06T05:58:12.462506Z"
+    },
+    "MutexCreate220-vc-proving-r1": {
+      "attempt_id": "MutexCreate220-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "running",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T05:58:12.462526Z",
+      "source_annotation": "MutexCreate220-annotation-r1",
+      "source_vc_checking": "MutexCreate220-vc-checking-r1",
+      "groups": {
+        "invariant_open": {
+          "status": "accepted",
+          "owner": "group-worker/MutexCreate220-vc-proving-r1:invariant_open",
+          "claimed_action": "deliver:MutexCreate220-vc-proving-r1:invariant_open:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T06:36:11.698564Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T06:36:35.085762Z",
+                "finished_at": "2026-12-06T06:43:53.918923Z",
+                "elapsed_seconds": 438.833161
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T06:43:53.918896Z",
+          "finished_at": "2026-12-06T06:45:12.036083Z"
+        },
+        "publish": {
+          "status": "accepted",
+          "owner": "group-worker/MutexCreate220-vc-proving-r1:publish",
+          "claimed_action": "deliver:MutexCreate220-vc-proving-r1:publish:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T06:36:11.698587Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T06:44:01.854454Z",
+                "finished_at": "2026-12-06T06:51:36.112212Z",
+                "elapsed_seconds": 454.257758
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T06:51:36.112182Z",
+          "finished_at": "2026-12-06T06:52:21.387806Z"
+        },
+        "allocation_layout": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T06:36:11.698592Z"
+        },
+        "failure_exits": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T06:36:11.698594Z"
+        }
+      }
+    }
+  },
+  "current": {
+    "annotation": "MutexCreate220-annotation-r1",
+    "vc-checking": "MutexCreate220-vc-checking-r1",
+    "vc-proving": "MutexCreate220-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/MutexCreate220-20261206133521",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": null,
+  "final_apply": null,
+  "final_check": null,
+  "created_at": "2026-12-06T05:35:21.070641Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T06:52:21.404204Z"
+}

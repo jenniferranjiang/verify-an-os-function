@@ -1,0 +1,31 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "dependency-gap",
+    "kind": "missing-dependency",
+    "vcs": [
+      {
+        "name": "proof_of_LinklistResume_which_implies_wit_2",
+        "parent": null,
+        "annotation_location": "queue-head borrowing before CONTAINER_OF, LinklistResume.c:99\u2013106"
+      },
+      {
+        "name": "proof_of_LinklistResume_which_implies_wit_11",
+        "parent": null,
+        "annotation_location": "task ID borrowing before KTaskWakeup, LinklistResume.c:119\u2013123"
+      },
+      {
+        "name": "proof_of_LinklistResume_return_wit_1_general_ic",
+        "parent": null,
+        "annotation_location": "generic wakeup step to pending-head effect at the return"
+      },
+      {
+        "name": "proof_of_LinklistResume_general_ic_entail_semaphore_head_ic",
+        "parent": null,
+        "annotation_location": "semaphore_head_ic specialization of general_ic, LinklistResume.c:83"
+      }
+    ],
+    "message": "The standalone LinklistResume_lib.v seed imports only Coq ZArith/List, so shared queue-head, registered-ID, and return-refinement helpers cannot name the existing CRTOS state, invariant, and field-storage relations in the case-library environment. The needed model imports are presently in generated goal/manual files only.",
+    "repair_boundary": "Annotation-side case-library seed imports and notation scopes only. Retain existing seed declarations, C execution, frozen specs and shared model."
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "run": {
+    "status": "completed",
+    "phase": "done",
+    "created_at": "2026-12-06T15:41:52.856437Z",
+    "finished_at": "2026-12-06T16:22:45.091882Z",
+    "elapsed_seconds": 2452.235445
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 2,
+      "elapsed_seconds": 2.280901
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 1,
+      "elapsed_seconds": 0.124389
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 1.077984
+    },
+    {
+      "phase": "vc-proving",
+      "command": "dune-build",
+      "calls": 1,
+      "elapsed_seconds": 3.016584
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 1,
+      "elapsed_seconds": 0.068252
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-verify",
+      "calls": 1,
+      "elapsed_seconds": 26.635368
+    },
+    {
+      "phase": "final-check",
+      "command": "final-apply",
+      "calls": 1,
+      "elapsed_seconds": 24.630624
+    },
+    {
+      "phase": "done",
+      "command": "final-check",
+      "calls": 1,
+      "elapsed_seconds": 26.72407
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "KSemaphoreDelete-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T15:42:38.652565Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T15:42:58.707311Z",
+          "elapsed_seconds": 2.280901
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T15:43:26.581327Z",
+          "finished_at": "2026-12-06T15:43:27.668394Z",
+          "elapsed_seconds": 1.077984
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T15:42:00.603478Z",
+          "finished_at": "2026-12-06T15:43:26.594003Z",
+          "elapsed_seconds": 85.990525
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T15:42:52.435659Z",
+          "finished_at": "2026-12-06T15:42:52.567504Z",
+          "elapsed_seconds": 0.124389
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "KSemaphoreDelete-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T15:45:16.660169Z",
+          "finished_at": "2026-12-06T15:45:16.738918Z",
+          "elapsed_seconds": 0.068252
+        },
+        {
+          "name": "vc-proving-verify",
+          "started_at": "2026-12-06T16:20:01.853830Z",
+          "finished_at": "2026-12-06T16:20:27.266140Z",
+          "elapsed_seconds": 26.635368
+        }
+      ]
+    }
+  ]
+}

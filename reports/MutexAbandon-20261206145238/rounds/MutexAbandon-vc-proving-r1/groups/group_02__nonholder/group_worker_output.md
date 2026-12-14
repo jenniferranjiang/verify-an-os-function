@@ -1,0 +1,5 @@
+# Nonholder delivery
+
+Both assigned parent VCs and all three assigned split VCs passed Rocq. The proof recovers the descriptor registration from the checked entry, borrows its exstatus slot, and reconstructs the task map and all dependent OS resources after updating only exstatus. The nonholder transition returns `-KERROR` and skips the scheduling branch. All changes are within the assigned manual spans.
+
+The QCP tool log records 11 development checks totaling 463.65 seconds, including unsuccessful proof iterations. The exact group check passed with exit 0 in 82.73 seconds. The observed first-check-to-exact-finish wall time was 758.13 seconds. It omits the initial reading and proof drafting before the first check and includes the checks. The observed tool progress reported Rocq compilation and no lock or dependency rebuild heartbeat. The logs do not separately meter short dependency refreshes or the pure reasoning/editing time. The finalization performed by main is outside these figures.

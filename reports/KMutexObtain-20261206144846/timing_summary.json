@@ -1,0 +1,158 @@
+{
+  "run": {
+    "status": "completed",
+    "phase": "done",
+    "created_at": "2026-12-06T06:48:46.188314Z",
+    "finished_at": "2026-12-06T12:41:20.852909Z",
+    "elapsed_seconds": 21154.664595
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 1,
+      "elapsed_seconds": 0.011104
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 1,
+      "elapsed_seconds": 0.28146
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 0.367033
+    },
+    {
+      "phase": "vc-checking",
+      "command": "dune-build",
+      "calls": 1,
+      "elapsed_seconds": 2.597689
+    },
+    {
+      "phase": "vc-checking",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 0.060845
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 1,
+      "elapsed_seconds": 0.080782
+    },
+    {
+      "phase": "vc-proving",
+      "command": "finalize-delivery",
+      "calls": 3,
+      "elapsed_seconds": 125.447539
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-verify",
+      "calls": 1,
+      "elapsed_seconds": 49.525452
+    },
+    {
+      "phase": "final-check",
+      "command": "final-apply",
+      "calls": 1,
+      "elapsed_seconds": 53.371677
+    },
+    {
+      "phase": "done",
+      "command": "final-check",
+      "calls": 1,
+      "elapsed_seconds": 93.949213
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "KMutexObtain-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T10:10:15.759822Z",
+          "finished_at": "2026-12-06T10:10:15.774870Z",
+          "elapsed_seconds": 0.011104
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:11:00.050267Z",
+          "finished_at": "2026-12-06T10:11:00.423078Z",
+          "elapsed_seconds": 0.367033
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:08:20.557179Z",
+          "finished_at": "2026-12-06T10:11:00.061601Z",
+          "elapsed_seconds": 159.504422
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T10:10:21.545896Z",
+          "finished_at": "2026-12-06T10:10:21.832271Z",
+          "elapsed_seconds": 0.28146
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "KMutexObtain-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T10:29:03.816526Z",
+          "finished_at": "2026-12-06T10:29:03.882881Z",
+          "elapsed_seconds": 0.060845
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T10:26:43.328912Z",
+          "finished_at": "2026-12-06T10:29:03.828457Z",
+          "elapsed_seconds": 140.499545
+        }
+      ]
+    },
+    {
+      "attempt_id": "KMutexObtain-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T12:32:53.386289Z",
+          "calls": 3,
+          "finished_at": "2026-12-06T12:36:39.352557Z",
+          "elapsed_seconds": 125.447539
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T12:29:48.694654Z",
+          "calls": 3,
+          "finished_at": "2026-12-06T12:36:02.056966Z",
+          "elapsed_seconds": 604.437826
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T10:29:04.058716Z",
+          "finished_at": "2026-12-06T10:29:04.145134Z",
+          "elapsed_seconds": 0.080782
+        },
+        {
+          "name": "vc-proving-verify",
+          "started_at": "2026-12-06T12:37:05.406231Z",
+          "finished_at": "2026-12-06T12:37:54.412928Z",
+          "elapsed_seconds": 49.525452
+        }
+      ]
+    }
+  ]
+}

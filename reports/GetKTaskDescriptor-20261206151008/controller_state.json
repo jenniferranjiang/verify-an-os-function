@@ -1,0 +1,214 @@
+{
+  "schema_version": 4,
+  "generation": 20,
+  "run_id": "GetKTaskDescriptor-20261206151008",
+  "case": "GetKTaskDescriptor",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/GetKTaskDescriptor-20261206151008",
+  "report_root": "/home/xinra/crtos-verify/reports/GetKTaskDescriptor-20261206151008",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/task/GetKTaskDescriptor.c",
+    "formal_directory": "VC/task",
+    "formal_case_lib": "VC/task/GetKTaskDescriptor_lib.v",
+    "goal_file": "VC/task/GetKTaskDescriptor_goal.v",
+    "proof_auto_file": "VC/task/GetKTaskDescriptor_proof_auto.v",
+    "proof_manual_file": "VC/task/GetKTaskDescriptor_proof_manual.v",
+    "goal_check_file": "VC/task/GetKTaskDescriptor_goal_check.v",
+    "case_name": "GetKTaskDescriptor",
+    "active_case_theory": "CRTOS_Verify.VC.task"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted to manual proofs or helper lemmas, or alter original OS C. The user explicitly clarified that native QCP-generated proof_auto files may retain Admitted: preserve them, check generation freshness and compilation, and do not treat those entries as blockers or move them into manual groups. Manual proofs and new helpers must still be complete. This acceptance policy is not a claim of an axiom-free dependency closure.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nUse the existing canonical mutex stems without a version suffix (`MutexCreate`, `KMutexCreate`, `MutexDelete`, `KMutexDelete`, `MutexObtain`, `KMutexObtain`, `MutexAbandon`, `KMutexAbandon`, `KMutexReleaseAllByHolder`, `LinklistResumeAll`). Let controller regeneration replace the old generated files under those names. Earlier `220` runs are proof-reuse inputs. Recheck reused proofs against the regenerated statements. Case libraries contain only case-specific definitions and lemmas. Reuse shared definitions from `lib/` and use the absent policy when the case needs no library.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check."
+  },
+  "formal_case_lib_policy": "absent",
+  "spec_freeze": {
+    "functions": [
+      "GetKTaskDescriptor"
+    ],
+    "baseline": {
+      "extern_coq": {
+        "VarAssignAbs": ": *",
+        "wand": "Assertion -> Assertion -> Assertion"
+      },
+      "import_coq": {},
+      "specs": {
+        "CriticalAreaLock::generic": "generic With (sg : StableGlobalState) (before : VarGlobalState) Require OutsideCritical(sg, before) Ensure exists current, Crtos_RTrans(before, current) && InsideCritical(sg, current) * os_inv(sg, current)",
+        "CriticalAreaUnLock::generic": "generic With (sg : StableGlobalState) (before after : VarGlobalState) Require Crtos_GTrans(before, after) && InsideCritical(sg, before) * os_inv(sg, after) Ensure OutsideCritical(sg, after)",
+        "GetKTaskDescriptor::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_get_ktask_descriptor, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)"
+      },
+      "lib": {}
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T07:10:08.960251Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 2,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/task/GetKTaskDescriptor_goal_check.vo",
+    "base_artifact_count": 43,
+    "current_source_count": 4,
+    "elapsed_seconds": 9.469123,
+    "snapshot": "verification_runs/GetKTaskDescriptor-20261206151008/dependency_plan.json"
+  },
+  "attempts": {
+    "GetKTaskDescriptor-annotation-r1": {
+      "attempt_id": "GetKTaskDescriptor-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/GetKTaskDescriptor-20261206151008",
+      "claimed_action": "deliver:GetKTaskDescriptor-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T07:10:09.571491Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T07:10:10.382866Z",
+            "finished_at": "2026-12-06T07:11:35.339811Z",
+            "elapsed_seconds": 84.956945
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T07:11:35.339771Z",
+      "finished_at": "2026-12-06T07:11:40.164681Z"
+    },
+    "GetKTaskDescriptor-vc-checking-r1": {
+      "attempt_id": "GetKTaskDescriptor-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/GetKTaskDescriptor-vc-checking-r1",
+      "claimed_action": "deliver:GetKTaskDescriptor-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T07:11:54.878424Z",
+      "source_annotation": "GetKTaskDescriptor-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T07:11:55.451972Z",
+            "finished_at": "2026-12-06T07:13:06.668162Z",
+            "elapsed_seconds": 71.21619
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T07:13:06.668123Z",
+      "finished_at": "2026-12-06T07:13:06.724461Z"
+    },
+    "GetKTaskDescriptor-vc-proving-r1": {
+      "attempt_id": "GetKTaskDescriptor-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T07:13:06.724506Z",
+      "source_annotation": "GetKTaskDescriptor-annotation-r1",
+      "source_vc_checking": "GetKTaskDescriptor-vc-checking-r1",
+      "groups": {
+        "read_result": {
+          "status": "accepted",
+          "owner": "group-worker/GetKTaskDescriptor-vc-proving-r1:read_result",
+          "claimed_action": "deliver:GetKTaskDescriptor-vc-proving-r1:read_result:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:13:07.329496Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T07:13:07.865104Z",
+                "finished_at": "2026-12-06T07:14:44.860732Z",
+                "elapsed_seconds": 96.995628
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T07:14:44.860700Z",
+          "finished_at": "2026-12-06T07:15:17.800601Z"
+        },
+        "running_slot": {
+          "status": "accepted",
+          "owner": "group-worker/GetKTaskDescriptor-vc-proving-r1:running_slot",
+          "claimed_action": "deliver:GetKTaskDescriptor-vc-proving-r1:running_slot:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T07:13:07.329528Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T07:14:46.085974Z",
+                "finished_at": "2026-12-06T07:16:26.287809Z",
+                "elapsed_seconds": 100.201835
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T07:16:26.287759Z",
+          "finished_at": "2026-12-06T07:17:09.023664Z"
+        }
+      },
+      "finished_at": "2026-12-06T07:18:33.851545Z"
+    }
+  },
+  "current": {
+    "annotation": "GetKTaskDescriptor-annotation-r1",
+    "vc-checking": "GetKTaskDescriptor-vc-checking-r1",
+    "vc-proving": "GetKTaskDescriptor-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/GetKTaskDescriptor-20261206151008",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "GetKTaskDescriptor-vc-proving-r1"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T07:20:35.711726Z",
+    "files": [
+      "VC/task/GetKTaskDescriptor_proof_manual.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T07:21:49.874030Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T07:10:08.960286Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T07:21:49.897618Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T07:21:49.874003Z"
+}

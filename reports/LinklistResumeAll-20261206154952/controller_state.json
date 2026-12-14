@@ -1,0 +1,529 @@
+{
+  "schema_version": 4,
+  "generation": 57,
+  "run_id": "LinklistResumeAll-20261206154952",
+  "case": "LinklistResumeAll",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/LinklistResumeAll-20261206154952",
+  "report_root": "/home/xinra/crtos-verify/reports/LinklistResumeAll-20261206154952",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/mutex/LinklistResumeAll.c",
+    "formal_directory": "VC/mutex",
+    "formal_case_lib": "VC/mutex/LinklistResumeAll_lib.v",
+    "goal_file": "VC/mutex/LinklistResumeAll_goal.v",
+    "proof_auto_file": "VC/mutex/LinklistResumeAll_proof_auto.v",
+    "proof_manual_file": "VC/mutex/LinklistResumeAll_proof_manual.v",
+    "goal_check_file": "VC/mutex/LinklistResumeAll_goal_check.v",
+    "case_name": "LinklistResumeAll",
+    "active_case_theory": "CRTOS_Verify.VC.mutex"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted to manual proofs or helper lemmas, or alter original OS C. The user explicitly clarified that native QCP-generated proof_auto files may retain Admitted: preserve them, check generation freshness and compilation, and do not treat those entries as blockers or move them into manual groups. Manual proofs and new helpers must still be complete. This acceptance policy is not a claim of an axiom-free dependency closure.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nUse the existing canonical mutex stems without a version suffix (`MutexCreate`, `KMutexCreate`, `MutexDelete`, `KMutexDelete`, `MutexObtain`, `KMutexObtain`, `MutexAbandon`, `KMutexAbandon`, `KMutexReleaseAllByHolder`, `LinklistResumeAll`). Let controller regeneration replace the old generated files under those names. Earlier `220` runs are proof-reuse inputs. Recheck reused proofs against the regenerated statements. Case libraries contain only case-specific definitions and lemmas. Reuse shared definitions from `lib/` and use the absent policy when the case needs no library.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check.\n\nThe final report requested by the user must list every function that passed final-check and its proof time. Preserve `timing_summary.json`, group `tool_calls.jsonl` and owner notes. Record recognisable intervals for proof reasoning/editing and its Rocq checks, separately from annotation, VC generation/review, build lock/dependency waits, controller repair, publication and final-check replay. Deduplicate group tool calls already included in owner time. Report cumulative work and real elapsed time separately for parallel groups. Mark any legacy intervals whose contents cannot be recovered as estimates or mixed time."
+  },
+  "formal_case_lib_policy": "create",
+  "spec_freeze": {
+    "functions": [
+      "LinklistResumeAll"
+    ],
+    "baseline": {
+      "extern_coq": {},
+      "import_coq": {},
+      "specs": {
+        "CriticalAreaLock::ordinary": "ordinary With (sg : StableGlobalState) (before : VarGlobalState) Require OutsideCritical(sg, before) Ensure exists current, Crtos_RTrans(before, current) && current_task_running(current) && InsideCritical(sg, current) * os_inv(sg, current)",
+        "CriticalAreaUnLock::ordinary": "ordinary With (sg : StableGlobalState) (before after : VarGlobalState) Require Crtos_GTrans(before, after) && InsideCritical(sg, before) * os_inv(sg, after) Ensure OutsideCritical(sg, after)",
+        "CONTAINER_OF_TASK_SCHED::<default>": "With (p : addr) Require addr_aligned(p, ALIGN_SIZE) && sched_link_ptr == sched_link_of(p) && emp Ensure __return == p && addr_aligned(__return, ALIGN_SIZE) && sched_link_ptr == &(__return->task_dync_sched_member.sched_link)",
+        "KTaskWakeup::wakeup_by_id_ic": "wakeup_by_id_ic With (sg : StableGlobalState) (before : VarGlobalState) Require id < 65536 && os_inv(sg, before) Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState), task != 0 && get_task_with_idnode_success(sg, before, id, task) && before.os_tasks.task_desc_map(task) == Some(desc) && ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before) || (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK && ktask_wakeup_step(task, desc, before, after))) && os_inv(sg, after)",
+        "KTaskWakeup::registered_suspended_ic": "registered_suspended_ic <= wakeup_by_id_ic With (sg : StableGlobalState) (before : VarGlobalState) (task : Z) (desc : TaskDescriptorAbs) Require id < 65536 && get_task_with_idnode_success(sg, before, id, task) && before.os_tasks.task_desc_map(task) == Some(desc) && desc.tdSchedMember.tsmStat == TSK_SUSPEND && os_inv(sg, before) Ensure __return == KOK && exists after, ktask_wakeup_step(task, desc, before, after) && os_inv(sg, after)",
+        "LinklistResumeAll::published_waiters_oc": "published_waiters_oc With (sg : StableGlobalState) (before : VarGlobalState) (queue : ResumeAllQueue) X Require list != NULL_PTR && list == resume_all_queue_head(queue) && safeExec(LastSeen(before), abs_resume_all_queue(sg, queue), X) && OutsideCritical(sg, before) Ensure __return == KOK && exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)",
+        "LinklistResumeAll::null_oc": "null_oc Require list == NULL_PTR && emp Ensure __return == -INVALID && emp",
+        "LinklistResumeAll::mutex_waiters_oc": "mutex_waiters_oc <= published_waiters_oc With (sg : StableGlobalState) (before : VarGlobalState) (p : addr) X Require list != NULL_PTR && list == mutex_pending_head(p) && safeExec(LastSeen(before), abs_linklist_resume_all(sg, p), X) && OutsideCritical(sg, before) Ensure __return == KOK && exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)"
+      },
+      "lib": {
+        "declarations": {},
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T07:49:52.131469Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 3,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/mutex/LinklistResumeAll_goal_check.vo",
+    "base_artifact_count": 57,
+    "current_source_count": 5,
+    "elapsed_seconds": 3.195043,
+    "snapshot": "verification_runs/LinklistResumeAll-20261206154952/dependency_plan.json"
+  },
+  "attempts": {
+    "LinklistResumeAll-annotation-r1": {
+      "attempt_id": "LinklistResumeAll-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/LinklistResumeAll-20261206154952",
+      "claimed_action": "deliver:LinklistResumeAll-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T07:49:52.427599Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T07:49:52.798558Z",
+            "finished_at": "2026-12-06T08:02:28.025650Z",
+            "elapsed_seconds": 755.227092
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T08:02:28.025625Z",
+      "finished_at": "2026-12-06T08:02:36.591000Z"
+    },
+    "LinklistResumeAll-vc-checking-r1": {
+      "attempt_id": "LinklistResumeAll-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "blocked",
+      "owner": "vc-checking/LinklistResumeAll-vc-checking-r1",
+      "claimed_action": "deliver:LinklistResumeAll-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T08:02:48.598148Z",
+      "source_annotation": "LinklistResumeAll-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T08:02:56.851954Z",
+            "finished_at": "2026-12-06T08:05:12.228965Z",
+            "elapsed_seconds": 135.377011
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T08:05:12.228933Z",
+      "blocker": {
+        "failure_class": "annotation-gap",
+        "kind": "missing-pure-premise",
+        "vcs": [
+          {
+            "name": "proof_of_LinklistResumeAll_which_implies_wit_13",
+            "parent": null,
+            "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:184: ID-slot borrowing which-implies after restoring exstatus, mutex_waiters_oc"
+          },
+          {
+            "name": "proof_of_LinklistResumeAll_which_implies_wit_14",
+            "parent": null,
+            "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:184: ID-slot borrowing which-implies after restoring exstatus, published_waiters_oc"
+          }
+        ],
+        "message": "The descriptor lookup and updated os_inv permit a ready task with exstatus already equal to -KERROR, for which mutex_delete_set_exstatus is the identity. Both alternatives require TSK_SUSPEND for the updated descriptor regardless of the existential ID, contradicting this counterexample. The actual queue-head witness already establishes the missing suspended status.",
+        "repair_boundary": "Carry desc.tdSchedMember.tsmStat == TSK_SUSPEND into the antecedent of the annotated ID-slot-borrow entailment for both scoped specifications. Preserve the frozen specs and C executable statements."
+      },
+      "finished_at": "2026-12-06T08:05:12.262035Z"
+    },
+    "LinklistResumeAll-annotation-r2": {
+      "attempt_id": "LinklistResumeAll-annotation-r2",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/LinklistResumeAll-20261206154952",
+      "claimed_action": "deliver:LinklistResumeAll-annotation-r2:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T08:05:12.600169Z",
+      "feedback_sources": [
+        {
+          "phase": "vc-checking",
+          "attempt_id": "LinklistResumeAll-vc-checking-r1",
+          "evidence": [
+            "/home/xinra/crtos-verify/reports/LinklistResumeAll-20261206154952/rounds/LinklistResumeAll-vc-checking-r1/agent_report.json",
+            "/home/xinra/crtos-verify/reports/LinklistResumeAll-20261206154952/rounds/LinklistResumeAll-vc-checking-r1/agent_output.md"
+          ]
+        }
+      ],
+      "reason": "vc-checking-annotation-gap",
+      "failed_vcs": [
+        {
+          "source_attempt": "LinklistResumeAll-vc-checking-r1",
+          "manual": "/home/xinra/crtos-verify/verification_runs/LinklistResumeAll-20261206154952/annotation_history/annotation-attempt1/after/VC/mutex/LinklistResumeAll_proof_manual.v",
+          "message": "The descriptor lookup and updated os_inv permit a ready task with exstatus already equal to -KERROR, for which mutex_delete_set_exstatus is the identity. Both alternatives require TSK_SUSPEND for the updated descriptor regardless of the existential ID, contradicting this counterexample. The actual queue-head witness already establishes the missing suspended status.",
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_13",
+          "parent": null,
+          "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:184: ID-slot borrowing which-implies after restoring exstatus, mutex_waiters_oc"
+        },
+        {
+          "source_attempt": "LinklistResumeAll-vc-checking-r1",
+          "manual": "/home/xinra/crtos-verify/verification_runs/LinklistResumeAll-20261206154952/annotation_history/annotation-attempt1/after/VC/mutex/LinklistResumeAll_proof_manual.v",
+          "message": "The descriptor lookup and updated os_inv permit a ready task with exstatus already equal to -KERROR, for which mutex_delete_set_exstatus is the identity. Both alternatives require TSK_SUSPEND for the updated descriptor regardless of the existential ID, contradicting this counterexample. The actual queue-head witness already establishes the missing suspended status.",
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_14",
+          "parent": null,
+          "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:184: ID-slot borrowing which-implies after restoring exstatus, published_waiters_oc"
+        }
+      ],
+      "retry_reason": "vc-checking-annotation-gap",
+      "retry_previous_attempt": "LinklistResumeAll-vc-checking-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T08:05:13.000208Z",
+            "finished_at": "2026-12-06T08:07:01.271974Z",
+            "elapsed_seconds": 108.271766
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T08:07:01.271932Z",
+      "finished_at": "2026-12-06T08:07:11.859847Z"
+    },
+    "LinklistResumeAll-vc-checking-r2": {
+      "attempt_id": "LinklistResumeAll-vc-checking-r2",
+      "phase": "vc-checking",
+      "status": "blocked",
+      "owner": "vc-checking/LinklistResumeAll-vc-checking-r2",
+      "claimed_action": "deliver:LinklistResumeAll-vc-checking-r2:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T08:08:24.527412Z",
+      "source_annotation": "LinklistResumeAll-annotation-r2",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T08:22:55.583431Z",
+            "finished_at": "2026-12-06T08:24:32.506746Z",
+            "elapsed_seconds": 96.923315
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T08:24:32.506697Z",
+      "blocker": {
+        "failure_class": "annotation-gap",
+        "kind": "missing-premise",
+        "vcs": [
+          {
+            "name": "proof_of_LinklistResumeAll_which_implies_wit_5",
+            "parent": null,
+            "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:157, return the borrowed next-pointer cell after reading list->node_next in the published and mutex scopes"
+          },
+          {
+            "name": "proof_of_LinklistResumeAll_which_implies_wit_6",
+            "parent": null,
+            "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:157, return the borrowed next-pointer cell after reading list->node_next in the published and mutex scopes"
+          }
+        ],
+        "message": "Both alternatives of both parent VCs omit the equality between list_2 and resume_all_queue_head(selected). The owned store_ptr is at list_2.node_next, but the antecedent of mutex_resume_next_restore is store_ptr at resume_all_queue_head(selected).node_next. Choose two distinct valid aligned disjoint slot addresses and next = 0. The left partition owns the actual pointer cell and the right partition owns the expected pointer cell. On the right partition the wand holds vacuously since every heap satisfying its antecedent overlaps the expected cell already in that partition. Choose sg.os_recycler_slot disjoint from both cells, so their union cannot supply the mandatory Int cell in os_inv. This refutes each alternative, not merely its spatial split.",
+        "repair_boundary": "C body annotation only: retain list == resume_all_queue_head(selected) in the next-slot restoration which-implies antecedent for both scopes, or use list consistently as the wand's address argument."
+      },
+      "finished_at": "2026-12-06T08:24:32.549238Z"
+    },
+    "LinklistResumeAll-annotation-r3": {
+      "attempt_id": "LinklistResumeAll-annotation-r3",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/LinklistResumeAll-20261206154952",
+      "claimed_action": "deliver:LinklistResumeAll-annotation-r3:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T08:24:33.055453Z",
+      "feedback_sources": [
+        {
+          "phase": "vc-checking",
+          "attempt_id": "LinklistResumeAll-vc-checking-r2",
+          "evidence": [
+            "/home/xinra/crtos-verify/reports/LinklistResumeAll-20261206154952/rounds/LinklistResumeAll-vc-checking-r2/agent_report.json",
+            "/home/xinra/crtos-verify/reports/LinklistResumeAll-20261206154952/rounds/LinklistResumeAll-vc-checking-r2/agent_output.md"
+          ]
+        }
+      ],
+      "reason": "vc-checking-annotation-gap",
+      "failed_vcs": [
+        {
+          "source_attempt": "LinklistResumeAll-vc-checking-r2",
+          "manual": "/home/xinra/crtos-verify/verification_runs/LinklistResumeAll-20261206154952/annotation_history/annotation-attempt2/after/VC/mutex/LinklistResumeAll_proof_manual.v",
+          "message": "Both alternatives of both parent VCs omit the equality between list_2 and resume_all_queue_head(selected). The owned store_ptr is at list_2.node_next, but the antecedent of mutex_resume_next_restore is store_ptr at resume_all_queue_head(selected).node_next. Choose two distinct valid aligned disjoint slot addresses and next = 0. The left partition owns the actual pointer cell and the right partition owns the expected pointer cell. On the right partition the wand holds vacuously since every heap satisfying its antecedent overlaps the expected cell already in that partition. Choose sg.os_recycler_slot disjoint from both cells, so their union cannot supply the mandatory Int cell in os_inv. This refutes each alternative, not merely its spatial split.",
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_5",
+          "parent": null,
+          "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:157, return the borrowed next-pointer cell after reading list->node_next in the published and mutex scopes"
+        },
+        {
+          "source_attempt": "LinklistResumeAll-vc-checking-r2",
+          "manual": "/home/xinra/crtos-verify/verification_runs/LinklistResumeAll-20261206154952/annotation_history/annotation-attempt2/after/VC/mutex/LinklistResumeAll_proof_manual.v",
+          "message": "Both alternatives of both parent VCs omit the equality between list_2 and resume_all_queue_head(selected). The owned store_ptr is at list_2.node_next, but the antecedent of mutex_resume_next_restore is store_ptr at resume_all_queue_head(selected).node_next. Choose two distinct valid aligned disjoint slot addresses and next = 0. The left partition owns the actual pointer cell and the right partition owns the expected pointer cell. On the right partition the wand holds vacuously since every heap satisfying its antecedent overlaps the expected cell already in that partition. Choose sg.os_recycler_slot disjoint from both cells, so their union cannot supply the mandatory Int cell in os_inv. This refutes each alternative, not merely its spatial split.",
+          "name": "proof_of_LinklistResumeAll_which_implies_wit_6",
+          "parent": null,
+          "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:157, return the borrowed next-pointer cell after reading list->node_next in the published and mutex scopes"
+        }
+      ],
+      "retry_reason": "vc-checking-annotation-gap",
+      "retry_previous_attempt": "LinklistResumeAll-vc-checking-r2",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T08:24:33.634951Z",
+            "finished_at": "2026-12-06T08:26:25.437416Z",
+            "elapsed_seconds": 111.802465
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T08:26:25.437384Z",
+      "finished_at": "2026-12-06T08:26:34.051522Z"
+    },
+    "LinklistResumeAll-vc-checking-r3": {
+      "attempt_id": "LinklistResumeAll-vc-checking-r3",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/LinklistResumeAll-vc-checking-r3",
+      "claimed_action": "deliver:LinklistResumeAll-vc-checking-r3:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T08:27:40.772067Z",
+      "source_annotation": "LinklistResumeAll-annotation-r3",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T08:34:47.551850Z",
+            "finished_at": "2026-12-06T08:38:31.658643Z",
+            "elapsed_seconds": 224.106793
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T08:38:31.658619Z",
+      "finished_at": "2026-12-06T08:38:31.706337Z"
+    },
+    "LinklistResumeAll-vc-proving-r1": {
+      "attempt_id": "LinklistResumeAll-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T08:38:31.706357Z",
+      "source_annotation": "LinklistResumeAll-annotation-r3",
+      "source_vc_checking": "LinklistResumeAll-vc-checking-r3",
+      "groups": {
+        "next_restore": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:next_restore",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:next_restore:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081069Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T08:38:42.538876Z",
+                "finished_at": "2026-12-06T08:41:01.131914Z",
+                "elapsed_seconds": 138.593038
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T08:41:01.131870Z",
+          "finished_at": "2026-12-06T08:41:23.614545Z"
+        },
+        "specs_and_constants": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:specs_and_constants",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:specs_and_constants:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081084Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T08:41:50.466154Z",
+                "finished_at": "2026-12-06T08:51:06.017745Z",
+                "elapsed_seconds": 555.551591
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T08:51:06.017722Z",
+          "finished_at": "2026-12-06T08:51:40.883246Z"
+        },
+        "batch_entry": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:batch_entry",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:batch_entry:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081087Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T08:51:07.232363Z",
+                "finished_at": "2026-12-06T09:12:52.804934Z",
+                "elapsed_seconds": 1305.572571
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:12:52.804905Z",
+          "finished_at": "2026-12-06T09:13:29.765765Z"
+        },
+        "loop_entry": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:loop_entry",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:loop_entry:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081089Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:12:54.065607Z",
+                "finished_at": "2026-12-06T09:15:14.959836Z",
+                "elapsed_seconds": 140.894229
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:15:14.959811Z",
+          "finished_at": "2026-12-06T09:15:44.533027Z"
+        },
+        "next_read": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:next_read",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:next_read:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081090Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:15:15.867008Z",
+                "finished_at": "2026-12-06T09:28:52.895103Z",
+                "elapsed_seconds": 817.028095
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:28:52.895070Z",
+          "finished_at": "2026-12-06T09:29:57.410010Z"
+        },
+        "exstatus": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:exstatus",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:exstatus:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081092Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:28:54.156948Z",
+                "finished_at": "2026-12-06T09:34:57.336760Z",
+                "elapsed_seconds": 363.179812
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:34:57.336731Z",
+          "finished_at": "2026-12-06T09:36:00.479245Z"
+        },
+        "registered_id": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:registered_id",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:registered_id:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081094Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:34:58.603120Z",
+                "finished_at": "2026-12-06T09:42:04.536022Z",
+                "elapsed_seconds": 425.932902
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:42:04.535989Z",
+          "finished_at": "2026-12-06T09:42:55.074492Z"
+        },
+        "wakeup_step": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:wakeup_step",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:wakeup_step:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081095Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:42:05.857466Z",
+                "finished_at": "2026-12-06T09:50:55.717814Z",
+                "elapsed_seconds": 529.860348
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:50:55.717749Z",
+          "finished_at": "2026-12-06T09:51:38.710847Z"
+        },
+        "batch_exit": {
+          "status": "accepted",
+          "owner": "group-worker/LinklistResumeAll-vc-proving-r1:batch_exit",
+          "claimed_action": "deliver:LinklistResumeAll-vc-proving-r1:batch_exit:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T08:38:32.081097Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T09:50:57.353724Z",
+                "finished_at": "2026-12-06T09:55:44.964592Z",
+                "elapsed_seconds": 287.610868
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T09:55:44.964539Z",
+          "finished_at": "2026-12-06T09:56:24.164089Z"
+        }
+      },
+      "finished_at": "2026-12-06T09:59:19.327437Z"
+    }
+  },
+  "current": {
+    "annotation": "LinklistResumeAll-annotation-r3",
+    "vc-checking": "LinklistResumeAll-vc-checking-r3",
+    "vc-proving": "LinklistResumeAll-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/LinklistResumeAll-20261206154952",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "LinklistResumeAll-vc-proving-r1"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T10:01:53.290627Z",
+    "files": [
+      "VC/mutex/LinklistResumeAll_proof_manual.v",
+      "VC/mutex/LinklistResumeAll_lib.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T10:04:43.355756Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T07:49:52.131501Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T10:04:43.377568Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file",
+      "formal_case_lib"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T10:04:43.355729Z"
+}

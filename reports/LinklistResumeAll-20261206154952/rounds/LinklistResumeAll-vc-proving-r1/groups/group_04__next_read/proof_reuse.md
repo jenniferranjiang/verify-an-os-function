@@ -1,0 +1,1 @@
+从当前仓库的旧 semaphore 批量唤醒库 `VC/semaphore/LinklistResumeAll_lib.v` 复用了 DLL 物理地址排他、节点指针 NoDup 及借出 payload 的通用证明，已用当前组后缀重命名并重新编译。三类 IPC 对象的 payload 内等待链借用、借出 `node_next` 的 selector 以及恢复当前 `os_inv` 的组合是本组证明。没有导入旧 case 库或其他证明组的产物。

@@ -53,14 +53,14 @@ CRTOS 源码可由上游仓库 `https://www.gitlink.org.cn/chos/crtos` 跟踪，
 
 ### 3.1 函数体、canonical 文件与公共 header
 
-- 默认 canonical 位置为 `annotated_C/src/kernel/<module>/`（跨模块公共 kernel helper 放 `src/kernel/common/`），公共 header 放 `annotated_C/src/headers/`，配置 include 放 `src/include/`。每个函数的权威 body 位置须明确，已有多函数文件不以单函数切片覆盖。
+- 默认 canonical 位置为 `annotated_C/src/kernel/<module>/`（跨模块公共 kernel helper 放 `src/kernel/common/`），公共 header 放 `annotated_C/src/headers/`，配置 include 放 `src/include/`。每个函数的权威 body 位置须明确，已有多函数文件不以单函数切片覆盖；同源密切相关的小函数群（如状态读写/判断组）优先保留在同一 `.c` 文件中，不必机械拆成大量极小单函数文件。
 - 仅供模块 predicate 分析的函数直接读源码，不另存函数体。已有 canonical 文件不因本轮未选中而删除；`gen`/`dep` 等工具生成的临时目录不自动成为权威输入；不自行新增 `scenarios` 替代已有组织方式。
-- 类型、宏、公共声明、Coq imports 和 `Extern Coq` 词汇集中在已有模块 header（缺失再创建），不按函数机械拆小 header，也不把完整 `With/Require/Ensure` 集中到模块级 `*_specs.h`。
-- 同步 include 路径，检查受影响 C 的声明、ABI 和注解词汇，不改变字段布局迁就工具；外部参考工程只读不写回。
+- 类型、宏、公共声明、Coq imports 和 `Extern Coq` 词汇集中在已有模块 header（缺失再创建），不按函数机械拆小 header。对于被多处复用的稳定函数或小模块，允许通过独立 spec header（如 `ktask_set_status.h`、`ktask_unset_delay.h`）作为 canonical spec 单一真源，由 canonical `.c` 用 `/*@ spec_name */` 绑定实现、caller 直接 `#include`，避免长调用链中反复手抄造成漂移；但不要把整模块所有无关函数的完整 spec 堆进一个庞大的 `*_specs.h`。
+- 同步 include 路径，检查受影响 C 的声明、ABI 和注解词汇，清理未使用的 `Extern Coq` 符号，不改变字段布局迁就工具；外部参考工程只读不写回。
 
 ### 3.2 已有 spec 的导入与语义保持
 
-- 导入 callee `g` 的已有 spec 时，只提取所需声明、完整 `With/Require/Ensure` 与依赖，写在 caller `f.c` 的定义之前，记录来源与 revision。不复制 `g` 的 body、不新建重复 `g.c`，也不为汇集导入 spec 另建文件；来源为多函数文件时仍只提取所需 contract。
+- 导入 callee `g` 的已有 spec 时，若 `g` 已有独立的 canonical spec header 且依赖轻量，caller 优先直接 `#include` 以保持单一真源；否则只提取所需声明、完整 `With/Require/Ensure` 与依赖，写在 caller `f.c` 的定义之前，记录来源与 revision。不复制 `g` 的 body、不新建重复 `g.c`，也不为汇集无关导入 spec 另建汇总文件；来源为多函数文件且不适合整头引入时仍只提取所需 contract。
 - 已有 canonical 文件直接原位增补；除用户明确指定的函数体证明目标外，只有本轮确实新写且无法从既有契约推导的函数体契约才新增包含真实 body 的 canonical 文件（单函数默认 `f.c`，多函数文件沿用），不能因刚写入全局目录就追认为复用边界。等价适配和可推导特化不触发复制 body。
 - 本轮实现目标须有明确 canonical 位置、唯一完整 active 定义和 canonical spec。caller 中所选同名契约（含未命名默认 spec）须与来源保持语义一致（核对完整 `With/Require/Ensure` 及引用 predicate），冲突时先查清版本并解决。
 - 导入时允许调整 imports、绑定变量名、展开 typedef 或适配 predicate 表示，但须保持调用范围、返回路径、effect、ownership 和 frame。来源语义不适用于当前源码时明确报告，按设计变更流程由用户决定并同步 caller 与审阅状态。

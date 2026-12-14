@@ -1,0 +1,5 @@
+# LinklistResume annotation retry
+
+The standalone case library now imports the existing CRTOS pending-list model, semaphore head effect, and SimpleC field and separation-logic definitions. Its original ZArith/List import, local notation setup, and declarations are retained. No helper proof or proposition was added. These imports let the proof groups state reusable helpers for queue-head pointer borrowing, registered-ID borrowing, generic wakeup to pending-head refinement, and specialization to the semaphore effect without referring to generated goals from the case library.
+
+Coq case-library design, QCP symbolic execution, and post-generation Coq case-library checks all exited with code 0 and reported `passed`. The C source and all four generated formal files compare byte-for-byte with annotation attempt 1. The four reviewed VC statements remain unchanged. The comparisons address availability of the model in the independent case-library context; the mathematical VC proofs stay in the proving phase.

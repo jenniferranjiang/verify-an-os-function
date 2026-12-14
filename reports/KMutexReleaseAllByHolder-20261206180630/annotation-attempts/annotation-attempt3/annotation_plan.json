@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "KMutexReleaseAllByHolder",
+      "meaning": "Under the existing critical section, release the mutexes held by the supplied task, hand off each nonempty matching queue to its head, and preserve os_inv. NULL is the existing no-op case."
+    }
+  ],
+  "loop_invariants": [
+    {
+      "location": "KMutexReleaseAllByHolder: traversal of k_mutex_list",
+      "progress": "The ghost prefix and suffix partition the original mutex order. The public batch effect applied to the processed prefix determines the mutable state, with the original suffix appended and the cursor at its first link or at the sentinel."
+    }
+  ],
+  "new_predicates": [],
+  "vc_comparisons": [
+    {
+      "source": {
+        "attempt": "KMutexReleaseAllByHolder-vc-proving-r1:prefix_commit",
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+        "annotation_location": "KMutexReleaseAllByHolder.c:267 common post-branch Assert, case-library seed for prefix_commit helpers"
+      },
+      "current": [
+        "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live"
+      ],
+      "old_gap": "The original group-development probe could not resolve the qualified StableGlobalState binder in the case library seed and group owners could not add model imports under group validation. This was a library dependency gap, not a logical counterexample to the entailment.",
+      "change": "Add the existing project mutex-release model and notation dependencies to the canonical case library seed during annotation. Standalone seed design compilation now succeeds with these model imports. The regenerated current statement matches the group snapshot declaration and the previously accepted annotation goal bit-for-bit, retaining its prefix-effect and ownership obligations.",
+      "result": "resolved"
+    },
+    {
+      "source": {
+        "attempt": "KMutexReleaseAllByHolder-vc-proving-r1:prefix_commit",
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+        "annotation_location": "KMutexReleaseAllByHolder.c:267 common post-branch Assert, case-library seed for prefix_commit helpers"
+      },
+      "current": [
+        "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live"
+      ],
+      "old_gap": "The original group-development probe could not resolve the qualified StableGlobalState binder in the case library seed and group owners could not add model imports under group validation. This was a library dependency gap, not a logical counterexample to the entailment.",
+      "change": "Add the existing project mutex-release model and notation dependencies to the canonical case library seed during annotation. Standalone seed design compilation now succeeds with these model imports. The regenerated current statement matches the group snapshot declaration and the previously accepted annotation goal bit-for-bit, retaining its prefix-effect and ownership obligations.",
+      "result": "resolved"
+    }
+  ]
+}

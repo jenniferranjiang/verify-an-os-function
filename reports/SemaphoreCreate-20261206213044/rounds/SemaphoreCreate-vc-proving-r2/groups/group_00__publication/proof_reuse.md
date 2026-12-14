@@ -1,0 +1,1 @@
+Reused the seven assigned proof spans from the publication group in the previous proving round. Their statements and routes matched the current assignment. The case library seed already contains the required lemmas and stayed untouched.

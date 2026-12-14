@@ -1,0 +1,309 @@
+{
+  "groups": [
+    {
+      "id": "prefix_commit",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Identify selected wakeup task and rest from returned head effect using PreH4 and PreH10. Specialize wakeup to this physical mutex using owned sentinel uniqueness and NoDup global task owners to exclude other lists. Set finished to chosen with pending replaced by rest, post=after, and committed=after with mutex list restricted to old released prefix plus finished. Original-before owner NoDup means target is not a prefix waiter. Extend prefix ready fold by actual final insertion, using preserved descriptor fields to transport RRR comparisons to original task map. Compose task updates and exact delay removal/filter against appended waiter; use active/inactive separation and resulting invariant for uniqueness. Unchanged record projections follow from wakeup frame. Cancel os_inv after; no local stack allocation."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Set finished=cleared, committed=replace_mutexes (released.os_mutexes ++ [cleared]) released and post=empty_state. Owned empty queue adds no waiter to flat_map, so prefix ready/task/delay effects unchanged. Mapped singleton is cleared with uint16 increment. Rewrite current and empty_state equations and cancel unchanged os_inv frame; no extra local slot."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "release_prefix_queue_owner__prefix_commit",
+          "visibility": "local",
+          "strategy": "Use retained os_world_wf and actual physical list ownership to identify callee's selected queue; NoDup owner concatenation disjoins selected task from prefix and all other owner lists. Original-before world NoDup gives disjointness from prior released heads."
+        },
+        {
+          "name": "release_prefix_ready_snoc__prefix_commit",
+          "visibility": "local",
+          "strategy": "Append one wakeup to original prefix ready fold; rest-timeslice and other RRR observations preserved by set_task_desc_woken. Use selected task's unchanged original descriptor; combine independently exact task update and active delay filter/lookup via removal, uniqueness and post-state active/inactive separation."
+        }
+      ]
+    },
+    {
+      "id": "entry_and_exit",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_1_nonnull_ic",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_entail_wit_1_nonnull_ic_split_goal_1": "Unfold concrete NULL_PTR."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_2_null",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_entail_wit_2_null_split_goal_1": "Unfold concrete NULL_PTR."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_3_1_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Recover os_inv by sentinel next wand. Frame node local; choose prefix=[], suffix=[], current=before, released=before with mutex list emptied. Reduce empty waiter map and ready fold, use delay filter and map extensionality. Take sentinel arm."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_3_2_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Recover os_inv by sentinel next wand. Frame node local; choose prefix=[], suffix=front::tail, current=before, released=before with mutex list emptied. Empty batch identity on other fields. Take cons arm using exact stored first and nonsentinel premises."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_return_wit_2_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Suffix=[], so prefix=before.os_mutexes and current=released by app_nil and record identity. Witness after=released, frame os_inv and use existing effect. Nonempty-loop alternative has contradictory sentinel and non-sentinel guards."
+        }
+      ]
+    },
+    {
+      "id": "advancing_loop",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_5",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Reassociate the recorded append and destruct tail. Borrow node_next at the final prefix record of management DLL; retain complement and recovery wand. Nil tail gives sentinel; cons gives front link. Derive link/sentinel distinctness from conflicting owned DLL fields."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_21",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Reassociate the recorded append and destruct tail. Borrow node_next at the final prefix record of management DLL; retain complement and recovery wand. Nil tail gives sentinel; cons gives front link. Derive link/sentinel distinctness from conflicting owned DLL fields. Use finished.addr=original.addr to locate post's final prefix link."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_6_1_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Apply the recovery wand to actual next, frame local node slot, and choose extended prefix, tail suffix, post current and committed released state by supplied equations and effect. Select arm from tail shape. Take cons/right arm."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_6_2_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Apply the recovery wand to actual next, frame local node slot, and choose extended prefix, tail suffix, post current and committed released state by supplied equations and effect. Select arm from tail shape. Take nil/sentinel arm."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_6_3_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose released'=replace_mutexes (released.os_mutexes ++ [original]) released. Since holder<>task the flat_map appends no waiters and mapped singleton is original. Keep original ready witness; app_assoc and record overwrite identify new current with old. Recover current through actual next-field wand. Take cons/right arm."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_6_4_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose released'=replace_mutexes (released.os_mutexes ++ [original]) released. Since holder<>task the flat_map appends no waiters and mapped singleton is original. Keep original ready witness; app_assoc and record overwrite identify new current with old. Recover current through actual next-field wand. Take nil/sentinel arm."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "release_next_segment__advancing_loop",
+          "visibility": "local",
+          "strategy": "Induct over explicit DLL prefix to focus final-prefix next and compose complement wand. Membership and address come from given concatenation and finished.addr equality; prove nonaliasing by separated sentinel/node fields."
+        },
+        {
+          "name": "release_snoc_nonholder__advancing_loop",
+          "visibility": "local",
+          "strategy": "Pure snoc law for release effect under different holder. Reduce selected waiter flat_map and object map on singleton; keep ready witness and all record updates unchanged."
+        }
+      ]
+    },
+    {
+      "id": "mutex_fields",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Project os_world_wf from os_inv and sentinel address from mutex context. Unfold management DLL to borrow sentinel next and preserve reconstruction wand. Witness empty/sentinel or front/link; show front link distinct by incompatible separated next slots."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_4_live",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "In cons alternative use known node=original.link and extract alignment from store_mutex at the explicit list position. Return original/tail and restore same os_inv. Nil alternative contradicts guard."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_2_split_goal_spatial": "Rewrite current.os_mutexes as prefix ++ original :: tail and focus the payload at that exact address. Retain ID manager, other DLL pieces and untouched invariant frames. Recombine under current or specified replacement, using preserved address, ID, pending owner sequence and unrelated state projections. Borrow holder unchanged."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_8",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_8_split_goal_spatial": "Rewrite current.os_mutexes as prefix ++ original :: tail and focus the payload at that exact address. Retain ID manager, other DLL pieces and untouched invariant frames. Recombine under current or specified replacement, using preserved address, ID, pending owner sequence and unrelated state projections. Borrow recursive_cnt and return a zeroed record."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_10",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_10_split_goal_spatial": "Rewrite current.os_mutexes as prefix ++ original :: tail and focus the payload at that exact address. Retain ID manager, other DLL pieces and untouched invariant frames. Recombine under current or specified replacement, using preserved address, ID, pending owner sequence and unrelated state projections. Focus zeroed record and its unchanged pending list, using equality of task map across zero_state. Borrow pending DLL unchanged."
+          }
+        }
+      ],
+      "helpers": [
+        {
+          "name": "release_focus_payload__mutex_fields",
+          "visibility": "local",
+          "strategy": "DLL prefix focus and reassembly at exact selected node; derive alignment from payload and keep address/ID/owner invariants for field mutations. Use induction over prefix and separation adjunction."
+        }
+      ]
+    },
+    {
+      "id": "return_borrows",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_4",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_4_split_goal_spatial": "Cancel identity facts, apply the recorded recovery wand to the specified matching field tuple, and return the same os_inv."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_7",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_7_split_goal_spatial": "Cancel identity facts, apply the recorded recovery wand to the specified matching field tuple, and return the same os_inv."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_9",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_9_split_goal_spatial": "Cancel identity facts, apply the recorded recovery wand to the specified matching field tuple, and return the same os_inv."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_13",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_13_split_goal_spatial": "Cancel identity facts, apply the recorded recovery wand to the specified matching field tuple, and return the same os_inv."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_16",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_16_split_goal_spatial": "Cancel identity facts, apply the recorded recovery wand to the specified matching field tuple, and return the same os_inv."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_20",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_20_split_goal_spatial": "Cancel identity facts, apply the recorded recovery wand to the specified matching field tuple, and return the same os_inv."
+          }
+        }
+      ]
+    },
+    {
+      "id": "waiting_handover",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_11",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Nonempty mapped queue gives target::rest. Open selected pending DLL, borrow sentinel next, and compose complement with existing outer wand. Use physical aligned sched-link pointer and shared TaskDescriptor ABI offset/injectivity to infer target alignment; if ABI requires aligned base, reconstruct it by subtracting the multiple-of-four offset from stored aligned link and apply address injectivity."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_14",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Focus zeroed payload via actual zero_state list equality. Nonempty target::rest and pending payload/task map expose task descriptor and its priority. Borrow task cur_prio and mutex holder/origin/count, obtaining byte range from store_uchar. Recombine under chosen=(old value,1,target,cur_prio), keeping ID, pending owner list and all other frame projections. Exhibit linklist_pending_nodes by chosen's membership with same head."
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_17",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use whole goal with os_inv. Project world well-formedness. Compare arbitrary observation at actual same sentinel: across IPC types distinct separated lists cannot own identical next slot, and within one kind management DLL separates distinct payloads. Conclude pending sequence equality; return complete os_inv unchanged."
+        }
+      ],
+      "helpers": [
+        {
+          "name": "release_waiter_head_aligned__waiting_handover",
+          "visibility": "local",
+          "strategy": "Derive base alignment from stored aligned sched link and actual shared task layout; obtain registered descriptor via pending scheduling ownership. Borrow task cur_prio with original recovery."
+        },
+        {
+          "name": "release_pending_unique__waiting_handover",
+          "visibility": "local",
+          "strategy": "Under os_inv, any two linklist_pending_nodes observations at one physical head are equal; distinct owners in separated IPC payloads conflict at head.next, and within one DLL repeated address is excluded by separation."
+        }
+      ]
+    },
+    {
+      "id": "empty_payload",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_which_implies_wit_18",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_18_split_goal_1": "Use map=nil to infer original.pending=nil by list destruction.",
+            "proof_of_KMutexReleaseAllByHolder_which_implies_wit_18_split_goal_spatial": "Apply existing pending DLL recovery wand to get os_inv zero_state. Rewrite explicit zeroed record placement. Borrow val, holder and origin priority and return the specified cleared payload, using uint16 increment, NULL and 255. Keep same address, ID, pending owner list, and unchanged os frames."
+          }
+        }
+      ],
+      "helpers": [
+        {
+          "name": "release_clear_payload__empty_payload",
+          "visibility": "local",
+          "strategy": "Focus record in exact management sequence and lend three scalar fields. Reassemble cleared node at same address, manager ID projection, and pending owners; retain other os_inv frames."
+        }
+      ]
+    },
+    {
+      "id": "pure_calls",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_3_live_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_3_live_pure_split_goal_1": "Rewrite current equation and project replace_mutexes."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_6_live_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_6_live_pure_split_goal_1": "Rewrite current/suffix; normalize app_assoc on original singleton."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_10_live_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_10_live_pure_split_goal_1": "Rewrite current and reduce mutex projection."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_22_live_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_22_live_pure_split_goal_1": "Rewrite retval=original.addr, use valid_store_ptr on retained local mutex value to infer nonnegative base. ABI and alignment give wait-head=base+20, distinct from NULL_PTR.",
+            "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_22_live_pure_split_goal_2": "Unfold mutex_pending_head.",
+            "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_22_live_pure_split_goal_3": "Original.pending is target::rest, alternatively map is nonempty."
+          }
+        },
+        {
+          "name": "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_26_live_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexReleaseAllByHolder_partial_solve_wit_26_live_pure_split_goal_1": "Rewrite post and committed equations and project replace_mutexes."
+          }
+        },
+        {
+          "name": "proof_of_LinklistResume_general_ic_entail_mutex_head_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose same sg, before and waiting for generalized precondition, preserving os_inv. Use identity continuation wand framing emp; return same after witness without needing a callee proof."
+        }
+      ]
+    }
+  ]
+}

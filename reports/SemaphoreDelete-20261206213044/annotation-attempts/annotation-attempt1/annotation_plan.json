@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {"name": "_SemaphoreDelete", "meaning": "Invalid ID returns immediately. For valid IDs, check the absence of published dataqueue references at the lock observation, remove the matching semaphore and resume its waiters, restore the invariant, and release its private memory."},
+    {"name": "CriticalAreaLock", "meaning": "Acquire the critical protocol and global invariant for an observed running task state."},
+    {"name": "IdGetObj", "meaning": "Query the semaphore ID manager while preserving or lending its selected-bucket resources."},
+    {"name": "CriticalAreaUnLock", "meaning": "Return the invariant at a permitted final state and restore the outside-critical token."},
+    {"name": "CONTAINER_OF_SEMAPHORE_ID", "meaning": "Convert the embedded ID address to its enclosing semaphore address."},
+    {"name": "IsDoubleLinkListEmpty", "meaning": "Return the emptiness of the borrowed pending list without modifying it."},
+    {"name": "LinklistResumeAll", "meaning": "Wake all waiters of the specified semaphore and restore the invariant with an empty pending list."},
+    {"name": "IdRemoveObj", "meaning": "Unregister the selected ID and return its isolated ID node on a hit."},
+    {"name": "DoubleLinkListRmNode", "meaning": "Detach the selected semaphore list node and return its private payload and self-linked node."},
+    {"name": "x_free", "meaning": "Consume the retired semaphore's raw storage."},
+    {"name": "KTASK_ASSIGN", "meaning": "Apply the project scheduling model after resuming waiters."}
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

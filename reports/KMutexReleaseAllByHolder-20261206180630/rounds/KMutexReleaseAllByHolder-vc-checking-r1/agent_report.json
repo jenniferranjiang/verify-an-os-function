@@ -1,0 +1,21 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "annotation-gap",
+    "kind": "missing-resource",
+    "vcs": [
+      {
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+        "parent": null,
+        "annotation_location": "KMutexReleaseAllByHolder.c:267 common Assert after LinklistResume or empty release; nonempty edge"
+      },
+      {
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+        "parent": null,
+        "annotation_location": "KMutexReleaseAllByHolder.c:267 common Assert after LinklistResume or empty release; empty edge"
+      }
+    ],
+    "message": "Both witness alternatives request an allocated C local pointer slot absent from the incoming spatial antecedent. In 5_1 the missing slot is waiter: the antecedent is os_inv sg after with at most the mutex slot, and the conclusion always demands waiter. In 5_2 the missing slot is mutex: both antecedents are os_inv sg empty_state only, and both conclusions demand mutex. Kernel global ownership does not imply either fresh local stack cell, even with existential contents. A heap containing exactly the specified global frame (and the explicit mutex slot for 5_1 first alternative) witnesses the resource mismatch.",
+    "repair_boundary": "C body annotation at the common post-branch Assert: remove/reposition redundant local permissions so they remain a frame, or carry each required slot explicitly across both incoming branch boundaries; regenerate and inspect both witnesses and adjacent loop edges. No function spec or C execution change."
+  }
+}

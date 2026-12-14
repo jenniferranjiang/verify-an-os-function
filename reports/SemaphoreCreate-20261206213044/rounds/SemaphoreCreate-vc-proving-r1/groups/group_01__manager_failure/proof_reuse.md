@@ -1,0 +1,1 @@
+Reused the manager-failure witness split proofs and their dispatchers from the annotation-attempt1 before snapshot. Adjusted the semaphore-context premise index for the updated resource frame. Reused the identity-transition proof and its dispatcher from the same snapshot. The impossible nonnegative error branch now uses the current scalar premises and unfolds `KERROR`.

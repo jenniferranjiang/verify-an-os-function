@@ -1,0 +1,73 @@
+{
+  "groups": [
+    {
+      "id": "lookup_hit",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexDelete_entail_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select the full resource alternative. From store_idmanager_found extract bucket equality to its Znth and the concrete (query ID,retval) node in the bucket. idbuckets_ok gives positive hoffset and exact bucket count, so the modulo index is in bounds, and Znth_In implies membership in idbuckets. Unfold mutex_manager; invert In over map (seq 0 16), then over the mapped filtered mutexes, obtaining an m in os_mutexes with the same canonical mutex_idnode. Preserve the whole found resource while extracting its pure facts, then apply store_idmanager_found_store_idmanager and the manager wand, framing InsideCritical. From rebuilt os_inv extract the original manager's NoDup (map mutex_id ...) through mutex_inv, store_idmanager, idbuckets_ok, idlist_ok. By local list induction, NoDup and membership with matching ID give mutex_delete_find_id query = Some m (an earlier equal id would contradict NoDup). Also extract alignment for this m by a local induction on the DLL mapped over os_mutexes: unfold store_dll then dllseg only one layer, obtain the p-alignment fact from store_mutex in the head case or recurse on the tail, framing resources. The mutex ABI gives offset zero for m's id field, so equality of IdNodeAbs addresses yields retval = mutex_addr m. Instantiate found=m and cancel the reassembled os_inv and InsideCritical. Keep the two inductions as local assertions in this proof because the case lib is absent."
+        },
+        {
+          "name": "proof_of_KMutexDelete_entail_wit_4",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexDelete_entail_wit_4_split_goal_1": "Use identity guarantee at current (unfold Crtos_GTrans or known reflexivity).",
+            "proof_of_KMutexDelete_entail_wit_4_split_goal_2": "Unfold abs_kmutex_delete; take the not-negative IF branch by id >= 0. Use safeExec_bind_reta_target on task_atomic_cmd abs_mutex_lookup_locked at observation current, using Crtos_RTrans before current as LastSeen membership and current_task_running current. Use task_atomic_cmd_intro with pre=post=current and the lookup normal witness; highstependret_derive transfers its result to the continuation at LastSeen current. Instantiate Some (mutex_addr found), using the supplied find=Some found; change mutex_delete_query_id to unsigned_last_nbits id 16. Rewrite the field address to idnode via PreH1 then use PreH6. The hit continuation is abs_mutex_delete sg idnode.",
+            "proof_of_KMutexDelete_entail_wit_4_split_goal_3": "Rewrite the field address by PreH1 and unfold NULL_PTR=0, contradicting PreH4 if the address is zero."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lookup_miss_and_negative",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexDelete_entail_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexDelete_entail_wit_2_split_goal_1": "Use identity guarantee at current.",
+            "proof_of_KMutexDelete_entail_wit_2_split_goal_2": "Unfold abs_kmutex_delete; take the not-negative IF branch by id >= 0. Use safeExec_bind_reta_target on task_atomic_cmd abs_mutex_lookup_locked at observation current, using Crtos_RTrans before current as LastSeen membership and current_task_running current. Use task_atomic_cmd_intro with pre=post=current and the lookup normal witness; highstependret_derive transfers its result to the continuation at LastSeen current. Instantiate None; unfold idmanager_query, mutex_manager, and id_in_ids in PreH4. By induction on current.os_mutexes, any matching head would make its existsb true, so the abstract find is None. The miss continuation is ret tt.",
+            "proof_of_KMutexDelete_entail_wit_2_split_goal_spatial": "Apply the existing manager wand to the manager resource with wand elimination, leaving matching InsideCritical as frame; normalize sepcon order."
+          }
+        },
+        {
+          "name": "proof_of_KMutexDelete_return_wit_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use the resource-carrying disjunct and after=before. Unfold abs_kmutex_delete, choose the negative IF branch (id<0) using safeExec_choice_l and safeExec_test_bind (or unfold IF and wp); its continuation is ret tt. Frame OutsideCritical."
+        }
+      ]
+    },
+    {
+      "id": "open_and_scalar",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_KMutexDelete_entail_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexDelete_entail_wit_1_split_goal_1": "Unfold NULL_PTR, reflexivity."
+          }
+        },
+        {
+          "name": "proof_of_KMutexDelete_partial_solve_wit_3_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexDelete_partial_solve_wit_3_pure_split_goal_1": "Apply IntLib.unsigned_Lastnbits_range at n=16, then project lower bound.",
+            "proof_of_KMutexDelete_partial_solve_wit_3_pure_split_goal_2": "Apply the same range lemma, change 2^16 to 65536, project upper bound."
+          }
+        },
+        {
+          "name": "proof_of_KMutexDelete_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_KMutexDelete_which_implies_wit_1_split_goal_1": "Normalize the CNotation address expression and apply addr_of_LE_var_not_zero; frame/drop os_inv for this pure split.",
+            "proof_of_KMutexDelete_which_implies_wit_1_split_goal_spatial": "Unfold os_inv and mutex_inv on the premise, extract mutex_context and its manager_ptr equality to the symbol. Rearrange using sepcon associativity and commutativity to expose the unique store_idmanager cell bundle. Frame the other modules, done table and DLL, build its restoration wand by adjunction: reintroduce the same manager and reassemble os_inv using the extracted world/context pure facts."
+          }
+        }
+      ]
+    }
+  ]
+}

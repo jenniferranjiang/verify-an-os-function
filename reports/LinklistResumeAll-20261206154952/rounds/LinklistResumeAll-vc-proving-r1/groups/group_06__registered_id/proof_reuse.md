@@ -1,0 +1,1 @@
+The borrow proof adapts the ID bucket and DLL focus helpers and the slot restoration argument from the historical semaphore LinklistResumeAll case. Helpers are renamed to the current group suffix and compiled under the current imports. The current witness obtains registration directly from the updated descriptor lookup and task_world_wf.

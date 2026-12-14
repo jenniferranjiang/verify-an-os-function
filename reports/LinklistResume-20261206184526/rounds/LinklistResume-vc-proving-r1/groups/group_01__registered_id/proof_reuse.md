@@ -1,0 +1,1 @@
+从已终检的 VC/mutex/LinklistResumeAll_lib.v 复用 ID 桶链表拆取、桶内 ID 纯条件、地址换算与 UShort 借还的八个辅助证明。通用借用引理的结论改成 LinklistResume 三条 witness 共同需要的显式 store_ushort 归还 wand。所有 helper 留在当前组库且使用 __registered_id 后缀，当前原名目标重新通过精确检查。

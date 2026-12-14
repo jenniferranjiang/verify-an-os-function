@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_MutexAbandon",
+      "meaning": "NULL returns -INVALID without resources; nonnull release refines abs_mutex_abandon including cached-task validation, recursive counter wrap, owner-error status, and scheduling only after waiter handoff."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [
+    {
+      "name": "mutex_abandon_get_post",
+      "meaning": "Getter continuation requires the approved release suffix at the returned task and state set.",
+      "why_needed": "Explicit instantiation of the getter safeExec continuation avoids an uninferred higher-order call argument."
+    },
+    {
+      "name": "mutex_abandon_schedule_post",
+      "meaning": "After the handoff scheduling call, continue with the approved KOK return.",
+      "why_needed": "The only scheduling branch needs a unit-valued continuation connected to the int32 result."
+    }
+  ],
+  "vc_comparisons": []
+}

@@ -1,0 +1,21 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "annotation-gap",
+    "kind": "missing-pure-premise",
+    "vcs": [
+      {
+        "name": "proof_of_LinklistResumeAll_which_implies_wit_13",
+        "parent": null,
+        "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:184: ID-slot borrowing which-implies after restoring exstatus, mutex_waiters_oc"
+      },
+      {
+        "name": "proof_of_LinklistResumeAll_which_implies_wit_14",
+        "parent": null,
+        "annotation_location": "annotated_C/src/kernel/mutex/LinklistResumeAll.c:184: ID-slot borrowing which-implies after restoring exstatus, published_waiters_oc"
+      }
+    ],
+    "message": "The descriptor lookup and updated os_inv permit a ready task with exstatus already equal to -KERROR, for which mutex_delete_set_exstatus is the identity. Both alternatives require TSK_SUSPEND for the updated descriptor regardless of the existential ID, contradicting this counterexample. The actual queue-head witness already establishes the missing suspended status.",
+    "repair_boundary": "Carry desc.tdSchedMember.tsmStat == TSK_SUSPEND into the antecedent of the annotated ID-slot-borrow entailment for both scoped specifications. Preserve the frozen specs and C executable statements."
+  }
+}

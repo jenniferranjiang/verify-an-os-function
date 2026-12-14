@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_MutexDelete",
+      "meaning": "NULL is a no-op; nonnull executes the approved OC waiter resume and checked detach protocol, returns unit and outside-critical resource."
+    },
+    {
+      "name": "CriticalAreaLock",
+      "meaning": "Ordinary task lock observes a rely-related current-running state and owns its global invariant."
+    },
+    {
+      "name": "CriticalAreaUnLock",
+      "meaning": "Returns outside-critical resource after a guarantee transition."
+    },
+    {
+      "name": "LinklistResumeAll",
+      "meaning": "Reuses published queue contract and its mutex specialization; resumes the mutex waiters through the approved OC protocol."
+    },
+    {
+      "name": "IdRemoveObj",
+      "meaning": "Reuses low-level manager removal; absent IDs preserve the manager, present IDs return retired ID node fields."
+    },
+    {
+      "name": "DoubleLinkListRmNode",
+      "meaning": "Removes one member from its doubly linked list, returning payload and self-linked node."
+    },
+    {
+      "name": "x_free",
+      "meaning": "Existing allocator trust boundary consumes a whole private MutexRaw object."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

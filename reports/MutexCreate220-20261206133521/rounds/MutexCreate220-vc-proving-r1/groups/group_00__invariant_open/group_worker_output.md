@@ -1,0 +1,3 @@
+Completed the invariant-opening parent VC and all five assigned split goals. Address freshness follows by extracting a hypothetical matching list member via `dllseg_split` and contradicting exclusive mutex payload ownership. The remaining pure splits project the mutex context, alignment, and non-null condition. The spatial split opens the invariant, rewrites the manager and list-head addresses using the mutex context, converts the zero ID node to insertion-ready storage, and reassembles the unchanged resources and world well-formedness into the frame.
+
+Exact controller group-check passed with exit code 0. The group library is unchanged.

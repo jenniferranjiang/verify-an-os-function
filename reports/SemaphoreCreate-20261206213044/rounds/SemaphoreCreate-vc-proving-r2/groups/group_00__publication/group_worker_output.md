@@ -1,0 +1,1 @@
+The three publication witnesses and four aggressive split goals pass the exact round-two group check. The pending-node and publication transforms, queue-reference frame, and sentinel anchor use the previous round’s proofs.

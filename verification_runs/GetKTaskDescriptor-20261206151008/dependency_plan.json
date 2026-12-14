@@ -1,0 +1,236 @@
+{
+  "build_mode": "makefile",
+  "target": "VC/task/GetKTaskDescriptor_goal_check.vo",
+  "case_anchor": "VC/task/GetKTaskDescriptor_proof_auto.v",
+  "dependencies": {
+    "VC/task/GetKTaskDescriptor_goal.v": [
+      "lib/task/GetKTaskDescriptor.v"
+    ],
+    "VC/task/GetKTaskDescriptor_goal_check.v": [
+      "VC/task/GetKTaskDescriptor_goal.v",
+      "VC/task/GetKTaskDescriptor_proof_auto.v",
+      "VC/task/GetKTaskDescriptor_proof_manual.v"
+    ],
+    "VC/task/GetKTaskDescriptor_proof_auto.v": [
+      "VC/task/GetKTaskDescriptor_goal.v",
+      "lib/task/GetKTaskDescriptor.v"
+    ],
+    "VC/task/GetKTaskDescriptor_proof_manual.v": [
+      "VC/task/GetKTaskDescriptor_goal.v",
+      "VC/task/GetKTaskDescriptor_proof_auto.v",
+      "lib/task/GetKTaskDescriptor.v"
+    ],
+    "lib/assign/AssignInv.v": [
+      "lib/assign/AssignState.v",
+      "lib/common/CrtosRules.v",
+      "lib/common/dll.v",
+      "lib/id/idnode.v"
+    ],
+    "lib/assign/AssignState.v": [
+      "lib/common/CrtosConfig.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/common/dll_abs.v",
+      "lib/id/idnode_abs.v",
+      "lib/task/TaskState.v"
+    ],
+    "lib/assign/Bitmap.v": [
+      "lib/common/CrtosRules.v"
+    ],
+    "lib/common/CrtosConfig.v": [],
+    "lib/common/CrtosConstants.v": [],
+    "lib/common/CrtosGlobState.v": [
+      "lib/assign/AssignState.v",
+      "lib/dataqueue/DataqueueState.v",
+      "lib/delay/DelayState.v",
+      "lib/event/EventState.v",
+      "lib/isr/IsrState.v",
+      "lib/mutex/MutexState.v",
+      "lib/semaphore/SemaphoreState.v",
+      "lib/task/TaskState.v"
+    ],
+    "lib/common/CrtosInv.v": [
+      "lib/assign/AssignInv.v",
+      "lib/assign/Bitmap.v",
+      "lib/common/CrtosRules.v",
+      "lib/common/dll.v",
+      "lib/dataqueue/DataqueueInv.v",
+      "lib/delay/DelayInv.v",
+      "lib/event/EventInv.v",
+      "lib/event/EventLayoutABI.v",
+      "lib/id/idnode.v",
+      "lib/isr/IsrManagerInv.v",
+      "lib/list/DoubleLinkListSpec.v",
+      "lib/mutex/MutexInv.v",
+      "lib/semaphore/SemaphoreInv.v",
+      "lib/task/ExstatusInv.v",
+      "lib/task/TaskInv.v",
+      "lib/tick/TickInv.v"
+    ],
+    "lib/common/CrtosRules.v": [
+      "lib/common/CrtosGlobState.v",
+      "lib/id/idnode_abs.v"
+    ],
+    "lib/common/ObjectWaitNode.v": [],
+    "lib/common/ServiceSlotWf.v": [
+      "lib/common/CrtosGlobState.v"
+    ],
+    "lib/common/StructFieldOffsetAxiom.v": [],
+    "lib/common/dll.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/dll_abs.v"
+    ],
+    "lib/common/dll_abs.v": [],
+    "lib/dataqueue/DataqueueInv.v": [
+      "lib/common/CrtosRules.v",
+      "lib/dataqueue/DataqueueState.v"
+    ],
+    "lib/dataqueue/DataqueueState.v": [
+      "lib/common/CrtosConstants.v",
+      "lib/semaphore/SemaphoreState.v"
+    ],
+    "lib/delay/DelayInv.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/dll.v",
+      "lib/delay/KTaskDelayMem.v",
+      "lib/id/idnode.v",
+      "lib/list/NodeSelfLinked.v"
+    ],
+    "lib/delay/DelayState.v": [
+      "lib/common/CrtosConfig.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/common/dll_abs.v",
+      "lib/delay/KTaskDelay.v",
+      "lib/id/idnode_abs.v",
+      "lib/task/TaskState.v"
+    ],
+    "lib/delay/KTaskDelay.v": [
+      "lib/common/dll_abs.v",
+      "lib/tick/TickOrder.v"
+    ],
+    "lib/delay/KTaskDelayMem.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/delay/KTaskDelay.v"
+    ],
+    "lib/event/EventInv.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/ObjectWaitNode.v",
+      "lib/common/dll.v",
+      "lib/event/EventState.v",
+      "lib/id/idnode.v",
+      "lib/list/NodeSelfLinked.v",
+      "lib/semaphore/SemaphoreInv.v"
+    ],
+    "lib/event/EventLayoutABI.v": [
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/event/EventInv.v"
+    ],
+    "lib/event/EventState.v": [
+      "lib/common/CrtosConfig.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/common/dll_abs.v",
+      "lib/id/idnode_abs.v"
+    ],
+    "lib/id/idnode.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/dll.v",
+      "lib/common/dll_abs.v",
+      "lib/id/idnode_abs.v",
+      "lib/list/NodeSelfLinked.v"
+    ],
+    "lib/id/idnode_abs.v": [],
+    "lib/isr/IsrManagerInv.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/dll.v",
+      "lib/id/idnode.v"
+    ],
+    "lib/isr/IsrState.v": [
+      "lib/common/CrtosConfig.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/common/dll_abs.v",
+      "lib/id/idnode_abs.v"
+    ],
+    "lib/list/DoubleLinkListSpec.v": [
+      "lib/common/dll.v"
+    ],
+    "lib/list/NodeSelfLinked.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/dll.v",
+      "lib/id/idnode_abs.v"
+    ],
+    "lib/mutex/MutexInv.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/ObjectWaitNode.v",
+      "lib/common/dll.v",
+      "lib/id/idnode.v",
+      "lib/list/NodeSelfLinked.v",
+      "lib/mutex/MutexState.v",
+      "lib/semaphore/SemaphoreInv.v"
+    ],
+    "lib/mutex/MutexState.v": [
+      "lib/common/CrtosConfig.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/common/dll_abs.v",
+      "lib/id/idnode_abs.v"
+    ],
+    "lib/semaphore/SemaphoreInv.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/ObjectWaitNode.v",
+      "lib/common/dll.v",
+      "lib/id/idnode.v",
+      "lib/list/NodeSelfLinked.v",
+      "lib/semaphore/SemaphoreState.v"
+    ],
+    "lib/semaphore/SemaphoreState.v": [
+      "lib/common/CrtosConfig.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/common/dll_abs.v",
+      "lib/id/idnode_abs.v"
+    ],
+    "lib/task/ExstatusInv.v": [
+      "lib/common/CrtosRules.v"
+    ],
+    "lib/task/GetKTaskDescriptor.v": [
+      "lib/common/CrtosInv.v"
+    ],
+    "lib/task/KTaskPure.v": [
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/task/TaskStatus.v"
+    ],
+    "lib/task/KTaskSchedMember.v": [
+      "lib/common/CrtosRules.v",
+      "lib/task/KTaskPure.v",
+      "lib/task/TaskStatusMemory.v"
+    ],
+    "lib/task/KTaskStackSetup.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/task/KTaskPure.v"
+    ],
+    "lib/task/TaskInv.v": [
+      "lib/common/CrtosRules.v",
+      "lib/common/ServiceSlotWf.v",
+      "lib/common/dll.v",
+      "lib/id/idnode.v",
+      "lib/list/NodeSelfLinked.v",
+      "lib/task/KTaskSchedMember.v",
+      "lib/task/KTaskStackSetup.v"
+    ],
+    "lib/task/TaskState.v": [
+      "lib/common/CrtosConfig.v",
+      "lib/common/StructFieldOffsetAxiom.v",
+      "lib/common/dll_abs.v",
+      "lib/id/idnode_abs.v",
+      "lib/task/KTaskPure.v"
+    ],
+    "lib/task/TaskStatus.v": [],
+    "lib/task/TaskStatusMemory.v": [
+      "lib/common/CrtosRules.v",
+      "lib/task/TaskStatus.v"
+    ],
+    "lib/tick/TickInv.v": [
+      "lib/common/CrtosRules.v"
+    ],
+    "lib/tick/TickOrder.v": []
+  }
+}

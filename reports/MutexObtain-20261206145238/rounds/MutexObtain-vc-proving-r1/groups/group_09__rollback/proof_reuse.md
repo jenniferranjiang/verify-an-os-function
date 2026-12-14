@@ -1,0 +1,1 @@
+已复用先前交付的原名 `LinklistResumeAll` 的 ID 桶借出和 exstatus 更新保持证明。将后者推广到当前调用返回的任意 `rc`，使用 `mutex_task_status` 写回状态。所有新增 helper 采用 `__rollback` 后缀，保持本组 lib 的 seed，不 import 其他案例。参照同一函式成功组的 `highstependret_derive` 路线，独立证明 rollback 原子执行。

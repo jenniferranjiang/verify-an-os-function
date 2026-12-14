@@ -1,0 +1,16 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "annotation-gap",
+    "kind": "missing-premise",
+    "vcs": [
+      {
+        "name": "proof_of__MutexObtain_entail_wit_10_nonnull_oc",
+        "parent": null,
+        "annotation_location": "_MutexObtain, positive-acquisition branch, Assert after recursive_cnt++ and before CriticalAreaUnLock"
+      }
+    ],
+    "message": "The UShort decrement cell contains unsigned_last_nbits(original.mutex_value - 1, 16), whereas the restoration wand requires the unwrapped original.mutex_value - 1. Both alternative antecedents retain only original.mutex_value > 0; the old value 65537 makes the actual cell store 0 and the wand vacuous (its input would store 65536). The antecedent has no independent os_inv resource; both consequents require one. See agent_output for the full countermodel and bound source.",
+    "repair_boundary": "C body annotation only: preserve the old UShort value upper bound from its store before decrement through the assertion after the four field writes."
+  }
+}

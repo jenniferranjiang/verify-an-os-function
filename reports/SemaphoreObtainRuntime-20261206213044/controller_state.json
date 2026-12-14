@@ -1,0 +1,421 @@
+{
+  "schema_version": 4,
+  "generation": 47,
+  "run_id": "SemaphoreObtainRuntime-20261206213044",
+  "case": "SemaphoreObtainRuntime",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/SemaphoreObtainRuntime-20261206213044",
+  "report_root": "/home/xinra/crtos-verify/reports/SemaphoreObtainRuntime-20261206213044",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/semaphore/_SemaphoreObtain.c",
+    "formal_directory": "VC/semaphore",
+    "formal_case_lib": "VC/semaphore/SemaphoreObtainRuntime_lib.v",
+    "goal_file": "VC/semaphore/SemaphoreObtainRuntime_goal.v",
+    "proof_auto_file": "VC/semaphore/SemaphoreObtainRuntime_proof_auto.v",
+    "proof_manual_file": "VC/semaphore/SemaphoreObtainRuntime_proof_manual.v",
+    "goal_check_file": "VC/semaphore/SemaphoreObtainRuntime_goal_check.v",
+    "case_name": "SemaphoreObtainRuntime",
+    "active_case_theory": "CRTOS_Verify.VC.semaphore"
+  },
+  "problem_context": {
+    "problem_statement": "User approved Stage 2 and canonical overwrite of the three migrated semaphore targets at CRTOS revision 4fc346f9. Reuse existing canonical and historical manual proofs only after checking current generated witnesses. Freeze the existing target contracts and shared model semantics. Use .agents/trustbase.md and review-whitelist.md entry 001 for observation assertS. Existing callee contracts are reused-spec boundaries. Preserve native generated proof_auto including generator-emitted Admitted; no Admitted, Abort or new assumptions in manual or helper proofs. Current QCP 2.2.0 external layout, 32-bit little endian no_crules and native preprocessing. Use tools/rocq/launch-mcp run for all handoff invocations. C annotation repairs allowed within frozen contract; report any required semantic changes. Budget 150 minutes proof and proof-related compile per case. Preserve original formal stem.",
+    "target_function": "_SemaphoreObtain"
+  },
+  "formal_case_lib_policy": "create",
+  "spec_freeze": {
+    "functions": [
+      "_SemaphoreObtain"
+    ],
+    "baseline": {
+      "extern_coq": {
+        "nat": ": *",
+        "Z::to_nat": "Z -> nat",
+        "store_integer": "nat -> Z -> Z -> Z -> Assertion",
+        "os_tick": "VarGlobalState -> Z",
+        "os_tasks": "VarGlobalState -> TaskState",
+        "task_desc_map": "TaskState -> Z -> option TaskDescriptorAbs",
+        "os_assign": "VarGlobalState -> VarAssignAbs",
+        "assignRunningTask": "VarAssignAbs -> Z",
+        "os_semaphores": "VarGlobalState -> SemaphoreState",
+        "os_semaphore_stable": "StableGlobalState -> SemaphoreStable",
+        "semaphore_manager_stable": "SemaphoreStable -> StableIdmanager",
+        "semaphore_manager": "SemaphoreState -> VarIdmanager",
+        "semaphore_addr": "SemaphoreAbs -> Z",
+        "semaphore_id": "SemaphoreAbs -> Z",
+        "semaphore_value": "SemaphoreAbs -> Z",
+        "semaphore_pending_addrs": "SemaphoreAbs -> list Z",
+        "semaphore_set_value": "Z -> Z -> SemaphoreState -> SemaphoreState",
+        "replace_semaphores": "SemaphoreState -> VarGlobalState -> VarGlobalState",
+        "semaphore_wait_ticks": "Z -> Z",
+        "semaphore_status_entry": "StableGlobalState -> Z -> (VarGlobalState -> Prop) -> Prop",
+        "semaphore_read_status": "Z -> program VarGlobalState Z",
+        "task_atomic_cmd": "{A} -> program VarGlobalState A -> program (VarGlobalState -> Prop) A",
+        "semaphore_clear_status": "Z -> TaskDescriptorAbs -> VarGlobalState -> VarGlobalState",
+        "wand": "Assertion -> Assertion -> Assertion",
+        "sepcon": "Assertion -> Assertion -> Assertion",
+        "andp": "Assertion -> Assertion -> Assertion",
+        "coq_prop": "Prop -> Assertion",
+        "derivable1": "Assertion -> Assertion -> Prop",
+        "store_ushort": "Z -> Z -> Assertion",
+        "store_int": "Z -> Z -> Assertion"
+      },
+      "import_coq": {},
+      "specs": {
+        "CriticalAreaLock::ordinary": "ordinary With (sg : StableGlobalState) (st1 : VarGlobalState) Require OutsideCritical(sg, st1) Ensure exists st_lock, Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) && InsideCritical(sg, st_lock) * os_inv(sg, st_lock)",
+        "CriticalAreaUnLock::stable": "stable With (sg : StableGlobalState) (st1 st2 : VarGlobalState) Require Crtos_GTrans(st1, st2) && InsideCritical(sg, st1) * os_inv(sg, st2) Ensure OutsideCritical(sg, st2)",
+        "IdGetObj::dataqueue_ic_import": "dataqueue_ic_import With (sm: StableIdmanager) (m: VarIdmanager) Require 0 <= id && id < 65536 && store_idmanager(sm, m, manager) Ensure (manager == 0 && __return == NULL_PTR && store_idmanager(sm, m, manager)) || (manager != 0 && __return == NULL_PTR && idmanager_query(m, id) == false && store_idmanager(sm, m, manager)) || (manager != 0 && __return != 0 && idmanager_query(m, id) == true && store_idmanager_found(sm, m, manager, __return, id))",
+        "CONTAINER_OF_SEMAPHORE_ID::dataqueue_ic_import": "dataqueue_ic_import With (sem_ptr : Z) Require id_ptr == field_addr(sem_ptr, struct Semaphore, id) && emp Ensure __return == sem_ptr && id_ptr == &(__return->id) && emp",
+        "KTASK_ASSIGN::outside_critical": "outside_critical With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_ktask_assign, X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(tt), X) && OutsideCritical(sg, after)",
+        "CalculateTickFromTimeMs::<default>": "Require emp Ensure __return == tick_from_time_ms(ms) && emp",
+        "GetKTaskDescriptor::inside_critical": "inside_critical With (running_task : Z) Require store_ptr(&(Assign.os_running_task), running_task) Ensure __return == running_task && store_ptr(&(Assign.os_running_task), running_task)",
+        "LinklistSuspend::semaphore_prio_ic": "semaphore_prio_ic With (sg : StableGlobalState) (before : VarGlobalState) (sem : Z) (waiting : list Z) Require list == semaphore_pending_head(sem) && flag == 1 && semaphore_pending_nodes(sem, before, map(sched_link_node, waiting)) && task == before.os_assign.assignRunningTask && current_task_running(before) && linklist_suspend_admissible(task, flag, before) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_suspend_prio(sem, task, before, after) && os_inv(sg, after)",
+        "KTaskSetDelay::for_null_inactive": "for_null_inactive With (sg : StableGlobalState) (st_before : VarGlobalState) (desc : TaskDescriptorAbs) Require 0 <= ticks && ticks < KTICK_HALF_RANGE && st_before.os_tasks.task_desc_map(task) == Some(desc) && os_global_context(sg) && (desc.tdDelay != 0 => st_before.os_delays.delay_inactive_map(desc.tdDelay) != None) && store_ptr(&(task->task_dync_sched_member.delay), desc.tdDelay) * delay_inv(sg, st_before) * tick_inv(sg, st_before) Ensure exists st_after delay_after, ktask_set_delay_step(task, desc, ticks, delay_after, st_before, __return, st_after) && store_ptr(&(task->task_dync_sched_member.delay), delay_after) * delay_inv(sg, st_after) * tick_inv(sg, st_after)",
+        "KTaskSetDelay::tick_out_of_bound": "tick_out_of_bound Require ticks >= KTICK_HALF_RANGE && emp Ensure __return == -INVALID && emp",
+        "KTaskWakeup::wakeup_by_id_ic": "wakeup_by_id_ic With (sg : StableGlobalState) (before : VarGlobalState) Require id < 65536 && os_inv(sg, before) Ensure exists (task : Z) (desc : TaskDescriptorAbs) (after : VarGlobalState), task != 0 && get_task_with_idnode_success(sg, before, id, task) && before.os_tasks.task_desc_map(task) == Some(desc) && ((desc.tdSchedMember.tsmStat != TSK_SUSPEND && __return == -KERROR && after == before) || (desc.tdSchedMember.tsmStat == TSK_SUSPEND && __return == KOK && ktask_wakeup_step(task, desc, before, after))) && os_inv(sg, after)",
+        "_SemaphoreObtain::semaphore_obtain_oc": "semaphore_obtain_oc With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_semaphore_obtain(sg, id, msec), X) && OutsideCritical(sg, before) Ensure exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)"
+      },
+      "lib": {
+        "declarations": {},
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T13:30:44.462916Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 2,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/semaphore/SemaphoreObtainRuntime_goal_check.vo",
+    "base_artifact_count": 62,
+    "current_source_count": 5,
+    "elapsed_seconds": 151.49917,
+    "snapshot": "verification_runs/SemaphoreObtainRuntime-20261206213044/dependency_plan.json"
+  },
+  "attempts": {
+    "SemaphoreObtainRuntime-annotation-r1": {
+      "attempt_id": "SemaphoreObtainRuntime-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/SemaphoreObtainRuntime-20261206213044",
+      "claimed_action": "deliver:SemaphoreObtainRuntime-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T13:30:53.499863Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T13:31:03.081755Z",
+            "finished_at": "2026-12-06T13:36:58.500543Z",
+            "elapsed_seconds": 355.418788
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T13:36:58.500498Z",
+      "finished_at": "2026-12-06T13:37:03.694958Z"
+    },
+    "SemaphoreObtainRuntime-vc-checking-r1": {
+      "attempt_id": "SemaphoreObtainRuntime-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/SemaphoreObtainRuntime-vc-checking-r1",
+      "claimed_action": "deliver:SemaphoreObtainRuntime-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T13:39:45.180355Z",
+      "source_annotation": "SemaphoreObtainRuntime-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T13:40:31.212211Z",
+            "finished_at": "2026-12-06T13:45:14.550827Z",
+            "elapsed_seconds": 283.338616
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T13:45:14.550799Z",
+      "finished_at": "2026-12-06T13:45:14.610720Z"
+    },
+    "SemaphoreObtainRuntime-vc-proving-r1": {
+      "attempt_id": "SemaphoreObtainRuntime-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T13:45:14.610740Z",
+      "source_annotation": "SemaphoreObtainRuntime-annotation-r1",
+      "source_vc_checking": "SemaphoreObtainRuntime-vc-checking-r1",
+      "groups": {
+        "delay_frame": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:delay_frame",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:delay_frame:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057584Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T13:46:01.018780Z",
+                "finished_at": "2026-12-06T13:54:23.324605Z",
+                "elapsed_seconds": 502.305825
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T13:54:23.324567Z",
+          "finished_at": "2026-12-06T13:58:03.527577Z"
+        },
+        "timed_schedule": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:timed_schedule",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:timed_schedule:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057602Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T13:46:24.299715Z",
+                "finished_at": "2026-12-06T13:51:32.301901Z",
+                "elapsed_seconds": 308.002186
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T13:51:32.301862Z",
+          "finished_at": "2026-12-06T13:52:24.315646Z"
+        },
+        "forever_schedule": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:forever_schedule",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:forever_schedule:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057606Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T13:54:32.846202Z",
+                "finished_at": "2026-12-06T14:00:03.404191Z",
+                "elapsed_seconds": 330.557989
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:00:03.404096Z",
+          "finished_at": "2026-12-06T14:00:44.630945Z"
+        },
+        "rollback": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:rollback",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:rollback:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057608Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T13:58:56.800429Z",
+                "finished_at": "2026-12-06T14:20:26.511475Z",
+                "elapsed_seconds": 1289.711046
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:20:26.511441Z",
+          "finished_at": "2026-12-06T14:21:32.045598Z"
+        },
+        "lookup_manager": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:lookup_manager",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:lookup_manager:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057610Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:02:07.215412Z",
+                "finished_at": "2026-12-06T14:11:52.287515Z",
+                "elapsed_seconds": 585.072103
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:11:52.287454Z",
+          "finished_at": "2026-12-06T14:13:02.392695Z"
+        },
+        "value_transition": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:value_transition",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:value_transition:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057611Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:13:12.003991Z",
+                "finished_at": "2026-12-06T14:15:54.610320Z",
+                "elapsed_seconds": 162.606329
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:15:54.610286Z",
+          "finished_at": "2026-12-06T14:16:56.059835Z"
+        },
+        "initial_running": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:initial_running",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:initial_running:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057613Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:17:52.851315Z",
+                "finished_at": "2026-12-06T14:22:25.213479Z",
+                "elapsed_seconds": 272.362164
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:22:25.213446Z",
+          "finished_at": "2026-12-06T14:24:06.718719Z"
+        },
+        "suspend": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:suspend",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:suspend:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057615Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:21:50.238379Z",
+                "finished_at": "2026-12-06T14:24:58.485080Z",
+                "elapsed_seconds": 188.246701
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:24:58.485050Z",
+          "finished_at": "2026-12-06T14:25:44.983553Z"
+        },
+        "status_read": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:status_read",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:status_read:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057617Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:24:36.941012Z",
+                "finished_at": "2026-12-06T14:26:51.146542Z",
+                "elapsed_seconds": 134.20553
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:26:51.146507Z",
+          "finished_at": "2026-12-06T14:27:50.034979Z"
+        },
+        "tick_conversion": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:tick_conversion",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:tick_conversion:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057618Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:26:07.411243Z",
+                "finished_at": "2026-12-06T14:28:59.822196Z",
+                "elapsed_seconds": 172.410953
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:28:59.822154Z",
+          "finished_at": "2026-12-06T14:29:41.183650Z"
+        },
+        "returns": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreObtainRuntime-vc-proving-r1:returns",
+          "claimed_action": "deliver:SemaphoreObtainRuntime-vc-proving-r1:returns:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:45:28.057619Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:28:11.773892Z",
+                "finished_at": "2026-12-06T14:29:58.814638Z",
+                "elapsed_seconds": 107.040746
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:29:58.814604Z",
+          "finished_at": "2026-12-06T14:30:33.115278Z"
+        }
+      },
+      "finished_at": "2026-12-06T14:36:08.268927Z"
+    }
+  },
+  "current": {
+    "annotation": "SemaphoreObtainRuntime-annotation-r1",
+    "vc-checking": "SemaphoreObtainRuntime-vc-checking-r1",
+    "vc-proving": "SemaphoreObtainRuntime-vc-proving-r1"
+  },
+  "annotation_owner": "annotation/SemaphoreObtainRuntime-20261206213044",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "SemaphoreObtainRuntime-vc-proving-r1"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T14:40:37.417715Z",
+    "files": [
+      "VC/semaphore/SemaphoreObtainRuntime_proof_manual.v",
+      "VC/semaphore/SemaphoreObtainRuntime_lib.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T14:45:48.425130Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T13:30:44.462940Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T14:45:48.437520Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file",
+      "formal_case_lib"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T14:45:48.425109Z"
+}

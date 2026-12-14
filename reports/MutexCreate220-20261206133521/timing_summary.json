@@ -1,0 +1,133 @@
+{
+  "run": {
+    "status": "running",
+    "phase": "vc-proving",
+    "created_at": "2026-12-06T05:35:21.070641Z"
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 2,
+      "elapsed_seconds": 1.487726
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 1,
+      "elapsed_seconds": 0.877994
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 1.492818
+    },
+    {
+      "phase": "vc-checking",
+      "command": "dune-build",
+      "calls": 1,
+      "elapsed_seconds": 311.516349
+    },
+    {
+      "phase": "vc-checking",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 0.075111
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 1,
+      "elapsed_seconds": 0.145862
+    },
+    {
+      "phase": "vc-proving",
+      "command": "finalize-delivery",
+      "calls": 2,
+      "elapsed_seconds": 123.526192
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "MutexCreate220-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T05:38:00.734931Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T05:38:27.008462Z",
+          "elapsed_seconds": 1.487726
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T05:39:38.054836Z",
+          "finished_at": "2026-12-06T05:39:39.554665Z",
+          "elapsed_seconds": 1.492818
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T05:35:51.198935Z",
+          "finished_at": "2026-12-06T05:39:38.065751Z",
+          "elapsed_seconds": 226.866816
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T05:38:19.851862Z",
+          "finished_at": "2026-12-06T05:38:20.734428Z",
+          "elapsed_seconds": 0.877994
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "MutexCreate220-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T05:58:12.401696Z",
+          "finished_at": "2026-12-06T05:58:12.484647Z",
+          "elapsed_seconds": 0.075111
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T05:54:24.259934Z",
+          "finished_at": "2026-12-06T05:58:12.416497Z",
+          "elapsed_seconds": 228.156563
+        }
+      ]
+    },
+    {
+      "attempt_id": "MutexCreate220-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "running",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T06:43:53.903013Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T06:52:21.458080Z",
+          "elapsed_seconds": 123.526192
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T06:36:35.085762Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T06:51:36.112212Z",
+          "elapsed_seconds": 893.090919
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T06:36:11.572466Z",
+          "finished_at": "2026-12-06T06:36:11.724400Z",
+          "elapsed_seconds": 0.145862
+        }
+      ]
+    }
+  ]
+}

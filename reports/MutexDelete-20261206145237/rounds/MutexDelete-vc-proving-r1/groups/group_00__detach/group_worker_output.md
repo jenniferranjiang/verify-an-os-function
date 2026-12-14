@@ -1,0 +1,1 @@
+Both detach obligations are complete. The first rules out the conflicting ID query results. The second checks ID removal, restores the global invariant and raw mutex resources after unlinking, and establishes the successful abstract detach step. The original-name exact group-check returned exit 0 and JSON status passed.

@@ -1,0 +1,16 @@
+{
+  "status": "blocked",
+  "blocker": {
+    "failure_class": "annotation-gap",
+    "kind": "missing-premise",
+    "vcs": [
+      {
+        "name": "proof_of__MutexAbandon_which_implies_wit_15",
+        "parent": null,
+        "annotation_location": "_MutexAbandon queued-waiter branch, which implies after recursive_cnt++ and before LinklistResume"
+      }
+    ],
+    "message": "The antecedent binds task and waiter independently. It owns holder |-> waiter and the cur_prio cell at task, plus a wand from exactly the owned field bundle to the new invariant. The consequent asserts task = waiter. The holder cell stores waiter but contains no equality with the different base pointer task. Pick distinct aligned addresses with disjoint fields and the stated contents. With no invariant footprint supplied, the wand can hold vacuously when its non-empty antecedent cannot be added disjointly; it does not establish that equality. Both generated alternatives assert the same missing equality.",
+    "repair_boundary": "C body annotation only; use the earlier container-of pointer bridge in the antecedent, or drop redundant consequent equality."
+  }
+}

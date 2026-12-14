@@ -1,0 +1,54 @@
+{
+  "groups": [
+    {
+      "id": "read_result",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_GetKTaskDescriptor_return_wit_1",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select the first disjunct of the whole return VC and instantiate after := current. Preserve/cancel OutsideCritical sg current. Destruct the safeExec premise into an observed set states with LastSeen before states and weakestpre abs_get_ktask_descriptor X. LastSeen identifies states with Crtos_RTrans before, so the given Crtos_RTrans before current supplies states current. Instantiate the normal os_atomic_cmd step with before=current, after=current, result=current.(os_assign).(assignRunningTask), and target set Crtos_RTrans current. The locked getter relation is reflexive state equality and the running-task projection. Apply weakestpre normal-postcondition to obtain X result (Crtos_RTrans current); build safeExec (LastSeen current) (ret result) X using that set as its existential witness and the ret normal relation. No heap update or extra current-task-validity assumption is needed."
+        },
+        {
+          "name": "proof_of_GetKTaskDescriptor_return_wit_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select the first disjunct of the whole return VC and instantiate after := current. Preserve/cancel OutsideCritical sg current. Destruct the safeExec premise into an observed set states with LastSeen before states and weakestpre abs_get_ktask_descriptor X. LastSeen identifies states with Crtos_RTrans before, so the given Crtos_RTrans before current supplies states current. Instantiate the normal os_atomic_cmd step with before=current, after=current, result=current.(os_assign).(assignRunningTask), and target set Crtos_RTrans current. The locked getter relation is reflexive state equality and the running-task projection. Apply weakestpre normal-postcondition to obtain X result (Crtos_RTrans current); build safeExec (LastSeen current) (ret result) X using that set as its existential witness and the ret normal relation. No heap update or extra current-task-validity assumption is needed. In the null branch, substitute task=0 and rewrite current.(os_assign).(assignRunningTask)=0 from the two supplied equalities before matching the returned value."
+        },
+        {
+          "name": "proof_of_GetKTaskDescriptor_partial_solve_wit_5_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_GetKTaskDescriptor_partial_solve_wit_5_pure_split_goal_1": "The consequent is only the pure Crtos_GTrans current current. It follows by reflexivity of the CriticalSTS guarantee relation (or unfolding its reflexive definition); introduce the pure fact while discarding/frame-solving the antecedent os_inv, lock scalar, task pointer and InsideCritical. Bounds on saved and the nonnull branch guard are not needed for this reflexive transition."
+          }
+        },
+        {
+          "name": "proof_of_GetKTaskDescriptor_partial_solve_wit_6_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_GetKTaskDescriptor_partial_solve_wit_6_pure_split_goal_1": "Same reflexive Crtos_GTrans current current fact as the nonnull branch. The antecedent task cell stores task=0, but no state transition or memory change is required. Use guarantee reflexivity and pure entailment introduction; no new numerical premise is needed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "running_slot",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of_GetKTaskDescriptor_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_GetKTaskDescriptor_which_implies_wit_1_split_goal_spatial": "Unfold os_inv enough to extract its os_world_wf pure fact and assign_inv spatial component. From os_wf_context and os_global_context obtain assign_context, hence sg.(os_assign_stable).(assign_ptr) = &(\"Assign\"). Unfold assign_inv, rewrite this address equality, and expose exactly the os_running_task Ptr cell with value current.(os_assign).(assignRunningTask). Keep every other heap resource and pure well-formedness fact as the frame. Introduce the wand for this same cell by wand adjunction: assuming its return, cancel the cell with the retained frame and fold assign_inv and os_inv back. The state remains current throughout and the borrowed cell is not duplicated."
+          }
+        },
+        {
+          "name": "proof_of_GetKTaskDescriptor_which_implies_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of_GetKTaskDescriptor_which_implies_wit_2_split_goal_spatial": "The antecedent consists exactly of the running Ptr cell P and wand P (os_inv sg current). Normalize store_ptr/Ptr notation if necessary, then apply separating-implication elimination (wand modus ponens) to obtain os_inv sg current. There are no existential witnesses, pure premises, or state changes."
+          }
+        }
+      ]
+    }
+  ]
+}

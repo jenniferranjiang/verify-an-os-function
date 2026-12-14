@@ -1,0 +1,782 @@
+{
+  "schema_version": 4,
+  "generation": 73,
+  "run_id": "KMutexReleaseAllByHolder-20261206180630",
+  "case": "KMutexReleaseAllByHolder",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/KMutexReleaseAllByHolder-20261206180630",
+  "report_root": "/home/xinra/crtos-verify/reports/KMutexReleaseAllByHolder-20261206180630",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/mutex/KMutexReleaseAllByHolder.c",
+    "formal_directory": "VC/mutex",
+    "formal_case_lib": "VC/mutex/KMutexReleaseAllByHolder_lib.v",
+    "goal_file": "VC/mutex/KMutexReleaseAllByHolder_goal.v",
+    "proof_auto_file": "VC/mutex/KMutexReleaseAllByHolder_proof_auto.v",
+    "proof_manual_file": "VC/mutex/KMutexReleaseAllByHolder_proof_manual.v",
+    "goal_check_file": "VC/mutex/KMutexReleaseAllByHolder_goal_check.v",
+    "case_name": "KMutexReleaseAllByHolder",
+    "active_case_theory": "CRTOS_Verify.VC.mutex"
+  },
+  "problem_context": {
+    "problem_statement": "# Mutex Stage 2 shared handoff\n\nUser explicitly approved implementation proofs for every mutex function, then explicitly authorized modifying the QCP controller for this external workspace. This is not permission to weaken approved function contracts, add axioms/Admitted to manual proofs or helper lemmas, or alter original OS C. The user explicitly clarified that native QCP-generated proof_auto files may retain Admitted: preserve them, check generation freshness and compilation, and do not treat those entries as blockers or move them into manual groups. Manual proofs and new helpers must still be complete. This acceptance policy is not a claim of an axiom-free dependency closure.\n\nMain/workspace: /home/xinra/crtos-verify. Original OS source is read-only /home/xinra/crtoslatest, commit 531ac18e2. QCP 2.2.0 tools/libraries: /home/xinra/QualifiedCProgramming. Use tools/rocq/launch-mcp run as the environment launcher for structured controller commands; preserve each supplied argv and cwd. It selects Coq 8.20.1 and COQC_EXE/COQDEP_EXE correctly. Workspace JSON config selects native QCP preprocessing, arch32, little endian, no default CRules, canonical annotated_C/src/kernel inputs and VC outputs.\n\nFreeze target function spec and shared declarations at run initialization. The current predicates/specs are the approved input, including full pending metadata, numeric local bitmap representation, local IPC list states, and the current Lock contracts. Reports: .docs/Report/mutex/2026-12-06-Remaining-Runtime/2026-12-06-01-design.md and 02-review.md; older create/delete/release reviews in .docs/Report/mutex/2026-12-02-Latest-ReleaseAll/. Interpret prior run histories only as reuse candidates; old generated VC are not accepted for this revision.\n\nTrust base: .agents/trustbase.md. Review whitelist: .agents/skills/predicate-and-spec-design/references/review-whitelist.md, entry 001. No extra user whitelist. Its checked-observation exception applies; do not reject frozen contracts merely because Rely=True makes assertS observation conditions stronger than real traces. It does not discharge any actual VC. Existing source/model and byte-layout assumptions remain scoped as documented. Do not add trusted functions.\n\nOriginal mutex.c body targets: _MutexCreate, KMutexCreate, _MutexDelete, KMutexDelete, _MutexObtain, KMutexObtain, _MutexAbandon, KMutexAbandon, KMutexReleaseAllByHolder. Supporting callee proofs must respect the approved target/reused-spec boundaries; LinklistResumeAll in the mutex directory is an explicit auxiliary slice. Getter and Mutex LinklistSuspend interfaces from the remaining-function design are shared prerequisites. A reused spec is conditional proof input, not a new body verification claim. Derivation obligations of selected named specializations still need checks.\n\nBody annotations may use by local, call where, branch controls, Inv/multi-inv and other legal QCP annotations. Do not edit frozen Require/Ensure or shared model semantics to clear a VC. Report concrete proposed semantic change and stop if needed. Main does not take over owner annotations or proof spans.\n\nFollow controller actions exactly: claim owner, use supplied handoff, finalize only after owner stops writing, then proceed through parent check, final-apply and final-check. Never edit state to manufacture acceptance. Each function has a cumulative 150-minute VC proof budget, including proof-related compilation and retries; infrastructure repairs and user waits are excluded. Preserve recoverable progress on expiry or a controller blocker.\n\nUse the existing canonical mutex stems without a version suffix (`MutexCreate`, `KMutexCreate`, `MutexDelete`, `KMutexDelete`, `MutexObtain`, `KMutexObtain`, `MutexAbandon`, `KMutexAbandon`, `KMutexReleaseAllByHolder`, `LinklistResumeAll`). Let controller regeneration replace the old generated files under those names. Earlier `220` runs are proof-reuse inputs. Recheck reused proofs against the regenerated statements. Case libraries contain only case-specific definitions and lemmas. Reuse shared definitions from `lib/` and use the absent policy when the case needs no library.\n\nFinal results must separate verified bodies, assumed/reused contracts, strategy soundness, remaining witnesses and existing global Delay-window/lifecycle limitations. No claim of global OS correctness follows from a local final-check.\n\nThe final report requested by the user must list every function that passed final-check and its proof time. Preserve `timing_summary.json`, group `tool_calls.jsonl` and owner notes. Record recognisable intervals for proof reasoning/editing and its Rocq checks, separately from annotation, VC generation/review, build lock/dependency waits, controller repair, publication and final-check replay. Deduplicate group tool calls already included in owner time. Report cumulative work and real elapsed time separately for parallel groups. Mark any legacy intervals whose contents cannot be recovered as estimates or mixed time."
+  },
+  "formal_case_lib_policy": "create",
+  "spec_freeze": {
+    "functions": [
+      "KMutexReleaseAllByHolder"
+    ],
+    "baseline": {
+      "extern_coq": {
+        "os_world_wf": "StableGlobalState -> VarGlobalState -> Prop",
+        "map": "{A} {B} -> (A -> B) -> list A -> list B",
+        "wand": "Assertion -> Assertion -> Assertion",
+        "sepcon": "Assertion -> Assertion -> Assertion",
+        "store_ptr": "addr -> addr -> Assertion",
+        "store_uchar": "addr -> Z -> Assertion",
+        "store_ushort": "addr -> Z -> Assertion",
+        "unsigned_last_nbits": "Z -> Z -> Z",
+        "replace_mutexes": "list MutexAbs -> VarGlobalState -> VarGlobalState",
+        "mutex_runtime_fields": "MutexAbs -> Z -> Z -> addr -> Z -> MutexAbs",
+        "pure_suspend_sched_link": "(addr -> option TaskDescriptorAbs) -> addr -> addr -> Assertion",
+        "mutex_wait_node": "addr -> DL_Node addr"
+      },
+      "import_coq": {
+        "CRTOS_Verify.lib.mutex.MutexRuntime": "CRTOS_Verify.lib.mutex.MutexRuntime"
+      },
+      "specs": {
+        "CONTAINER_OF_MUTEX_LINK::<default>": "With (p : addr) Require link == field_addr(p, struct Mutex, link) && addr_aligned(p, ALIGN_SIZE) && emp Ensure __return == p && link == &(__return->link) && addr_aligned(__return, ALIGN_SIZE)",
+        "CONTAINER_OF_TASK_SCHED::<default>": "With (p : addr) Require addr_aligned(p, ALIGN_SIZE) && sched_link_ptr == sched_link_of(p) && emp Ensure __return == p && addr_aligned(__return, ALIGN_SIZE) && sched_link_ptr == &(__return->task_dync_sched_member.sched_link)",
+        "IsDoubleLinkListEmpty::dll": "dll With {A} (storeA : Z -> A -> Assertion) (nodes : list(DL_Node A)) Require store_dll(storeA, linklist, nodes) Ensure ((__return == 1 && nodes == nil) || (__return == 0 && nodes != nil)) && store_dll(storeA, linklist, nodes)",
+        "LinklistResume::general_ic": "general_ic With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z) Require list != NULL_PTR && waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_resume_head_effect(list, before, after) && os_inv(sg, after)",
+        "LinklistResume::null_ic": "null_ic Require list == NULL_PTR && emp Ensure __return == -INVALID && emp",
+        "LinklistResume::mutex_head_ic": "mutex_head_ic <= general_ic With (sg : StableGlobalState) (before : VarGlobalState) (waiting : list Z) (mutex : addr) Require list != NULL_PTR && list == mutex_pending_head(mutex) && waiting != nil && linklist_pending_nodes(list, before, waiting) && os_inv(sg, before) Ensure __return == KOK && exists after, linklist_resume_head_effect(list, before, after) && os_inv(sg, after)",
+        "KMutexReleaseAllByHolder::nonnull_ic": "nonnull_ic With (sg : StableGlobalState) (before : VarGlobalState) Require task != NULL_PTR && os_inv(sg, before) Ensure exists after, mutex_release_all_by_holder_effect(task, before, after) && os_inv(sg, after)",
+        "KMutexReleaseAllByHolder::null": "null Require task == NULL_PTR && emp Ensure emp"
+      },
+      "lib": {
+        "declarations": {},
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T10:06:30.939975Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 3,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/mutex/KMutexReleaseAllByHolder_goal_check.vo",
+    "base_artifact_count": 65,
+    "current_source_count": 5,
+    "elapsed_seconds": 2.161165,
+    "snapshot": "verification_runs/KMutexReleaseAllByHolder-20261206180630/dependency_plan.json"
+  },
+  "attempts": {
+    "KMutexReleaseAllByHolder-annotation-r1": {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/KMutexReleaseAllByHolder-20261206180630",
+      "claimed_action": "deliver:KMutexReleaseAllByHolder-annotation-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:06:31.209664Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:06:31.574518Z",
+            "finished_at": "2026-12-06T10:08:45.090581Z",
+            "elapsed_seconds": 133.516063
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:08:45.090547Z",
+      "finished_at": "2026-12-06T10:08:48.796956Z"
+    },
+    "KMutexReleaseAllByHolder-vc-checking-r1": {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "blocked",
+      "owner": "vc-checking/KMutexReleaseAllByHolder-vc-checking-r1",
+      "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:09:10.945535Z",
+      "source_annotation": "KMutexReleaseAllByHolder-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:09:19.342691Z",
+            "finished_at": "2026-12-06T10:12:13.618133Z",
+            "elapsed_seconds": 174.275442
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:12:13.618107Z",
+      "blocker": {
+        "failure_class": "annotation-gap",
+        "kind": "missing-resource",
+        "vcs": [
+          {
+            "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+            "parent": null,
+            "annotation_location": "KMutexReleaseAllByHolder.c:267 common Assert after LinklistResume or empty release; nonempty edge"
+          },
+          {
+            "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+            "parent": null,
+            "annotation_location": "KMutexReleaseAllByHolder.c:267 common Assert after LinklistResume or empty release; empty edge"
+          }
+        ],
+        "message": "Both witness alternatives request an allocated C local pointer slot absent from the incoming spatial antecedent. In 5_1 the missing slot is waiter: the antecedent is os_inv sg after with at most the mutex slot, and the conclusion always demands waiter. In 5_2 the missing slot is mutex: both antecedents are os_inv sg empty_state only, and both conclusions demand mutex. Kernel global ownership does not imply either fresh local stack cell, even with existential contents. A heap containing exactly the specified global frame (and the explicit mutex slot for 5_1 first alternative) witnesses the resource mismatch.",
+        "repair_boundary": "C body annotation at the common post-branch Assert: remove/reposition redundant local permissions so they remain a frame, or carry each required slot explicitly across both incoming branch boundaries; regenerate and inspect both witnesses and adjacent loop edges. No function spec or C execution change."
+      },
+      "finished_at": "2026-12-06T10:12:13.636168Z"
+    },
+    "KMutexReleaseAllByHolder-annotation-r2": {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r2",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/KMutexReleaseAllByHolder-20261206180630",
+      "claimed_action": "deliver:KMutexReleaseAllByHolder-annotation-r2:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:12:13.877605Z",
+      "feedback_sources": [
+        {
+          "phase": "vc-checking",
+          "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r1",
+          "evidence": [
+            "/home/xinra/crtos-verify/reports/KMutexReleaseAllByHolder-20261206180630/rounds/KMutexReleaseAllByHolder-vc-checking-r1/agent_report.json",
+            "/home/xinra/crtos-verify/reports/KMutexReleaseAllByHolder-20261206180630/rounds/KMutexReleaseAllByHolder-vc-checking-r1/agent_output.md"
+          ]
+        }
+      ],
+      "reason": "vc-checking-annotation-gap",
+      "failed_vcs": [
+        {
+          "source_attempt": "KMutexReleaseAllByHolder-vc-checking-r1",
+          "manual": "/home/xinra/crtos-verify/verification_runs/KMutexReleaseAllByHolder-20261206180630/annotation_history/annotation-attempt1/after/VC/mutex/KMutexReleaseAllByHolder_proof_manual.v",
+          "message": "Both witness alternatives request an allocated C local pointer slot absent from the incoming spatial antecedent. In 5_1 the missing slot is waiter: the antecedent is os_inv sg after with at most the mutex slot, and the conclusion always demands waiter. In 5_2 the missing slot is mutex: both antecedents are os_inv sg empty_state only, and both conclusions demand mutex. Kernel global ownership does not imply either fresh local stack cell, even with existential contents. A heap containing exactly the specified global frame (and the explicit mutex slot for 5_1 first alternative) witnesses the resource mismatch.",
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+          "parent": null,
+          "annotation_location": "KMutexReleaseAllByHolder.c:267 common Assert after LinklistResume or empty release; nonempty edge"
+        },
+        {
+          "source_attempt": "KMutexReleaseAllByHolder-vc-checking-r1",
+          "manual": "/home/xinra/crtos-verify/verification_runs/KMutexReleaseAllByHolder-20261206180630/annotation_history/annotation-attempt1/after/VC/mutex/KMutexReleaseAllByHolder_proof_manual.v",
+          "message": "Both witness alternatives request an allocated C local pointer slot absent from the incoming spatial antecedent. In 5_1 the missing slot is waiter: the antecedent is os_inv sg after with at most the mutex slot, and the conclusion always demands waiter. In 5_2 the missing slot is mutex: both antecedents are os_inv sg empty_state only, and both conclusions demand mutex. Kernel global ownership does not imply either fresh local stack cell, even with existential contents. A heap containing exactly the specified global frame (and the explicit mutex slot for 5_1 first alternative) witnesses the resource mismatch.",
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+          "parent": null,
+          "annotation_location": "KMutexReleaseAllByHolder.c:267 common Assert after LinklistResume or empty release; empty edge"
+        }
+      ],
+      "retry_reason": "vc-checking-annotation-gap",
+      "retry_previous_attempt": "KMutexReleaseAllByHolder-vc-checking-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:12:14.205381Z",
+            "finished_at": "2026-12-06T10:19:57.554720Z",
+            "elapsed_seconds": 463.349339
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:19:57.554698Z",
+      "finished_at": "2026-12-06T10:19:59.408493Z"
+    },
+    "KMutexReleaseAllByHolder-vc-checking-r2": {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r2",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/KMutexReleaseAllByHolder-vc-checking-r2",
+      "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-checking-r2:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:20:58.064814Z",
+      "source_annotation": "KMutexReleaseAllByHolder-annotation-r2",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:22:49.257495Z",
+            "finished_at": "2026-12-06T10:28:22.523363Z",
+            "elapsed_seconds": 333.265868
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:28:22.523337Z",
+      "finished_at": "2026-12-06T10:28:22.569676Z"
+    },
+    "KMutexReleaseAllByHolder-vc-proving-r1": {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "running",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:28:22.569694Z",
+      "source_annotation": "KMutexReleaseAllByHolder-annotation-r2",
+      "source_vc_checking": "KMutexReleaseAllByHolder-vc-checking-r2",
+      "groups": {
+        "prefix_commit": {
+          "status": "blocked",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r1:prefix_commit",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r1:prefix_commit:1",
+          "repair_index": 1,
+          "created_at": "2026-12-06T10:28:22.930804Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:28:23.187446Z",
+                "finished_at": "2026-12-06T10:31:52.214117Z",
+                "elapsed_seconds": 209.026671
+              },
+              {
+                "started_at": "2026-12-06T10:32:37.324073Z",
+                "finished_at": "2026-12-06T10:33:33.983474Z",
+                "elapsed_seconds": 56.659401
+              }
+            ]
+          },
+          "feedback": "prefix_commit: witness `proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live` contains Admitted/Abort\nprefix_commit: witness `proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live` contains Admitted/Abort",
+          "returned_at": "2026-12-06T10:33:33.983446Z",
+          "blocker": {
+            "failure_class": "annotation-gap",
+            "kind": "missing-premise",
+            "vcs": [
+              {
+                "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+                "parent": null,
+                "annotation_location": "KMutexReleaseAllByHolder.c:267 common post-branch Assert, case-library seed for prefix_commit helpers"
+              },
+              {
+                "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+                "parent": null,
+                "annotation_location": "KMutexReleaseAllByHolder.c:267 common post-branch Assert, case-library seed for prefix_commit helpers"
+              }
+            ],
+            "message": "The group plan requires local helpers over the release effect, but the annotation seed lacks the CRTOS model imports. Native group-development cannot resolve even the qualified StableGlobalState binder. Group validation disallows owner additions of project imports, so this dependency cannot be restored inside the assigned library.",
+            "repair_boundary": "Annotation-side case-library seed imports and notation only. The C specification and execution, generated VC statements, and shared model stay unchanged."
+          },
+          "finished_at": "2026-12-06T10:33:34.037513Z"
+        },
+        "entry_and_exit": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:28:22.930819Z"
+        },
+        "advancing_loop": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:28:22.930822Z"
+        },
+        "mutex_fields": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:28:22.930824Z"
+        },
+        "return_borrows": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:28:22.930826Z"
+        },
+        "waiting_handover": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:28:22.930827Z"
+        },
+        "empty_payload": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:28:22.930829Z"
+        },
+        "pure_calls": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:28:22.930830Z"
+        }
+      }
+    },
+    "KMutexReleaseAllByHolder-annotation-r3": {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r3",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/KMutexReleaseAllByHolder-20261206180630",
+      "claimed_action": "deliver:KMutexReleaseAllByHolder-annotation-r3:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:33:34.310945Z",
+      "feedback_sources": [
+        {
+          "phase": "group",
+          "attempt_id": "KMutexReleaseAllByHolder-vc-proving-r1:prefix_commit",
+          "evidence": [
+            "/home/xinra/crtos-verify/reports/KMutexReleaseAllByHolder-20261206180630/rounds/KMutexReleaseAllByHolder-vc-proving-r1/groups/group_00__prefix_commit/group_worker_report.json",
+            "/home/xinra/crtos-verify/reports/KMutexReleaseAllByHolder-20261206180630/rounds/KMutexReleaseAllByHolder-vc-proving-r1/groups/group_00__prefix_commit/group_worker_output.md"
+          ]
+        }
+      ],
+      "reason": "priority-group-annotation-gaps",
+      "failed_vcs": [
+        {
+          "source_attempt": "KMutexReleaseAllByHolder-vc-proving-r1:prefix_commit",
+          "manual": "/home/xinra/crtos-verify/verification_runs/KMutexReleaseAllByHolder-20261206180630/KMutexReleaseAllByHolder-vc-proving-r1/groups/group_00__prefix_commit/KMutexReleaseAllByHolder_proof_manual.v",
+          "message": "The group plan requires local helpers over the release effect, but the annotation seed lacks the CRTOS model imports. Native group-development cannot resolve even the qualified StableGlobalState binder. Group validation disallows owner additions of project imports, so this dependency cannot be restored inside the assigned library.",
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+          "parent": null,
+          "annotation_location": "KMutexReleaseAllByHolder.c:267 common post-branch Assert, case-library seed for prefix_commit helpers"
+        },
+        {
+          "source_attempt": "KMutexReleaseAllByHolder-vc-proving-r1:prefix_commit",
+          "manual": "/home/xinra/crtos-verify/verification_runs/KMutexReleaseAllByHolder-20261206180630/KMutexReleaseAllByHolder-vc-proving-r1/groups/group_00__prefix_commit/KMutexReleaseAllByHolder_proof_manual.v",
+          "message": "The group plan requires local helpers over the release effect, but the annotation seed lacks the CRTOS model imports. Native group-development cannot resolve even the qualified StableGlobalState binder. Group validation disallows owner additions of project imports, so this dependency cannot be restored inside the assigned library.",
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+          "parent": null,
+          "annotation_location": "KMutexReleaseAllByHolder.c:267 common post-branch Assert, case-library seed for prefix_commit helpers"
+        }
+      ],
+      "retry_reason": "priority-group-annotation-gaps",
+      "retry_previous_attempt": "KMutexReleaseAllByHolder-vc-proving-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:33:34.594109Z",
+            "finished_at": "2026-12-06T10:36:32.026465Z",
+            "elapsed_seconds": 177.432356
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:36:32.026435Z",
+      "finished_at": "2026-12-06T10:36:39.146491Z"
+    },
+    "KMutexReleaseAllByHolder-vc-checking-r3": {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r3",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/KMutexReleaseAllByHolder-vc-checking-r3",
+      "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-checking-r3:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:36:58.072362Z",
+      "source_annotation": "KMutexReleaseAllByHolder-annotation-r3",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:37:05.465763Z",
+            "finished_at": "2026-12-06T10:38:34.360971Z",
+            "elapsed_seconds": 88.895208
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:38:34.360946Z",
+      "finished_at": "2026-12-06T10:38:34.402650Z"
+    },
+    "KMutexReleaseAllByHolder-vc-proving-r2": {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-proving-r2",
+      "phase": "vc-proving",
+      "status": "running",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:38:34.402674Z",
+      "source_annotation": "KMutexReleaseAllByHolder-annotation-r3",
+      "source_vc_checking": "KMutexReleaseAllByHolder-vc-checking-r3",
+      "groups": {
+        "prefix_commit": {
+          "status": "blocked",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r2:prefix_commit",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r2:prefix_commit:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:38:34.772412Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:38:35.045150Z",
+                "finished_at": "2026-12-06T10:44:44.360974Z",
+                "elapsed_seconds": 369.315824
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T10:44:44.360932Z",
+          "blocker": {
+            "failure_class": "annotation-gap",
+            "kind": "missing-dependency",
+            "vcs": [
+              {
+                "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+                "parent": null,
+                "annotation_location": "KMutexReleaseAllByHolder.c: shared case-library import needed by prefix_commit"
+              },
+              {
+                "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+                "parent": null,
+                "annotation_location": "KMutexReleaseAllByHolder.c: shared case-library import needed by prefix_commit"
+              }
+            ],
+            "message": "The independent group case library compiles its prefix composition helpers, but the staged and canonical manual preludes do not import that case library. The actual group-development run fails at release_empty_snoc__prefix_commit with an unresolved variable. The group cannot edit the immutable prelude.",
+            "repair_boundary": "Add the existing case module import to C annotations and regenerate; preserve all executable C, frozen specs, and existing shared model semantics."
+          },
+          "finished_at": "2026-12-06T10:44:44.410236Z"
+        },
+        "entry_and_exit": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:38:34.772427Z"
+        },
+        "advancing_loop": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:38:34.772430Z"
+        },
+        "mutex_fields": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:38:34.772431Z"
+        },
+        "return_borrows": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:38:34.772433Z"
+        },
+        "waiting_handover": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:38:34.772435Z"
+        },
+        "empty_payload": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:38:34.772437Z"
+        },
+        "pure_calls": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:38:34.772438Z"
+        }
+      }
+    },
+    "KMutexReleaseAllByHolder-annotation-r4": {
+      "attempt_id": "KMutexReleaseAllByHolder-annotation-r4",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/KMutexReleaseAllByHolder-20261206180630",
+      "claimed_action": "deliver:KMutexReleaseAllByHolder-annotation-r4:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:44:44.687663Z",
+      "feedback_sources": [
+        {
+          "phase": "group",
+          "attempt_id": "KMutexReleaseAllByHolder-vc-proving-r2:prefix_commit",
+          "evidence": [
+            "/home/xinra/crtos-verify/reports/KMutexReleaseAllByHolder-20261206180630/rounds/KMutexReleaseAllByHolder-vc-proving-r2/groups/group_00__prefix_commit/group_worker_report.json",
+            "/home/xinra/crtos-verify/reports/KMutexReleaseAllByHolder-20261206180630/rounds/KMutexReleaseAllByHolder-vc-proving-r2/groups/group_00__prefix_commit/group_worker_output.md"
+          ]
+        }
+      ],
+      "reason": "priority-group-annotation-gaps",
+      "failed_vcs": [
+        {
+          "source_attempt": "KMutexReleaseAllByHolder-vc-proving-r2:prefix_commit",
+          "manual": "/home/xinra/crtos-verify/verification_runs/KMutexReleaseAllByHolder-20261206180630/KMutexReleaseAllByHolder-vc-proving-r2/groups/group_00__prefix_commit/KMutexReleaseAllByHolder_proof_manual.v",
+          "message": "The independent group case library compiles its prefix composition helpers, but the staged and canonical manual preludes do not import that case library. The actual group-development run fails at release_empty_snoc__prefix_commit with an unresolved variable. The group cannot edit the immutable prelude.",
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+          "parent": null,
+          "annotation_location": "KMutexReleaseAllByHolder.c: shared case-library import needed by prefix_commit"
+        },
+        {
+          "source_attempt": "KMutexReleaseAllByHolder-vc-proving-r2:prefix_commit",
+          "manual": "/home/xinra/crtos-verify/verification_runs/KMutexReleaseAllByHolder-20261206180630/KMutexReleaseAllByHolder-vc-proving-r2/groups/group_00__prefix_commit/KMutexReleaseAllByHolder_proof_manual.v",
+          "message": "The independent group case library compiles its prefix composition helpers, but the staged and canonical manual preludes do not import that case library. The actual group-development run fails at release_empty_snoc__prefix_commit with an unresolved variable. The group cannot edit the immutable prelude.",
+          "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+          "parent": null,
+          "annotation_location": "KMutexReleaseAllByHolder.c: shared case-library import needed by prefix_commit"
+        }
+      ],
+      "retry_reason": "priority-group-annotation-gaps",
+      "retry_previous_attempt": "KMutexReleaseAllByHolder-vc-proving-r2",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:44:44.958898Z",
+            "finished_at": "2026-12-06T10:46:02.715880Z",
+            "elapsed_seconds": 77.756982
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:46:02.715855Z",
+      "finished_at": "2026-12-06T10:46:09.810190Z"
+    },
+    "KMutexReleaseAllByHolder-vc-checking-r4": {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-checking-r4",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/KMutexReleaseAllByHolder-vc-checking-r4",
+      "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-checking-r4:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:46:19.883418Z",
+      "source_annotation": "KMutexReleaseAllByHolder-annotation-r4",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T10:46:27.257311Z",
+            "finished_at": "2026-12-06T10:48:25.565234Z",
+            "elapsed_seconds": 118.307923
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T10:48:25.565208Z",
+      "finished_at": "2026-12-06T10:48:25.623958Z"
+    },
+    "KMutexReleaseAllByHolder-vc-proving-r3": {
+      "attempt_id": "KMutexReleaseAllByHolder-vc-proving-r3",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T10:48:25.623981Z",
+      "source_annotation": "KMutexReleaseAllByHolder-annotation-r4",
+      "source_vc_checking": "KMutexReleaseAllByHolder-vc-checking-r4",
+      "groups": {
+        "prefix_commit": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r3:prefix_commit",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r3:prefix_commit:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:48:25.984435Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T10:48:26.255775Z",
+                "finished_at": "2026-12-06T11:06:12.505396Z",
+                "elapsed_seconds": 1066.249621
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T11:06:12.505373Z",
+          "finished_at": "2026-12-06T11:06:51.028018Z"
+        },
+        "entry_and_exit": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r3:entry_and_exit",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r3:entry_and_exit:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:48:25.984452Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T11:07:36.534362Z",
+                "finished_at": "2026-12-06T11:13:28.918236Z",
+                "elapsed_seconds": 352.383874
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T11:13:28.918206Z",
+          "finished_at": "2026-12-06T11:14:03.927783Z"
+        },
+        "advancing_loop": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r3:advancing_loop",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r3:advancing_loop:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:48:25.984455Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T11:08:07.131772Z",
+                "finished_at": "2026-12-06T12:00:28.401532Z",
+                "elapsed_seconds": 3141.26976
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T12:00:28.401502Z",
+          "finished_at": "2026-12-06T12:01:34.010179Z"
+        },
+        "mutex_fields": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r3:mutex_fields",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r3:mutex_fields:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:48:25.984456Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T11:10:23.354479Z",
+                "finished_at": "2026-12-06T12:13:02.080892Z",
+                "elapsed_seconds": 3758.726413
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T12:13:02.080862Z",
+          "finished_at": "2026-12-06T12:14:49.379126Z"
+        },
+        "return_borrows": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r3:return_borrows",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r3:return_borrows:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:48:25.984458Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T11:14:07.087811Z",
+                "finished_at": "2026-12-06T12:07:08.813421Z",
+                "elapsed_seconds": 3181.72561
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T12:07:08.813384Z",
+          "finished_at": "2026-12-06T12:07:51.863556Z"
+        },
+        "waiting_handover": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r3:waiting_handover",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r3:waiting_handover:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:48:25.984459Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T12:07:10.150243Z",
+                "finished_at": "2026-12-06T12:36:03.191022Z",
+                "elapsed_seconds": 1733.040779
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T12:36:03.190991Z",
+          "finished_at": "2026-12-06T12:38:49.660960Z"
+        },
+        "empty_payload": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r3:empty_payload",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r3:empty_payload:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:48:25.984461Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T12:13:03.219072Z",
+                "finished_at": "2026-12-06T12:25:59.454827Z",
+                "elapsed_seconds": 776.235755
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T12:25:59.454789Z",
+          "finished_at": "2026-12-06T12:27:17.801613Z"
+        },
+        "pure_calls": {
+          "status": "accepted",
+          "owner": "group-worker/KMutexReleaseAllByHolder-vc-proving-r3:pure_calls",
+          "claimed_action": "deliver:KMutexReleaseAllByHolder-vc-proving-r3:pure_calls:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T10:48:25.984462Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T12:19:15.743239Z",
+                "finished_at": "2026-12-06T12:22:32.956135Z",
+                "elapsed_seconds": 197.212896
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T12:22:32.956095Z",
+          "finished_at": "2026-12-06T12:23:38.940534Z"
+        }
+      },
+      "finished_at": "2026-12-06T12:46:07.991556Z"
+    }
+  },
+  "current": {
+    "annotation": "KMutexReleaseAllByHolder-annotation-r4",
+    "vc-checking": "KMutexReleaseAllByHolder-vc-checking-r4",
+    "vc-proving": "KMutexReleaseAllByHolder-vc-proving-r3"
+  },
+  "annotation_owner": "annotation/KMutexReleaseAllByHolder-20261206180630",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "KMutexReleaseAllByHolder-vc-proving-r3"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T12:50:42.902416Z",
+    "files": [
+      "VC/mutex/KMutexReleaseAllByHolder_proof_manual.v",
+      "VC/mutex/KMutexReleaseAllByHolder_lib.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T12:55:24.399836Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T10:06:30.940003Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T12:55:24.433854Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file",
+      "formal_case_lib"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T12:55:24.399804Z"
+}

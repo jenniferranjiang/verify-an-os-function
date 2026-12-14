@@ -1,0 +1,159 @@
+{
+  "run": {
+    "status": "completed",
+    "phase": "done",
+    "created_at": "2026-12-06T13:30:44.462940Z",
+    "finished_at": "2026-12-06T14:45:48.425109Z",
+    "elapsed_seconds": 4503.962169
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 2,
+      "elapsed_seconds": 280.806459
+    },
+    {
+      "phase": "annotation",
+      "command": "symexec",
+      "calls": 1,
+      "elapsed_seconds": 4.446735
+    },
+    {
+      "phase": "annotation",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 5.223736
+    },
+    {
+      "phase": "vc-checking",
+      "command": "dune-build",
+      "calls": 1,
+      "elapsed_seconds": 151.591875
+    },
+    {
+      "phase": "vc-checking",
+      "command": "finalize-delivery",
+      "calls": 1,
+      "elapsed_seconds": 0.089016
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-preparing",
+      "calls": 1,
+      "elapsed_seconds": 0.265761
+    },
+    {
+      "phase": "vc-proving",
+      "command": "finalize-delivery",
+      "calls": 11,
+      "elapsed_seconds": 809.871436
+    },
+    {
+      "phase": "vc-proving",
+      "command": "vc-proving-verify",
+      "calls": 1,
+      "elapsed_seconds": 300.759996
+    },
+    {
+      "phase": "final-check",
+      "command": "final-apply",
+      "calls": 1,
+      "elapsed_seconds": 267.537401
+    },
+    {
+      "phase": "done",
+      "command": "final-check",
+      "calls": 1,
+      "elapsed_seconds": 268.689405
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "SemaphoreObtainRuntime-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T13:31:47.149189Z",
+          "calls": 2,
+          "finished_at": "2026-12-06T13:36:34.137772Z",
+          "elapsed_seconds": 280.806459
+        },
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T13:36:58.485744Z",
+          "finished_at": "2026-12-06T13:37:03.719592Z",
+          "elapsed_seconds": 5.223736
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T13:31:03.081755Z",
+          "finished_at": "2026-12-06T13:36:58.500543Z",
+          "elapsed_seconds": 355.418788
+        },
+        {
+          "name": "symexec",
+          "started_at": "2026-12-06T13:36:24.604600Z",
+          "finished_at": "2026-12-06T13:36:29.068326Z",
+          "elapsed_seconds": 4.446735
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "attempt_id": "SemaphoreObtainRuntime-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T13:45:14.536536Z",
+          "finished_at": "2026-12-06T13:45:14.632759Z",
+          "elapsed_seconds": 0.089016
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T13:40:31.212211Z",
+          "finished_at": "2026-12-06T13:45:14.550827Z",
+          "elapsed_seconds": 283.338616
+        }
+      ]
+    },
+    {
+      "attempt_id": "SemaphoreObtainRuntime-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "stages": [
+        {
+          "name": "finalize-delivery",
+          "started_at": "2026-12-06T13:51:32.272485Z",
+          "calls": 11,
+          "finished_at": "2026-12-06T14:30:33.189603Z",
+          "elapsed_seconds": 809.871437
+        },
+        {
+          "name": "group-work",
+          "started_at": "2026-12-06T13:46:01.018780Z",
+          "calls": 11,
+          "finished_at": "2026-12-06T14:29:58.814638Z",
+          "elapsed_seconds": 4052.521572
+        },
+        {
+          "name": "vc-proving-preparing",
+          "started_at": "2026-12-06T13:45:27.829357Z",
+          "finished_at": "2026-12-06T13:45:28.103418Z",
+          "elapsed_seconds": 0.265761
+        },
+        {
+          "name": "vc-proving-verify",
+          "started_at": "2026-12-06T14:31:16.267168Z",
+          "finished_at": "2026-12-06T14:36:08.304409Z",
+          "elapsed_seconds": 300.759996
+        }
+      ]
+    }
+  ]
+}

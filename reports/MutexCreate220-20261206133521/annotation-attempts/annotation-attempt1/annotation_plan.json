@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_MutexCreate",
+      "meaning": "Refines abs_mutex_create: allocation or ID failure returns -NOMEMORY; success publishes a fresh initial mutex with the minimum free ID and restores OutsideCritical."
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

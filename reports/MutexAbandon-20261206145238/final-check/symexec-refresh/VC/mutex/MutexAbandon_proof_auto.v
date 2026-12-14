@@ -1,0 +1,190 @@
+From SimpleC.Verification Require Import VCPrelude.
+From CRTOS_Verify.VC.mutex Require Import MutexAbandon_goal.
+Require Import CRTOS_Verify.lib.common.CrtosConstants.
+Require Import Coq.ZArith.ZArith Coq.Lists.List.
+From SimpleC.SL Require Import Mem.
+Require Import CRTOS_Verify.lib.mutex.KMutexDelete.
+Import IDNode DLL Monad MonadNotation.
+Local Open Scope monad.
+Require Import CRTOS_Verify.lib.mutex.MutexRuntime.
+Require Import CRTOS_Verify.lib.mutex.KMutexAbandon.
+Require Import CRTOS_Verify.VC.mutex.MutexAbandon_lib.
+Local Open Scope sac.
+
+Lemma proof_of__MutexAbandon_safety_wit_1_nonnull_oc : _MutexAbandon_safety_wit_1_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_2_null : _MutexAbandon_safety_wit_2_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_3_nonnull_oc : _MutexAbandon_safety_wit_3_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_4_null : _MutexAbandon_safety_wit_4_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_5_nonnull_oc : _MutexAbandon_safety_wit_5_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_6_null : _MutexAbandon_safety_wit_6_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_7_nonnull_oc : _MutexAbandon_safety_wit_7_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_8_null : _MutexAbandon_safety_wit_8_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_9_nonnull_oc : _MutexAbandon_safety_wit_9_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_10_null : _MutexAbandon_safety_wit_10_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_11_null : _MutexAbandon_safety_wit_11_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_12_null : _MutexAbandon_safety_wit_12_null.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_13_nonnull_oc : _MutexAbandon_safety_wit_13_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_14_nonnull_oc : _MutexAbandon_safety_wit_14_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_15_nonnull_oc : _MutexAbandon_safety_wit_15_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_16_nonnull_oc : _MutexAbandon_safety_wit_16_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_17_nonnull_oc : _MutexAbandon_safety_wit_17_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_18_nonnull_oc : _MutexAbandon_safety_wit_18_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_19_nonnull_oc : _MutexAbandon_safety_wit_19_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_20_nonnull_oc : _MutexAbandon_safety_wit_20_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_21_nonnull_oc : _MutexAbandon_safety_wit_21_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_22_nonnull_oc : _MutexAbandon_safety_wit_22_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_23_nonnull_oc : _MutexAbandon_safety_wit_23_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_24_nonnull_oc : _MutexAbandon_safety_wit_24_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_25_nonnull_oc : _MutexAbandon_safety_wit_25_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_26_nonnull_oc : _MutexAbandon_safety_wit_26_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_27_nonnull_oc : _MutexAbandon_safety_wit_27_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_safety_wit_28_nonnull_oc : _MutexAbandon_safety_wit_28_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_1_nonnull_oc : _MutexAbandon_partial_solve_wit_1_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_2_nonnull_oc : _MutexAbandon_partial_solve_wit_2_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_3_nonnull_oc : _MutexAbandon_partial_solve_wit_3_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_4_nonnull_oc : _MutexAbandon_partial_solve_wit_4_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_5_nonnull_oc : _MutexAbandon_partial_solve_wit_5_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_6_nonnull_oc : _MutexAbandon_partial_solve_wit_6_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_7_nonnull_oc : _MutexAbandon_partial_solve_wit_7_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_8_nonnull_oc : _MutexAbandon_partial_solve_wit_8_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_9_nonnull_oc : _MutexAbandon_partial_solve_wit_9_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_10_nonnull_oc : _MutexAbandon_partial_solve_wit_10_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_11_nonnull_oc : _MutexAbandon_partial_solve_wit_11_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_12_nonnull_oc : _MutexAbandon_partial_solve_wit_12_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_13_nonnull_oc : _MutexAbandon_partial_solve_wit_13_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_14_nonnull_oc : _MutexAbandon_partial_solve_wit_14_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_15_nonnull_oc : _MutexAbandon_partial_solve_wit_15_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_16_nonnull_oc : _MutexAbandon_partial_solve_wit_16_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_17_nonnull_oc : _MutexAbandon_partial_solve_wit_17_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_18_nonnull_oc : _MutexAbandon_partial_solve_wit_18_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_19_nonnull_oc : _MutexAbandon_partial_solve_wit_19_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_20_nonnull_oc : _MutexAbandon_partial_solve_wit_20_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_21_nonnull_oc : _MutexAbandon_partial_solve_wit_21_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_22_nonnull_oc : _MutexAbandon_partial_solve_wit_22_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_23_nonnull_oc : _MutexAbandon_partial_solve_wit_23_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_24_nonnull_oc : _MutexAbandon_partial_solve_wit_24_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_25_nonnull_oc : _MutexAbandon_partial_solve_wit_25_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_partial_solve_wit_26_nonnull_oc : _MutexAbandon_partial_solve_wit_26_nonnull_oc.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_which_implies_wit_2 : _MutexAbandon_which_implies_wit_2.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_which_implies_wit_7 : _MutexAbandon_which_implies_wit_7.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_which_implies_wit_11 : _MutexAbandon_which_implies_wit_11.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_which_implies_wit_14 : _MutexAbandon_which_implies_wit_14.
+Proof. Admitted.
+
+Lemma proof_of__MutexAbandon_which_implies_wit_17 : _MutexAbandon_which_implies_wit_17.
+Proof. Admitted.
+

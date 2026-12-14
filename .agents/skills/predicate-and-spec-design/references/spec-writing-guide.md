@@ -276,7 +276,9 @@ Ensure
 
 #### 4.2.1 少量基础 store：局部资源 spec
 
-如果约 1～3 个基础 store 谓词就能完整、清楚地表达访问和修改的资源，优先使用局部资源 spec。这适合字段读写、节点初始化等底层操作；不能为了满足数量限制遗漏资源，也不应拆散已有的、适合函数层次的对象抽象。
+如果函数本身是**叶级字段/节点原语**（如状态位读写、时间片字段读写、节点初始化），约 1～3 个基础 store 谓词就能完整、清楚地表达访问和修改的资源，优先使用局部资源 spec；当上层需要直接从 `os_inv` / `os_heap` 调用时，可通过 `<=` 派生上层特化（如 `rrr_timeslice_update <= local_resource_spec`）。不能为了满足数量限制遗漏资源，也不应拆散已有的、适合函数层次的对象抽象。
+
+**禁止“伪局部资源”割裂全局状态**：对于模块内部协作或跨函数调用链中的中层函数（例如就绪队列插入链、延时取消），若工程已有统一的 `StableGlobalState` / `VarGlobalState` 与模块谓词/视图（如 `task_fields`、`assign_ready_pending`、`delay_inv`），**应优先直接复用 `(sg, st)` 与已有模块谓词**，保证调用链上下层能与 `os_inv` / `os_heap` 无缝衔接；不要另造一套脱离 `VarGlobalState` 的孤立堆谓词（如独立的 descriptor map 谓词），也不要把底层 `store_dll` 切分细节直接暴露给上层模块调用者。
 
 “局部资源接口”表示本次调用只交接所需资源，不意味着这些内存原本就是私有内存。它们也可以由 caller 从共享 invariant 中拆出，调用后再归还；其余资源由 caller frame 保留。
 
@@ -363,6 +365,8 @@ void KMutexReleaseAllByHolder(struct TaskDescriptor *task)
 
 当跨模块操作在入口或出口不满足完整 `os_inv`（即中间态调用场景）时，基于统一的 `os_heap` 描述内存，并按需补充前后纯条件（说明依赖什么、保持/建立什么及恢复 `os_inv` 所需保证）；`os_heap` 与 `os_inv` 的拆分规则见 [Predicate 指南第 7.4.3 节](predicate-lemma-design-guide.md#743-为中间态函数构造-os_heap)。
 
+**出口能恢复 `os_inv` 时必须恢复**：即使函数入口处于中间态（使用 `os_heap` + 适配的 `*_wf_adapted`），只要函数执行结束时所有模块不变量与跨模块一致性已经重新成立（例如扫描并处理完所有到期延时节点后的 `CheckTaskDelay`），其 `Ensure` 直接保证 `os_inv(sg, after)`，不能停留在 `os_heap(sg, after) && *_wf(after)` 把不变量恢复义务留给调用者。若该函数同时也支持从完整 `os_inv` 入口调用，可在其上再通过 `<=` 派生一个 `os_inv -> os_inv` 的常规特化接口。
+
 例如，caller 已把任务从等待队列摘出但尚未加入就绪队列，调度节点归属暂不满足 `os_world_wf` 的覆盖要求，下一步操作涉及 task、delay、assign 时：
 
 ```c
@@ -396,9 +400,11 @@ spec 优先描述操作前后的整体结果，不因实现使用循环就把公
 
 ## 5. 覆盖所有结果路径
 
-General spec 依据函数实现及当前配置下的源码调用情况，描述相应调用上下文中的完整行为。前提来自安全执行、资源和协议需要；当前 caller 的特例用于选择契约或派生 instance，不用于裁剪 general 的行为范围。例如删除接口支持非空等待链时，不能因为一个 caller 没有等待者，就把“无等待者”作为通用要求。没有可用 general 时先建立 general，再按需要派生 instance；通用性与 caller 所需的后置保证应同时保留。
+General spec 依据函数实现及当前配置下的源码调用情况，描述相应调用上下文中的完整行为。前提来自安全执行、资源和协议需要；当前 caller 的特例用于选择契约或派生 instance，不用于裁剪 general 的行为范围。例如删除接口支持非空等待链时，不能因为一个 caller 没有等待者，就把“无等待者”作为通用要求。**没有可用 general 时必须先建立覆盖全部正常路径的单个 general spec，再按需要用 `instance <= general` 派生场景特化**；通用性与 caller 所需的后置保证应同时保留。
 
-General 契约可以由多个具名 spec 组成，整体覆盖函数支持的成功、失败和早返回路径，包括 NULL、非法参数、空容器、未命中等情况。通常按接口场景组织，不按内部 if/return 机械拆分。函数入口判空时，默认提供非空和空指针两个具名 spec，共享同一版本的函数体，无需先建立合并 spec；caller 按已知入口条件选择。非空 spec 使用的 effect / abstract program 只描述非空路径，空指针条件及其行为由空指针 spec 单独表达，不把空指针无操作分支混入非空效果关系。
+**严格区分“协议/资源级拆分”与“内部控制流分支”**：
+- 仅在入口存在显著不同协议或资源量级的早返回边界时（典型如函数入口判空早返回且空路径仅需 `emp` 或独立 fault 资源），才将空指针路径与非空路径拆分为两个独立具名 spec，共享同一函数体；非空 spec 的 effect / abstract program 只描述非空路径，空指针行为由空指针 spec 单独表达。源码无入口判空时不强拆。
+- **在非空（正常执行）路径内部，禁止按 `if` 分支或对象子状态机械拆成多个平行的独立 spec**（例如将 `KTaskUnSetDelay` 的 `active` / `inactive` / `null_delay` 拆成三个互不蕴含的独立契约，并把它们的并集当作 general）。必须先写一个覆盖全部非空内部路径的统一 general spec（如 `all_case_delay`），再对调用点需要的具体子状态用 `<=` 派生具名特化，使函数体只需独立证明一次，且未知子状态的 caller 仍可直接调用 general spec。
 
 各路径只要求其实际需要的资源；无访问的早返回路径不应被其他路径的对象权限要求排除，并应明确返回值、状态变化及调用者资源的保持。
 
@@ -418,8 +424,10 @@ General 契约可以由多个具名 spec 组成，整体覆盖函数支持的成
    - 核对每个切片与当前配置下原始 C 的一致性：包括函数体、实际生效的宏与调用目标、类型、字段布局和全局对象声明（只比较函数体文本不足以确认一致性；QCP 检查不能替代此核对）。等价转换说明行为保持依据，模型抽象适配说明规则依据、适用条件与结论限制。
    - 调用者使用的 callee spec 须与来源契约一致；新增特化检查来源契约、特化内容、调用点前提依据与资源安排。
 2. **Spec 语义与资源**：
-   - 按第 5 节检查 general spec 行为范围与前提依据，按[工程维护指南第 3.4 节](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)核对特化与来源关系，按第 4 节检查资源接口、效果与恢复义务。
+   - 按第 5 节检查 general spec 行为范围与前提依据：确认非空/正常路径已先建立单个覆盖全部内部分支的 general spec，再用 `<=` 派生场景特化（未把内部 `if` 分支拆成平行独立 spec）；按[工程维护指南第 3.4 节](../../os-verification-coordinator/references/project-maintenance-guide.md#34-新增场景特化与独立契约)核对特化与来源关系，按第 4 节检查资源接口、效果与恢复义务。
+   - **状态复用与出口恢复**：中层模块函数是否复用工程已有 `StableGlobalState`/`VarGlobalState` 与模块谓词（未另造与上层 `os_inv`/`os_heap` 断层的孤立堆谓词）；入口使用 `os_heap` 的函数若出口已恢复完整不变式，是否已将 `Ensure` 收敛为 `os_inv`。
    - **内存与 ownership**：`Require` 拥有 C 执行所需全部内存并给出足够地址/下标条件；`Ensure` 描述实际写入后的内存并原样返还未修改资源；锁、IRQ 或 shared invariant 按项目协议取得与归还。
+   - **常量与记法一致性**：返回码、空指针、上限等是否复用工程公共常量（避免魔数），`CONTAINER_OF` 等是否使用逻辑变量/`field_addr` 而非硬编码结构体字节偏移，header 中无未使用的 `Extern Coq` 符号，底层 store 记法与工程保持一致。
    - **函数行为**：成功、失败、阻塞和早返回各路径的进入条件、返回值、abstract state 和 effect 与真实 C 一致，既不遗漏实现行为，也不承诺实现未保证的结果。
    - 核对 spec 引用的 predicate 版本与本次联合审阅的设计一致。
 3. **产物完整性与结论**：

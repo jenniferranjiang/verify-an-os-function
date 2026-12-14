@@ -1,0 +1,2 @@
+- `entail_wit_3`: Reused the validated `KMutexDelete` lookup-hit proof. The object selection and heap reconstruction are unchanged.
+- `entail_wit_4`: Reused the split order, address normalization and lookup step argument from `KMutexDelete`. The continuation handling uses the weakest-precondition bind equation for `abs_kmutex_abandon`, which returns an integer.

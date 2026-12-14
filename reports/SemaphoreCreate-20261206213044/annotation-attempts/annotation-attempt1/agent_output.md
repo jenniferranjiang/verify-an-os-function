@@ -1,0 +1,9 @@
+# `_SemaphoreCreate` OC annotation replay
+
+The executable C text and the frozen `_SemaphoreCreate` contract match revision `4fc346f9`. The three assertions that expose the semaphore ID manager and list now use the current `service_id` projection and preserve `dataqueue_inv` alongside the other untouched resources. Adding a semaphore preserves existing Dataqueue references because the old semaphore list is the tail of `semaphore_publish`.
+
+`SemaphoreCreate_lib.v` now reconstructs the service-slot well-formedness fields of `os_world_wf` for the publish step. The existing duplicate-value-cell argument uses QCP's current unsigned-short and generic exclusivity lemmas. `atomic_normal_return__returns` uses `task_atomic_cmd_intro` with the running-task premise already provided by the existing lock observation. The C slice keeps its existing allocator, ID manager, list and lock contracts.
+
+The controller returned `passed` for `formal-case-lib-design`, `symexec` and `formal-case-lib`. The symbolic execution published the four outputs under the existing `SemaphoreCreate` stem. There are 15 top-level manual witnesses. The before snapshot contains the historical proof for reuse and comparison. The current return witnesses include the positive-address allocator branch inconsistent with return on null (`return_wit_3`), alongside the ordinary null allocation return (`return_wit_4`).
+
+The first finalize compared body-only extern declarations and local helper proof text against the frozen surface. Main checked the migration and ran same-attempt `unfreeze` for those implementation details. This delivery keeps the exact checked inputs. Executable C and all existing C contracts still match the original revision. The controller will independently replay generation and compile the case library during finalization.

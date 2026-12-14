@@ -1,0 +1,507 @@
+{
+  "schema_version": 4,
+  "generation": 50,
+  "run_id": "SemaphoreCreate-20261206213044",
+  "case": "SemaphoreCreate",
+  "phase": "done",
+  "main_root": "/home/xinra/crtos-verify",
+  "run_root": "/home/xinra/crtos-verify/verification_runs/SemaphoreCreate-20261206213044",
+  "report_root": "/home/xinra/crtos-verify/reports/SemaphoreCreate-20261206213044",
+  "target_files": {
+    "c_file": "annotated_C/src/kernel/semaphore/_SemaphoreCreateOC.c",
+    "formal_directory": "VC/semaphore",
+    "formal_case_lib": "VC/semaphore/SemaphoreCreate_lib.v",
+    "goal_file": "VC/semaphore/SemaphoreCreate_goal.v",
+    "proof_auto_file": "VC/semaphore/SemaphoreCreate_proof_auto.v",
+    "proof_manual_file": "VC/semaphore/SemaphoreCreate_proof_manual.v",
+    "goal_check_file": "VC/semaphore/SemaphoreCreate_goal_check.v",
+    "case_name": "SemaphoreCreate",
+    "active_case_theory": "CRTOS_Verify.VC.semaphore"
+  },
+  "problem_context": {
+    "problem_statement": "User approved Stage 2 and canonical overwrite of the three migrated semaphore targets at CRTOS revision 4fc346f9. Reuse existing canonical and historical manual proofs only after checking current generated witnesses. Freeze the existing target contracts and shared model semantics. Use .agents/trustbase.md and review-whitelist.md entry 001 for observation assertS. Existing callee contracts are reused-spec boundaries. Preserve native generated proof_auto including generator-emitted Admitted; no Admitted, Abort or new assumptions in manual or helper proofs. Current QCP 2.2.0 external layout, 32-bit little endian no_crules and native preprocessing. Use tools/rocq/launch-mcp run for all handoff invocations. C annotation repairs allowed within frozen contract; report any required semantic changes. Budget 150 minutes proof and proof-related compile per case. Preserve original formal stem.",
+    "target_function": "_SemaphoreCreate"
+  },
+  "formal_case_lib_policy": "present",
+  "spec_freeze": {
+    "functions": [
+      "_SemaphoreCreate"
+    ],
+    "baseline": {
+      "extern_coq": {
+        "valid_malloc_addr": "Z -> Z -> Prop",
+        "TaskState": ": *",
+        "TaskDescriptorAbs": ": *",
+        "ServiceSlotAbs": ": *",
+        "ZombieQueueAbs": ": *",
+        "MutexStable": ": *",
+        "MutexState": ": *",
+        "DataqueueState": ": *",
+        "EventStable": ": *",
+        "EventState": ": *",
+        "IsrStable": ": *",
+        "IsrAbs": ": *",
+        "map": "{A} {B} -> (A -> B) -> list A -> list B",
+        "In": "{A} -> A -> list A -> Prop",
+        "os_world_wf": "StableGlobalState -> VarGlobalState -> Prop",
+        "semaphore_context": "SemaphoreStable -> Prop",
+        "os_tasks": "VarGlobalState -> TaskState",
+        "task_desc_map": "TaskState -> Z -> option TaskDescriptorAbs",
+        "pure_suspend_sched_link": "(Z -> option TaskDescriptorAbs) -> Z -> Z -> Assertion",
+        "os_zombie_head": "StableGlobalState -> Z",
+        "zombie_queue": "VarGlobalState -> ZombieQueueAbs",
+        "os_recycler_slot": "StableGlobalState -> Z",
+        "os_recycle": "VarGlobalState -> ServiceSlotAbs",
+        "service_id": "ServiceSlotAbs -> Z",
+        "os_idle_array": "StableGlobalState -> Z",
+        "os_idle": "VarGlobalState -> list ServiceSlotAbs",
+        "CORE_COUNT": "Z",
+        "os_mutex_stable": "StableGlobalState -> MutexStable",
+        "os_mutexes": "VarGlobalState -> MutexState",
+        "os_dataqueues": "VarGlobalState -> DataqueueState",
+        "os_event_stable": "StableGlobalState -> EventStable",
+        "os_events": "VarGlobalState -> EventState",
+        "os_isr_stable": "StableGlobalState -> IsrStable",
+        "os_isr": "VarGlobalState -> IsrAbs",
+        "store_prio_lookup_table": "Assertion",
+        "store_zombie_queue": "(Z -> option TaskDescriptorAbs) -> Z -> ZombieQueueAbs -> Assertion",
+        "mutex_inv": "(Z -> Z -> Assertion) -> MutexStable -> MutexState -> Assertion",
+        "dataqueue_inv": "SemaphoreState -> DataqueueState -> Assertion",
+        "event_inv": "(Z -> Z -> Assertion) -> EventStable -> EventState -> Assertion",
+        "isrmanager_inv": "IsrStable -> IsrAbs -> Assertion",
+        "NodeZero": "Z -> Assertion",
+        "SemaphorePadding": "Z -> Assertion",
+        "semaphore_created": "Z -> Z -> Z -> SemaphoreAbs",
+        "semaphore_addr": "SemaphoreAbs -> Z",
+        "semaphore_link_node": "SemaphoreAbs -> DL_Node SemaphoreAbs",
+        "store_semaphore": "(Z -> Z -> Assertion) -> Z -> SemaphoreAbs -> Assertion",
+        "dll_nodes_nonzero": "{A} -> list(DL_Node A) -> Prop",
+        "dllseg_shift_rev": "{A} -> (Z -> A -> Assertion) -> Z -> Z -> list(DL_Node A) -> Assertion",
+        "task_inv": "StableGlobalState -> VarGlobalState -> Assertion",
+        "tick_inv": "StableGlobalState -> VarGlobalState -> Assertion",
+        "delay_inv": "StableGlobalState -> VarGlobalState -> Assertion",
+        "assign_inv": "StableGlobalState -> VarGlobalState -> Assertion",
+        "exstatus_inv": "StableGlobalState -> VarGlobalState -> Assertion"
+      },
+      "import_coq": {
+        "CRTOS_Verify.lib.common.AllocationAddress": "CRTOS_Verify.lib.common.AllocationAddress",
+        "CRTOS_Verify.VC.semaphore.SemaphoreCreate_lib": "CRTOS_Verify.VC.semaphore.SemaphoreCreate_lib"
+      },
+      "specs": {
+        "x_malloc::delay_object": "delay_object Require 0 <= size && size <= UINT_MAX && emp Ensure exists allocated, __return == allocated && ((allocated == 0 && emp) || (valid_malloc_addr(allocated, size) && CharArray::undef_full(allocated, size)))",
+        "memset::<default>": "Require 0 <= n && n <= UINT_MAX && 0 <= c && c <= 127 && CharArray::undef_full(s, n) Ensure __return == s && CharArray::full(s, n, repeat_Z(c, n))",
+        "CriticalAreaLock::ordinary": "ordinary With (sg : StableGlobalState) (st1 : VarGlobalState) Require OutsideCritical(sg, st1) Ensure exists st_lock, Crtos_RTrans(st1, st_lock) && current_task_running(st_lock) && InsideCritical(sg, st_lock) * os_inv(sg, st_lock)",
+        "IdInsertObj::<default>": "With (sidm: StableIdmanager) (idm: VarIdmanager) Require store_idmanager(sidm, idm, manager) * store_idnode_insert_ready(idnode) Ensure (__return == -KERROR && idmanager_first_free_id(sidm, idm) == None && store_idmanager(sidm, idm, manager) * store_idnode_insert_ready(idnode)) || (idmanager_min_free_id(sidm, idm, __return) && store_idmanager(sidm, idmanager_link(sidm, idmanager_add(idm, __return), __return, idnode), manager))",
+        "x_free::<default>": "Require SemaphoreRaw(ptr) Ensure emp",
+        "InitDoubleLinkList::<default>": "Require undef_data_at(&(linklist_head->node_prev)) * undef_data_at(&(linklist_head->node_next)) Ensure linklist_head != 0 && store_node_self_linked(linklist_head)",
+        "DoubleLinkListInsertNodeAfter::dispatch_case": "dispatch_case With {A} (storeA: addr -> A -> Assertion) (nodes: list(DL_Node A)) (a: A) (head: addr) Require dll_insert_anchor(head, nodes, linklist) && linklist_node != 0 && store_dll(storeA, head, nodes) * storeA(linklist_node, a) * occupy_dll_node(linklist_node) Ensure store_dll( storeA, head, dll_insert_after_dispatch( head, nodes, linklist, Build_DL_Node(a, linklist_node)))",
+        "CriticalAreaUnLock::stable": "stable With (sg : StableGlobalState) (st1 st2 : VarGlobalState) Require Crtos_GTrans(st1, st2) && InsideCritical(sg, st1) * os_inv(sg, st2) Ensure OutsideCritical(sg, st2)",
+        "_SemaphoreCreate::<default>": "With (sg : StableGlobalState) (before : VarGlobalState) X Require safeExec(LastSeen(before), abs_semaphore_create(sg, val), X) && OutsideCritical(sg, before) Ensure (__return == -NOMEMORY && (exists after, safeExec(LastSeen(after), return(-NOMEMORY), X) && OutsideCritical(sg, after))) || (0 <= __return && __return < 128 && (exists after, safeExec(LastSeen(after), return(__return), X) && OutsideCritical(sg, after)))"
+      },
+      "lib": {
+        "declarations": {
+          "published_manager__publish": "Lemma\npublished_manager__publish\n:\nforall\nsidm\nss\np\nid\nval\n,\nhoffset\nsidm\n=\n16\n->\nsemaphore_manager\n(\nsemaphore_publish\np\nid\nval\nss\n)\n=\nidmanager_link\nsidm\n(\nidmanager_add\n(\nsemaphore_manager\nss\n)\nid\n)\nid\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"id\"\n)\n)\n.\nProof\n.\nintros\nsidm\nss\np\nid\nval\nHoffset\n.\nunfold\nsemaphore_manager\n,\nsemaphore_publish\n,\nidmanager_link\n,\nidmanager_add\n,\nidmanager_insert_bucket\n,\nidlist_add\n.\nsimpl\nidlist\n;\nsimpl\nidbuckets\n.\nrewrite\nHoffset\n.\nassert\n(\nHrange\n:\n0\n<=\nid\nmod\n16\n<\n16\n)\nby\n(\napply\nZ\n.\nmod_pos_bound\n;\nlia\n)\n.\nassert\n(\nHcases\n:\nid\nmod\n16\n=\n0\n\\/\nid\nmod\n16\n=\n1\n\\/\nid\nmod\n16\n=\n2\n\\/\nid\nmod\n16\n=\n3\n\\/\nid\nmod\n16\n=\n4\n\\/\nid\nmod\n16\n=\n5\n\\/\nid\nmod\n16\n=\n6\n\\/\nid\nmod\n16\n=\n7\n\\/\nid\nmod\n16\n=\n8\n\\/\nid\nmod\n16\n=\n9\n\\/\nid\nmod\n16\n=\n10\n\\/\nid\nmod\n16\n=\n11\n\\/\nid\nmod\n16\n=\n12\n\\/\nid\nmod\n16\n=\n13\n\\/\nid\nmod\n16\n=\n14\n\\/\nid\nmod\n16\n=\n15\n)\nby\nlia\n.\ndestruct\nHcases\nas\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\n[\nHk\n|\nHk\n]\n]\n]\n]\n]\n]\n]\n]\n]\n]\n]\n]\n]\n]\n]\n;\ncbn\n[\nmap\nseq\nfilter\nsemaphore_created\nsemaphore_id\nsemaphore_idnode\nsemaphore_addr\n]\n;\nrewrite\nHk\n;\nreflexivity\n.\nQed\n.",
+          "task_world_replace__publish": "Lemma\ntask_world_replace__publish\n:\nforall\nst\nss\n,\ntask_world_wf\nst\n->\ntask_world_wf\n(\nreplace_semaphores\nss\nst\n)\n.\nProof\n.\nintros\nst\nss\nH\n;\ndestruct\nH\n;\nconstructor\n;\nassumption\n.\nQed\n.",
+          "published_world_wf__publish": "Lemma\npublished_world_wf__publish\n:\nforall\nsg\nst\np\nid\nval\n,\nos_world_wf\nsg\nst\n->\nos_world_wf\nsg\n(\nreplace_semaphores\n(\nsemaphore_publish\np\nid\nval\n(\nos_semaphores\nst\n)\n)\nst\n)\n.\nProof\n.\nintros\nsg\nst\np\nid\nval\nH\n.\ndestruct\nH\nas\n[\nHcontext\nHrecycler\nHidle\nHnodup\nHdomain\n]\n.\nconstructor\n;\ntry\nassumption\n.\n-\nunfold\nservice_slot_wf\nin\n*.\nsimpl\n.\ndestruct\n(\nservice_phase\n(\nos_recycle\nst\n)\n)\n;\ntry\nassumption\n.\ndestruct\nHrecycler\nas\n[\ndesc\nHd\n]\n.\nexists\ndesc\n.\ndestruct\nHd\n.\nconstructor\n;\nassumption\n.\n-\neapply\nList\n.\nForall_impl\n;\n[\n|\nexact\nHidle\n]\n.\nintros\nslot\nHslot\n.\nunfold\nservice_slot_wf\nin\n*.\ndestruct\n(\nservice_phase\nslot\n)\n;\ntry\nassumption\n.\ndestruct\nHslot\nas\n[\ndesc\nHd\n]\n.\nexists\ndesc\n.\ndestruct\nHd\n.\nconstructor\n;\nassumption\n.\nQed\n.",
+          "dataqueue_inv_publish__publish": "Lemma\ndataqueue_inv_publish__publish\n:\nforall\np\nid\nval\nss\nqs\n,\ndataqueue_inv\nss\nqs\n|--\ndataqueue_inv\n(\nsemaphore_publish\np\nid\nval\nss\n)\nqs\n.\nProof\n.\nintros\np\nid\nval\nss\nqs\n.\nunfold\ndataqueue_inv\n.\nIntros_p\nHqueues\n.\nsplit_pure_spatial\n.\n-\ncancel\n.\n-\ndump_pre_spatial\n.\nintros\nqueue\nq\nHlookup\n.\ndestruct\n(\nHqueues\nqueue\nq\nHlookup\n)\nas\n[\nHready\nHrefs\n]\n.\nsplit\n;\n[\nexact\nHready\n|\n]\n.\nunfold\ndataqueue_semaphores\nin\n*.\ndestruct\nHrefs\nas\n[\n[\nblank\n[\nHblank\nHblankid\n]\n]\n[\ndata\n[\nHdata\nHdataid\n]\n]\n]\n.\ncbn\n[\nsemaphore_publish\nIn\n]\n.\nsplit\n;\n[\nexists\nblank\n|\nexists\ndata\n]\n;\nauto\n.\nQed\n.",
+          "task_inv_replace__publish": "Lemma\ntask_inv_replace__publish\n:\nforall\nsg\nst\nss\n,\ntask_inv\nsg\nst\n|--\ntask_inv\nsg\n(\nreplace_semaphores\nss\nst\n)\n.\nProof\n.\nintros\nsg\nst\nss\n.\nunfold\ntask_inv\n.\nIntros_p\nHwf\n.\nsplit_pure_spatial\n.\n-\ncbn\n[\nreplace_semaphores\nos_tasks\n]\n.\ncancel\n.\n-\ndump_pre_spatial\n.\napply\ntask_world_replace__publish\n.\nexact\nHwf\n.\nQed\n.",
+          "dllseg_fresh_value__open_id": "Lemma\ndllseg_fresh_value__open_id\n:\nforall\nwait\nsem\nl\nx\npx\ny\npy\n,\ndllseg\n(\nstore_semaphore\nwait\n)\nx\npx\ny\npy\n(\nmap\nsemaphore_link_node\nl\n)\n**\n&\n(\nsem\n#\n\"Semaphore\"\n->\n\u209b\n\"value\"\n)\n#\nUShort\n|->\n0\n|--\n\u201c\n~\nIn\nsem\n(\nmap\nsemaphore_addr\nl\n)\n\u201d\n.\nProof\n.\nintros\nwait\nsem\nl\n.\ninduction\nl\nas\n[\n|\na\nl\nIH\n]\n;\nintros\nx\npx\ny\npy\n.\n-\nsimpl\n.\nIntros_p\nHends\n.\ndump_pre_spatial\n.\nsimpl\n.\ntauto\n.\n-\nsimpl\ndllseg\n.\nIntros\nz\n.\ndestruct\n(\nZ\n.\neq_dec\nsem\n(\nsemaphore_addr\na\n)\n)\nas\n[\nHeq\n|\nHneq\n]\n.\n+\nunfold\nstore_semaphore\n.\nIntros_p\nHa\n.\nsubst\nsem\n.\nsepcon_right_assoc\n.\nlet\np\n:=\nconstr\n:\n(\nsemaphore_addr\na\n)\nin\nlet\nfield\n:=\nconstr\n:\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"value\"\n)\n)\nin\nsep_apply_l_atomic\n(\nstore_ushort_undef_store_ushort\nfield\n(\nsemaphore_value\na\n)\n)\n;\nsep_apply_l_atomic\n(\nstore_ushort_undef_store_ushort\nfield\n0\n)\n;\nsep_apply_l_atomic\n(\nundef_store_int_exclusive\n2\n2\nfield\nltac\n:\n(\nlia\n)\n)\n.\nIntros_p\nHfalse\n.\ncontradiction\n.\n+\nsepcon_right_assoc\n.\nsep_apply_l_atomic\n(\nIH\nz\nx\ny\npy\n)\n.\nIntros_p\nHfresh\n.\ndump_pre_spatial\n.\nsimpl\n.\nintuition\n.\nQed\n.",
+          "new_object_payload__list_prepare": "Lemma\nnew_object_payload__list_prepare\n:\nforall\nwait\np\nid\nval\n,\np\n<>\n0\n->\naddr_aligned\np\n4\n->\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n)\n<>\n0\n->\nstore_node_self_linked\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n)\n)\n**\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"value\"\n)\n#\nUShort\n|->\nval\n**\nSemaphorePadding\np\n**\nNodeZero\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"link\"\n)\n)\n|--\nstore_semaphore\nwait\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"link\"\n)\n)\n(\nsemaphore_created\np\nid\nval\n)\n**\noccupy_dll_node\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"link\"\n)\n)\n.\nProof\n.\nintros\nwait\np\nid\nval\nHp\nHa\nHpend\n.\nunfold\nstore_semaphore\n,\nsemaphore_created\n;\ncbn\n.\nunfold\nstore_dll\n,\nstore_node_self_linked\n,\nNodeZero\n,\noccupy_dll_node\n.\nExists\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n)\n)\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n)\n)\n0\n0\n.\ncbn\n[\ndllseg\n]\n.\nsplit_pure_spatial\n;\n[\nsepcon_right_assoc\n;\ncancel\n|\nsplit_pures\n;\ndump_pre_spatial\n;\nrepeat\nsplit\n;\nauto\n;\nconstructor\n]\n.\nQed\n.",
+          "pend_zero_ready__list_prepare": "Lemma\npend_zero_ready__list_prepare\n:\nforall\np\n,\nNodeZero\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n)\n)\n|--\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n.\n\u209b\n\"node_prev\"\n)\n#\nPtr\n|->\n_\n**\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n.\n\u209b\n\"node_next\"\n)\n#\nPtr\n|->\n_\n.\nProof\n.\nintros\np\n.\nunfold\nNodeZero\n.\nset\n(\nq\n:=\n(\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n)\n:\naddr\n)\n)\n.\nassert\n(\nHprev\n:\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n.\n\u209b\n\"node_prev\"\n)\n=\n&\n(\nq\n#\n\"SysDoubleLinklistNode\"\n->\n\u209b\n\"node_prev\"\n)\n)\n.\n{\nunfold\nq\n.\nsimpl\n.\nrewrite\naddr_of_arrow_field\n,\neval_addr\n.\nreflexivity\n.\n}\nassert\n(\nHnext\n:\n&\n(\np\n#\n\"Semaphore\"\n->\n\u209b\n\"pend_list\"\n.\n\u209b\n\"node_next\"\n)\n=\n&\n(\nq\n#\n\"SysDoubleLinklistNode\"\n->\n\u209b\n\"node_next\"\n)\n)\n.\n{\nunfold\nq\n.\nsimpl\n.\nrewrite\naddr_of_arrow_field\n,\neval_addr\n.\nreflexivity\n.\n}\nrewrite\nHprev\n,\nHnext\n.\nfold\nq\n.\nsep_apply_l_atomic\n(\nstore_ptr_undef_store_ptr\n(\n&\n(\nq\n#\n\"SysDoubleLinklistNode\"\n->\n\u209b\n\"node_prev\"\n)\n)\n0\n)\n.\nsep_apply_l_atomic\n(\nstore_ptr_undef_store_ptr\n(\n&\n(\nq\n#\n\"SysDoubleLinklistNode\"\n->\n\u209b\n\"node_next\"\n)\n)\n0\n)\n.\nsepcon_right_assoc\n;\ncancel\n.\nQed\n.",
+          "atomic_normal_return__returns": "Lemma\natomic_normal_return__returns\n{\nA\n:\nType\n}\n(\ncmd\n:\nprogram\nVarGlobalState\nA\n)\n(\nbefore\nst\nafter\n:\nVarGlobalState\n)\n(\na\n:\nA\n)\nX\n:\nCrtos_RTrans\nbefore\nst\n->\ncurrent_task_running\nst\n->\nMonadErr\n.\nnrm\ncmd\nst\na\nafter\n->\nsafeExec\n(\nLastSeen\nbefore\n)\n(\ntask_atomic_cmd\ncmd\n)\nX\n->\nsafeExec\n(\nLastSeen\nafter\n)\n(\nMonadErr\n.\nret\na\n)\nX\n.\nProof\n.\nintros\nHrely\nHrun\nHstep\nHsafe\n.\neapply\n(\nhighstependret_derive\n(\ntask_atomic_cmd\ncmd\n)\n(\nLastSeen\nbefore\n)\na\n(\nfun\n_\n=>\nLastSeen\nafter\n)\n)\n;\n[\n|\nexact\nHsafe\n]\n.\nintros\nstates\nHstates\n.\nexists\n(\nCrtos_RTrans\nafter\n)\n.\nsplit\n.\n-\neapply\n(\ntask_atomic_cmd_intro\ncmd\nstates\nst\na\nafter\n)\n.\n+\napply\n(\nproj2\n(\nHstates\nst\n)\n)\n.\nexact\nHrely\n.\n+\nexact\nHrun\n.\n+\nexact\nHstep\n.\n-\nunfold\nLastSeen\n.\nreflexivity\n.\nQed\n."
+        },
+        "imports": {
+          "From\nCoq\nRequire\nImport\nZArith\nList\n.\nImport\nListNotations\n.\nLocal\nOpen\nScope\nZ_scope\n.": "From Coq Require Import ZArith List .",
+          "From\nCoq\nRequire\nImport\nBool\nStrings\n.\nString\nClasses\n.\nRelationClasses\nClasses\n.\nMorphisms\n.": "From Coq Require Import Bool Strings . String Classes . RelationClasses Classes . Morphisms .",
+          "From\nCoq\nRequire\nImport\nmicromega\n.\nPsatz\nSorting\n.\nPermutation\n.": "From Coq Require Import micromega . Psatz Sorting . Permutation .",
+          "From\nAUXLib\nRequire\nImport\nint_auto\nAxioms\nFeq\nIdents\nListLib\nVMap\n.": "From AUXLib Require Import int_auto Axioms Feq Idents ListLib VMap .",
+          "Require\nImport\nSetsClass\n.\nSetsClass\n.": "Require Import SetsClass . SetsClass .",
+          "From\nSimpleC\n.\nSL\nRequire\nImport\nMem\nSeparationLogic\n.": "From SimpleC . SL Require Import Mem SeparationLogic .",
+          "Require\nImport\nLogic\n.\nLogicGenerator\n.\ndemo932\n.\nInterface\n.": "Require Import Logic . LogicGenerator . demo932 . Interface .",
+          "Require\nImport\nCRTOS_Verify\n.\nlib\n.\nsemaphore\n.\nKSemaphoreCreate\n.": "Require Import CRTOS_Verify . lib . semaphore . KSemaphoreCreate .",
+          "Require\nImport\nCRTOS_Verify\n.\nlib\n.\ncommon\n.\nCrtosInv\nCRTOS_Verify\n.\nlib\n.\nsemaphore\n.\nSemaphoreInv\n.": "Require Import CRTOS_Verify . lib . common . CrtosInv CRTOS_Verify . lib . semaphore . SemaphoreInv .",
+          "From\nMonadLib\n.\nMonadErr\nRequire\nImport\nMonadErrBasic\nMonadErrHoare\nmonadesafe_lib\n.\nImport\nSetsNotation\nIDNode\nDLL\nMonad\nMonadNotation\n.\nLocal\nOpen\nScope\nsets\n.\nLocal\nOpen\nScope\nstring_scope\n.\nLocal\nOpen\nScope\nlist\n.\nLocal\nOpen\nScope\nmonad\n.\nLocal\nOpen\nScope\nsac\n.": "From MonadLib . MonadErr Require Import MonadErrBasic MonadErrHoare monadesafe_lib .",
+          "Require\nImport\nCRTOS_Verify\n.\nlib\n.\nsemaphore\n.\nSemaphoreInv\n.": "Require Import CRTOS_Verify . lib . semaphore . SemaphoreInv .",
+          "Require\nImport\nCRTOS_Verify\n.\nVC\n.\nsemaphore\n.\nSemaphoreSpecBridge\n.": "Require Import CRTOS_Verify . VC . semaphore . SemaphoreSpecBridge .",
+          "Require\nImport\nCRTOS_Verify\n.\nlib\n.\nlist\n.\nDoubleLinkListSpec\n.": "Require Import CRTOS_Verify . lib . list . DoubleLinkListSpec ."
+        }
+      }
+    }
+  },
+  "run_control": {
+    "status": "active",
+    "pause_count": 0,
+    "updated_at": "2026-12-06T13:30:44.453896Z"
+  },
+  "symexec_profile": {
+    "name": "standard",
+    "timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "poll_interval_seconds": 5
+  },
+  "max_witnesses_per_group": 12,
+  "max_parallel_group_workers": 2,
+  "dune_preparation": {
+    "status": "passed",
+    "returncode": 0,
+    "build_mode": "makefile",
+    "target": "VC/semaphore/SemaphoreCreate_goal_check.vo",
+    "base_artifact_count": 45,
+    "current_source_count": 5,
+    "elapsed_seconds": 2.835335,
+    "snapshot": "verification_runs/SemaphoreCreate-20261206213044/dependency_plan.json"
+  },
+  "attempts": {
+    "SemaphoreCreate-annotation-r1": {
+      "attempt_id": "SemaphoreCreate-annotation-r1",
+      "phase": "annotation",
+      "status": "accepted",
+      "owner": "annotation/SemaphoreCreate-20261206213044",
+      "claimed_action": "deliver:SemaphoreCreate-annotation-r1:1",
+      "repair_index": 1,
+      "created_at": "2026-12-06T13:30:53.504280Z",
+      "failed_vcs": [],
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T13:31:03.082007Z",
+            "finished_at": "2026-12-06T13:41:37.209028Z",
+            "elapsed_seconds": 634.127021
+          },
+          {
+            "started_at": "2026-12-06T13:42:45.812424Z",
+            "finished_at": "2026-12-06T13:43:55.623022Z",
+            "elapsed_seconds": 69.810598
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T13:43:55.622994Z",
+      "finished_at": "2026-12-06T13:44:12.150401Z"
+    },
+    "SemaphoreCreate-vc-checking-r1": {
+      "attempt_id": "SemaphoreCreate-vc-checking-r1",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/SemaphoreCreate-vc-checking-r1",
+      "claimed_action": "deliver:SemaphoreCreate-vc-checking-r1:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T13:44:45.263104Z",
+      "source_annotation": "SemaphoreCreate-annotation-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T13:45:27.856596Z",
+            "finished_at": "2026-12-06T13:47:48.696853Z",
+            "elapsed_seconds": 140.840257
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T13:47:48.696821Z",
+      "finished_at": "2026-12-06T13:47:48.762341Z"
+    },
+    "SemaphoreCreate-vc-proving-r1": {
+      "attempt_id": "SemaphoreCreate-vc-proving-r1",
+      "phase": "vc-proving",
+      "status": "running",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T13:47:48.762367Z",
+      "source_annotation": "SemaphoreCreate-annotation-r1",
+      "source_vc_checking": "SemaphoreCreate-vc-checking-r1",
+      "groups": {
+        "publication": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r1:publication",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r1:publication:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:47:49.335901Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T13:48:00.272707Z",
+                "finished_at": "2026-12-06T13:58:09.135484Z",
+                "elapsed_seconds": 608.862777
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T13:58:09.135448Z",
+          "finished_at": "2026-12-06T13:59:24.240250Z"
+        },
+        "manager_failure": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r1:manager_failure",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r1:manager_failure:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:47:49.335924Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T13:51:46.398900Z",
+                "finished_at": "2026-12-06T13:55:33.810007Z",
+                "elapsed_seconds": 227.411107
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T13:55:33.809966Z",
+          "finished_at": "2026-12-06T13:57:21.629112Z"
+        },
+        "manager_success": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r1:manager_success",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r1:manager_success:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:47:49.335929Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T13:58:21.602510Z",
+                "finished_at": "2026-12-06T14:05:29.840789Z",
+                "elapsed_seconds": 428.238279
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:05:29.840746Z",
+          "finished_at": "2026-12-06T14:07:11.356173Z"
+        },
+        "allocation": {
+          "status": "blocked",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r1:allocation",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r1:allocation:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:47:49.335932Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:00:10.625711Z",
+                "finished_at": "2026-12-06T14:04:30.073202Z",
+                "elapsed_seconds": 259.447491
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:04:30.073162Z",
+          "blocker": {
+            "failure_class": "plan-defect",
+            "kind": "unprovable-split-route",
+            "vcs": [
+              {
+                "name": "proof_of__SemaphoreCreate_entail_wit_1_split_goal_1",
+                "parent": "proof_of__SemaphoreCreate_entail_wit_1",
+                "annotation_location": "annotated_C/src/kernel/semaphore/_SemaphoreCreateOC.c:211"
+              },
+              {
+                "name": "proof_of__SemaphoreCreate_entail_wit_1_split_goal_2",
+                "parent": "proof_of__SemaphoreCreate_entail_wit_1",
+                "annotation_location": "annotated_C/src/kernel/semaphore/_SemaphoreCreateOC.c:211"
+              }
+            ],
+            "message": "Both pure splits omit the UShort resource. With X always true, the sole safeExec premise admits val=65536 for split 1 and val=-1 for split 2. The whole entailment retains the cell and can extract its range.",
+            "repair_boundary": "VC group plan for proof_of__SemaphoreCreate_entail_wit_1: select LLM_pre_process, keeping the annotated C and contracts unchanged."
+          },
+          "finished_at": "2026-12-06T14:04:30.161597Z"
+        },
+        "returns": {
+          "status": "prepared",
+          "owner": null,
+          "claimed_action": null,
+          "repair_index": 0,
+          "created_at": "2026-12-06T13:47:49.335934Z"
+        }
+      }
+    },
+    "SemaphoreCreate-vc-checking-r2": {
+      "attempt_id": "SemaphoreCreate-vc-checking-r2",
+      "phase": "vc-checking",
+      "status": "accepted",
+      "owner": "vc-checking/SemaphoreCreate-vc-checking-r2",
+      "claimed_action": "deliver:SemaphoreCreate-vc-checking-r2:0",
+      "repair_index": 0,
+      "created_at": "2026-12-06T14:07:45.035792Z",
+      "feedback_sources": [
+        {
+          "phase": "group",
+          "attempt_id": "SemaphoreCreate-vc-proving-r1:allocation",
+          "evidence": [
+            "/home/xinra/crtos-verify/reports/SemaphoreCreate-20261206213044/rounds/SemaphoreCreate-vc-proving-r1/groups/group_03__allocation/group_worker_report.json",
+            "/home/xinra/crtos-verify/reports/SemaphoreCreate-20261206213044/rounds/SemaphoreCreate-vc-proving-r1/groups/group_03__allocation/group_worker_output.md"
+          ]
+        }
+      ],
+      "reason": "group-plan-defect",
+      "source_annotation": "SemaphoreCreate-annotation-r1",
+      "retry_reason": "group-plan-defect",
+      "retry_previous_attempt": "SemaphoreCreate-vc-proving-r1",
+      "timing": {
+        "owner-work": [
+          {
+            "started_at": "2026-12-06T14:07:45.525616Z",
+            "finished_at": "2026-12-06T14:09:12.299828Z",
+            "elapsed_seconds": 86.774212
+          }
+        ]
+      },
+      "returned_at": "2026-12-06T14:09:12.299785Z",
+      "finished_at": "2026-12-06T14:09:12.368720Z"
+    },
+    "SemaphoreCreate-vc-proving-r2": {
+      "attempt_id": "SemaphoreCreate-vc-proving-r2",
+      "phase": "vc-proving",
+      "status": "accepted",
+      "owner": null,
+      "claimed_action": null,
+      "repair_index": 0,
+      "created_at": "2026-12-06T14:09:12.368768Z",
+      "source_annotation": "SemaphoreCreate-annotation-r1",
+      "source_vc_checking": "SemaphoreCreate-vc-checking-r2",
+      "groups": {
+        "publication": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r2:publication",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r2:publication:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T14:09:12.929320Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:09:18.593988Z",
+                "finished_at": "2026-12-06T14:11:12.585687Z",
+                "elapsed_seconds": 113.991699
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:11:12.585648Z",
+          "finished_at": "2026-12-06T14:12:45.267432Z"
+        },
+        "manager_failure": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r2:manager_failure",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r2:manager_failure:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T14:09:12.929348Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:11:23.136393Z",
+                "finished_at": "2026-12-06T14:13:52.277926Z",
+                "elapsed_seconds": 149.141533
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:13:52.277875Z",
+          "finished_at": "2026-12-06T14:15:30.113251Z"
+        },
+        "manager_success": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r2:manager_success",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r2:manager_success:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T14:09:12.929355Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:14:00.278240Z",
+                "finished_at": "2026-12-06T14:16:15.521425Z",
+                "elapsed_seconds": 135.243185
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:16:15.521387Z",
+          "finished_at": "2026-12-06T14:17:40.188111Z"
+        },
+        "allocation": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r2:allocation",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r2:allocation:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T14:09:12.929358Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:17:52.892149Z",
+                "finished_at": "2026-12-06T14:19:55.477609Z",
+                "elapsed_seconds": 122.58546
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:19:55.477558Z",
+          "finished_at": "2026-12-06T14:20:44.540166Z"
+        },
+        "returns": {
+          "status": "accepted",
+          "owner": "group-worker/SemaphoreCreate-vc-proving-r2:returns",
+          "claimed_action": "deliver:SemaphoreCreate-vc-proving-r2:returns:0",
+          "repair_index": 0,
+          "created_at": "2026-12-06T14:09:12.929361Z",
+          "timing": {
+            "owner-work": [
+              {
+                "started_at": "2026-12-06T14:21:29.387550Z",
+                "finished_at": "2026-12-06T14:23:16.957171Z",
+                "elapsed_seconds": 107.569621
+              }
+            ]
+          },
+          "returned_at": "2026-12-06T14:23:16.957133Z",
+          "finished_at": "2026-12-06T14:24:10.868484Z"
+        }
+      },
+      "finished_at": "2026-12-06T14:26:57.942578Z"
+    }
+  },
+  "current": {
+    "annotation": "SemaphoreCreate-annotation-r1",
+    "vc-checking": "SemaphoreCreate-vc-checking-r2",
+    "vc-proving": "SemaphoreCreate-vc-proving-r2"
+  },
+  "annotation_owner": "annotation/SemaphoreCreate-20261206213044",
+  "pending_retry": null,
+  "current_blockers": [],
+  "final_candidate": {
+    "round": "SemaphoreCreate-vc-proving-r2"
+  },
+  "final_apply": {
+    "status": "applied",
+    "applied_at": "2026-12-06T14:30:38.637494Z",
+    "files": [
+      "VC/semaphore/SemaphoreCreate_proof_manual.v",
+      "VC/semaphore/SemaphoreCreate_lib.v"
+    ]
+  },
+  "final_check": {
+    "status": "passed",
+    "checked_at": "2026-12-06T14:33:52.795738Z",
+    "errors": [],
+    "cleanup_removed_count": 0
+  },
+  "created_at": "2026-12-06T13:30:44.453917Z",
+  "workspace_config": {
+    "source_root": "annotated_C/src/kernel",
+    "formal_root": "VC",
+    "logical_prefix": "CRTOS_Verify.VC",
+    "include_dirs": [
+      "annotated_C/src/include",
+      "annotated_C/src/headers",
+      "annotated_C/src"
+    ],
+    "strategy_dirs": [
+      {
+        "path": "annotated_C/strategy",
+        "logical_prefix": "CRTOS_Verify.VC.strategy"
+      }
+    ],
+    "qcp_root": "/home/xinra/QualifiedCProgramming",
+    "arch": 32,
+    "endian": "little",
+    "no_crules": true,
+    "preprocessor": "native"
+  },
+  "updated_at": "2026-12-06T14:33:52.820181Z",
+  "final_apply_transaction": {
+    "roles": [
+      "proof_manual_file",
+      "formal_case_lib"
+    ],
+    "status": "applied"
+  },
+  "finished_at": "2026-12-06T14:33:52.795712Z"
+}

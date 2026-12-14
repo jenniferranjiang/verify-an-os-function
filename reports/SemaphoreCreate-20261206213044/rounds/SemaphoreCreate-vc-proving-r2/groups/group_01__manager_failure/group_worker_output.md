@@ -1,0 +1,1 @@
+The four manager failure witnesses and six aggressive split goals pass the exact round-two group check. Proofs cover restoration of the unchanged manager on exhaustion, contradictory insert-result branches and the identity guarantee transition.

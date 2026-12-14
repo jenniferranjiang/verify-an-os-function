@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "KMutexReleaseAllByHolder",
+      "meaning": "Under the existing critical section, release the mutexes held by the supplied task, hand off each nonempty matching queue to its head, and preserve os_inv. NULL is the existing no-op case."
+    }
+  ],
+  "loop_invariants": [
+    {
+      "location": "KMutexReleaseAllByHolder: traversal of k_mutex_list",
+      "progress": "The ghost prefix and suffix partition the original mutex order. The public batch effect applied to the processed prefix determines the mutable state, with the original suffix appended and the cursor at its first link or at the sentinel."
+    }
+  ],
+  "new_predicates": [],
+  "vc_comparisons": [
+    {
+      "source": {
+        "attempt": "KMutexReleaseAllByHolder-vc-checking-r1",
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live",
+        "annotation_location": "KMutexReleaseAllByHolder.c:267 common Assert after LinklistResume or empty release; nonempty edge"
+      },
+      "current": [
+        "proof_of_KMutexReleaseAllByHolder_entail_wit_5_1_live"
+      ],
+      "old_gap": "The common post-branch entailment required a local waiter pointer slot that was absent from its spatial antecedent.",
+      "change": "Carry the live local values existentially in the loop invariant and body Assert, preserve their bindings across which-implies field borrowing, and use value bindings at the post-branch join. Both new alternatives frame the matching stack slots and retain only the global prefix-effect obligation.",
+      "result": "resolved"
+    },
+    {
+      "source": {
+        "attempt": "KMutexReleaseAllByHolder-vc-checking-r1",
+        "name": "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live",
+        "annotation_location": "KMutexReleaseAllByHolder.c:267 common Assert after LinklistResume or empty release; empty edge"
+      },
+      "current": [
+        "proof_of_KMutexReleaseAllByHolder_entail_wit_5_2_live"
+      ],
+      "old_gap": "The common post-branch entailment required a local mutex pointer slot that was absent from its spatial antecedent.",
+      "change": "Carry the live local values existentially in the loop invariant and body Assert, preserve their bindings across which-implies field borrowing, and use value bindings at the post-branch join. Both new alternatives frame the matching stack slots and retain only the global prefix-effect obligation.",
+      "result": "resolved"
+    }
+  ]
+}

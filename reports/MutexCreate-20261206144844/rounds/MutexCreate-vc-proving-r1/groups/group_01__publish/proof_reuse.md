@@ -1,0 +1,1 @@
+Reused the three parent proofs and seven split proofs from the accepted publish group in `MutexCreate220-20261206133521`. The current goal file matches the earlier goal file after normalizing the case module name, and the group library is identical. Only the assigned proof bodies were copied. The exact check rebuilt the original-name group successfully.

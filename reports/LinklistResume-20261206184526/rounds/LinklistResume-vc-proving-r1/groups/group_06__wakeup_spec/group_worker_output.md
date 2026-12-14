@@ -1,0 +1,3 @@
+The assigned named refinement is proved with the whole-goal route. The supplied before-state invariant gives NoDup in the selected ID bucket. The two lookup records therefore identify the same embedded ID node and task address. The lookup of its descriptor is deterministic. This eliminates the status-mismatch branch and preserves the successful wakeup step, return value and after-state invariant through the result wand.
+
+The exact group check returned exit code 0 and JSON status passed on the first attempt. Native reported elapsed time was 30.018523 seconds, reusing 62 base objects. No Make lock wait or shared rebuild heartbeat was observed. Adaptation and reasoning were not timed separately; the native figure is check elapsed time, not a pure proof-writing duration.

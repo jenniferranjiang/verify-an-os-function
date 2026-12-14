@@ -1,0 +1,35 @@
+{
+  "run": {
+    "status": "running",
+    "phase": "annotation",
+    "created_at": "2026-12-06T06:48:45.134893Z"
+  },
+  "commands": [
+    {
+      "phase": "annotation",
+      "command": "coq-check",
+      "calls": 1,
+      "elapsed_seconds": 9.650016
+    }
+  ],
+  "annotation_attempts": [
+    {
+      "attempt_id": "MutexObtain-annotation-r1",
+      "phase": "annotation",
+      "status": "running",
+      "stages": [
+        {
+          "name": "coq-check",
+          "started_at": "2026-12-06T06:52:15.742722Z",
+          "finished_at": "2026-12-06T06:52:25.400870Z",
+          "elapsed_seconds": 9.650016
+        },
+        {
+          "name": "owner-work",
+          "started_at": "2026-12-06T06:51:43.141775Z"
+        }
+      ]
+    }
+  ],
+  "rounds": []
+}

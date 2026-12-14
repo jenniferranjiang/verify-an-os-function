@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "status": "ready",
+  "function_specs": [
+    {
+      "name": "_SemaphoreObtain",
+      "meaning": "Refine the approved abstract semaphore obtain operation with the concrete return value and restored OutsideCritical resource"
+    },
+    {
+      "name": "CriticalAreaLock",
+      "meaning": "Open the global resources at an admissible observed state with a running task"
+    },
+    {
+      "name": "CriticalAreaUnLock",
+      "meaning": "Close the critical section at the state justified by the guarantee transition"
+    },
+    {
+      "name": "IdGetObj",
+      "meaning": "Look up a 16-bit semaphore identifier while preserving manager resources and exposing the found node"
+    },
+    {
+      "name": "CONTAINER_OF_SEMAPHORE_ID",
+      "meaning": "Recover the semaphore address from the embedded ID node"
+    },
+    {
+      "name": "KTASK_ASSIGN",
+      "meaning": "Transfer through the abstract scheduler operation in the outside-critical context"
+    },
+    {
+      "name": "CalculateTickFromTimeMs",
+      "meaning": "Convert the input milliseconds using the current tick conversion"
+    },
+    {
+      "name": "GetKTaskDescriptor",
+      "meaning": "Read the current running-task pointer while preserving ownership of the shared cell"
+    },
+    {
+      "name": "LinklistSuspend",
+      "meaning": "Suspend the current task on the semaphore priority queue and return the global invariant"
+    },
+    {
+      "name": "KTaskSetDelay",
+      "meaning": "Set a bounded finite delay on the suspended task using the local delay and tick resources"
+    },
+    {
+      "name": "KTaskWakeup",
+      "meaning": "Roll back the suspension by waking the task identified by its 16-bit ID"
+    }
+  ],
+  "loop_invariants": [],
+  "new_predicates": [],
+  "vc_comparisons": []
+}

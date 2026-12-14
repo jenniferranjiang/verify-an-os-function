@@ -1,0 +1,125 @@
+{
+  "groups": [
+    {
+      "id": "invariant_open",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexCreate_which_implies_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_which_implies_wit_2_split_goal_1": "Open os_inv/mutex_inv and extract the mapped DLL payload for a hypothetical member with mutex_addr = mutex. Frame other modules and apply mutex_payload_conflict__invariant_open_failure to store_mutex ** MutexZero. Contradiction proves freshness; no allocation-origin assumption is required.",
+            "proof_of__MutexCreate_which_implies_wit_2_split_goal_2": "Project mutex_context from the mutex_inv conjunct of os_inv, framing MutexZero and all other modules.",
+            "proof_of__MutexCreate_which_implies_wit_2_split_goal_3": "Project addr_aligned mutex 4 from the pure conjunct of MutexZero, with os_inv framed.",
+            "proof_of__MutexCreate_which_implies_wit_2_split_goal_4": "Project mutex <> 0 from MutexZero, with os_inv framed.",
+            "proof_of__MutexCreate_which_implies_wit_2_split_goal_spatial": "Unfold os_inv and mutex_inv; obtain global symbol equalities from mutex_context and rewrite manager/list head addresses. Fold all non-mutex resources and old os_world_wf into mutex_create_frame. Open MutexZero, forget ZeroIdNode field values to store_idnode_insert_ready, preserve the four zero-valued fields, two NodeZero objects and padding; cancel/reorder the exact resources."
+          }
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexCreate_entail_wit_1_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_entail_wit_1_2_split_goal_1": "Use idmanager_min_free_id bounds and mutex_context id_max = 128 to prove both bounds; the rest of the context is irrelevant."
+          }
+        },
+        {
+          "name": "proof_of__MutexCreate_partial_solve_wit_13_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_partial_solve_wit_13_pure_split_goal_1": "Unfold dll_insert_anchor. The insertion anchor equals the sentinel head, so select the sentinel case directly; frame every stored resource."
+          }
+        },
+        {
+          "name": "proof_of__MutexCreate_which_implies_wit_6",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_which_implies_wit_6_split_goal_1": "Unfold Crtos_GTrans/guarantee for replace_mutexes; task assignment and protected task fields are unchanged. Frame resources; prove the pure projection/reflexive clauses.",
+            "proof_of__MutexCreate_which_implies_wit_6_split_goal_2": "Take the atomic branch of abs_mutex_create. Use Crtos_RTrans before st_lock and current_task_running st_lock to select the observed state. Build the successful normal step of abs_mutex_create_locked with address mutex, fresh membership, alignment and min_free_id from premises; successor is replace_mutexes (mutex_publish mutex id old) st_lock. Apply the standard safeExec/highstep continuation rule to obtain safeExec at LastSeen successor returning id.",
+            "proof_of__MutexCreate_which_implies_wit_6_split_goal_3": "Extract the upper bound from idmanager_min_free_id; mutex_context identifies id_max = 128. Spatial resources are unchanged frames.",
+            "proof_of__MutexCreate_which_implies_wit_6_split_goal_4": "Extract the nonnegative bound directly from idmanager_min_free_id. Spatial resources are unchanged frames.",
+            "proof_of__MutexCreate_which_implies_wit_6_split_goal_spatial": "Open mutex_create_frame to retain old os_world_wf and non-mutex modules. Use mutex_publish_world_wf__publish_invariant for successor; other modules are definitionally unchanged by replace_mutexes. Rewrite sentinel dll_insert_after_dispatch to cons/mutex_publish. Rewrite mutex_manager_publish__publish_invariant using hoffset=16 from mutex_context. Reassemble mutex_inv with original done-table and global symbol equations, then os_inv. Freshness and minimum-free-ID are available in premises."
+          }
+        }
+      ]
+    },
+    {
+      "id": "allocation_layout",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexCreate_partial_solve_wit_3_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_partial_solve_wit_3_pure_split_goal_1": "Rewrite retval = allocated, then project malloc_addr_positive from valid_malloc_addr. Frame the zero byte array and locals.",
+            "proof_of__MutexCreate_partial_solve_wit_3_pure_split_goal_2": "Project malloc_addr_bound, rewrite retval = allocated, and normalize UINT_MAX to Int.max_unsigned; frame resources.",
+            "proof_of__MutexCreate_partial_solve_wit_3_pure_split_goal_3": "Project malloc_addr_aligned and reduce ALIGN_SIZE to 4, rewriting retval = allocated; frame resources."
+          }
+        },
+        {
+          "name": "proof_of__MutexCreate_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_which_implies_wit_1_split_goal_1": "Use mutex_field_offset_axiom with alignment: link is mutex+28. Positivity of mutex proves the field address is nonzero.",
+            "proof_of__MutexCreate_which_implies_wit_1_split_goal_2": "Use mutex_field_offset_axiom: pend_list is mutex+20, hence nonzero from 0<mutex.",
+            "proof_of__MutexCreate_which_implies_wit_1_split_goal_spatial": "Apply mutex_zero_bytes__zero_bytes directly with the supplied positivity, end bound, and alignment; it transforms the full zero byte array into MutexZero including padding."
+          }
+        },
+        {
+          "name": "proof_of__MutexCreate_which_implies_wit_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select the second disjunct. Unfold NodeZero and expose two zero pointer cells; instantiate x=0 and x_2=0. Normalize nested field addressing and cancel in the required next/prev order."
+        },
+        {
+          "name": "proof_of__MutexCreate_which_implies_wit_5",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_which_implies_wit_5_split_goal_spatial": "Unfold store_mutex, mutex_created, and occupy_dll_node. Payload pure facts are supplied; fields reduce to val=1, recursive_cnt=0, origin_prio=255, holder=0. Empty pending addresses reduce store_dll to the self-linked sentinel already owned. Forget NodeZero management-link values into occupied/undefined node cells, keep padding, and cancel/reorder."
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure_exits",
+      "estimated_difficulty": 3,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexCreate_entail_wit_1_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_entail_wit_1_1_split_goal_1": "Assume idmanager_min_free_id at -1; its nonnegative bound contradicts -1. Thus the implication holds without requiring manager memory."
+          }
+        },
+        {
+          "name": "proof_of__MutexCreate_return_wit_2",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose the first disjunct, instantiate after=st_lock, unfold NOMEMORY=5, reuse the safeExec return premise and cancel OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexCreate_return_wit_3",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "The branch is impossible: retval=0 and retval=allocated contradict malloc_addr_positive from valid_malloc_addr. Eliminate that contradiction in either disjunct; do not discard a real allocated block."
+        },
+        {
+          "name": "proof_of__MutexCreate_return_wit_4",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose first disjunct, instantiate after=before, and keep OutsideCritical. From safeExec for abs_mutex_create select its malloc-failure ret(-NOMEMORY) branch; unfold NOMEMORY=5. No lock transition is needed."
+        },
+        {
+          "name": "proof_of__MutexCreate_which_implies_wit_3",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexCreate_which_implies_wit_3_split_goal_1": "Crtos_GTrans st_lock st_lock holds reflexively; use the definition/reflexivity fact, framing all resources.",
+            "proof_of__MutexCreate_which_implies_wit_3_split_goal_2": "Select the atomic branch of abs_mutex_create, observed state st_lock from Crtos_RTrans and current_task_running. Use the failure normal step of abs_mutex_create_locked with result=-NOMEMORY and unchanged state; apply the standard safeExec continuation rule. No capacity-full fact is needed because the abstract failure branch is unconditional.",
+            "proof_of__MutexCreate_which_implies_wit_3_split_goal_spatial": "Unfold mutex_create_frame and reconstruct original mutex_inv from the unchanged manager and DLL, using os_world_wf/global mutex_context for symbol addresses. Reassemble os_inv. Remaining private ID node, four zero fields, two NodeZero structures, and zero padding weaken to MutexRaw by forgetting values, preserving nonzero/alignment facts."
+          }
+        }
+      ]
+    }
+  ]
+}

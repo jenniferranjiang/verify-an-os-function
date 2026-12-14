@@ -1,0 +1,1 @@
+Reused the allocation-address dispatcher and four split proofs from the previous round. Adapted the pre-annotation-history argument-range proof to the current whole-goal route by selecting the typed UShort cell from the goal.

@@ -1,0 +1,490 @@
+{
+  "groups": [
+    {
+      "id": "positive_acquire",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_15",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_15_split_goal_1": "Derive original.mutex_value <= 65535 from valid_store_ushort for the original slot, then lia.",
+            "proof_of__MutexObtain_which_implies_wit_15_split_goal_spatial": "Consume the original UShort slot against its wand to restore the cleared invariant."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_16",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_16_split_goal_spatial": "Split mutex_inv at the first address lookup and task_inv at cached using desc. Borrow val, holder, origin_prio, recursive_cnt and cur_prio cells. Wand-intro the modified bundle and rebuild the updated object at the same position, preserving manager/DLL identity and pending metadata. The descriptor cur_prio cell is restored unchanged."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_10_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Witness prior=held and final=the supplied mutex_obtain_write on the cleared state. Use the pointer equality and apply the five-cell restore wand, now with exact val-1 in both alternatives. Consume assertS then take the nonrecursive, positive-val normal atomic step at held, using descriptor lookup to choose origin_prio and the modular count. Collapse return branch to ret KOK and show GTrans."
+        }
+      ]
+    },
+    {
+      "id": "numeric_entry",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_entail_wit_1_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_1_nonnull_oc_split_goal_1": "Unfold NULL_PTR; reflexivity."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_2_null",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_2_null_split_goal_1": "Unfold NULL_PTR; reflexivity."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_3_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_3_nonnull_oc_split_goal_1": "Unfold KOK; reflexivity."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_4_null",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_4_null_split_goal_1": "Unfold KOK; reflexivity."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_partial_solve_wit_5_nonnull_oc_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_partial_solve_wit_5_nonnull_oc_pure_split_goal_1": "Unfold KOK and prove equality independent of frame."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_return_wit_9_null",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_return_wit_9_null_split_goal_1": "Unfold INVALID to 10."
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert_ticks",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_entail_wit_6_1_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_6_1_nonnull_oc_split_goal_1": "Unfold KTICK_HALF_RANGE and compare with 0.",
+            "proof_of__MutexObtain_entail_wit_6_1_nonnull_oc_split_goal_2": "Select the zero branch of mutex_wait_ticks."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_6_2_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_6_2_nonnull_oc_split_goal_1": "Unfold KTICK_HALF_RANGE and compare with -1.",
+            "proof_of__MutexObtain_entail_wit_6_2_nonnull_oc_split_goal_2": "Select KWAIT_FOREVER=-1 branch of mutex_wait_ticks."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_6_3_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_6_3_nonnull_oc_split_goal_1": "Use unsigned 32-bit input bounds and tick_from_time_ms output bounds; signed 32-bit normalization is identity, yielding the half-range bound.",
+            "proof_of__MutexObtain_entail_wit_6_3_nonnull_oc_split_goal_2": "Use same conversion bound, then -1 <= 0 <= ticks.",
+            "proof_of__MutexObtain_entail_wit_6_3_nonnull_oc_split_goal_3": "Signed 32-bit normalization preserves computed ticks by range; unfold mutex_wait_ticks and rule out special 0/-1 cases using the guards."
+          }
+        }
+      ]
+    },
+    {
+      "id": "getter_bind_entry",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_partial_solve_wit_1_nonnull_oc_pure",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_partial_solve_wit_1_nonnull_oc_pure_split_goal_1": "Unfold abs_mutex_obtain and mutex_obtain_get_post. Use safeExec bind/WP decomposition to pass the exact continuation to the getter."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_5_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose seen=callee after. Convert safeExec of ret retval under mutex_obtain_get_post to the continuation via ret WP and extensional predicate equality. Frame OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_7_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose held=current and saved=lock ghost. Extract the entry predicate from safeExec assertS with LastSeen; use reported Crtos_RTrans and current_task_running at current and os_inv to obtain first mutex lookup and cached descriptor lookup. Choose those objects, frame both resources and keep safeExec for later step."
+        }
+      ]
+    },
+    {
+      "id": "initial_status_holder",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_1",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_1_split_goal_spatial": "Use task_inv map lookup to expose the cached descriptor exstatus slot. Wand-intro the replacement slot, rewrite the same-key descriptor update and close os_inv with all non-exstatus fields preserved. Initial slot contains desc.tdExstatus and replacement is KOK."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_2",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_2_split_goal_spatial": "Apply the restore wand to the exact KOK exstatus resource and frame any unrelated memory to recover cleared os_inv."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_3",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_3_split_goal_spatial": "Project unchanged mutex list through status update, split mutex invariant by address, borrow holder and restore unchanged object and frame."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_5",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_5_split_goal_spatial": "Apply the restore wand to the exact unchanged holder resource and frame any unrelated memory to recover cleared os_inv."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_12",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_12_split_goal_spatial": "Apply the restore wand to the exact unchanged holder resource and frame any unrelated memory to recover cleared os_inv in the other-holder path."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_13",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_13_split_goal_spatial": "Expose val from the matching mutex, leaving unchanged restoration frame; close with the same UShort value."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recursive_acquire",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_6",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_6_split_goal_spatial": "Expose recursive_cnt from the selected mutex and build unchanged restore wand."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_8",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_8_split_goal_spatial": "Apply the restore wand to the exact recursive_cnt resource and frame any unrelated memory to recover cleared os_inv at saturation."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_10",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_10_split_goal_spatial": "Apply the restore wand to the exact old recursive_cnt resource and frame any unrelated memory to recover cleared os_inv before borrowing for increment."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_11",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_11_split_goal_spatial": "Borrow the old count with a restore wand expecting the modular 8-bit increment. Rebuild only that field of the first matched object, with its manager/list/pending identity and the global frame unchanged."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_9_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose held/final from supplied recursive-count update. Consume count restore wand and preserve local pointer bridge. Select recursive successful atomic step from held by holder=cached, count\u2260255, then ret KOK continuation and configured GTrans."
+        }
+      ]
+    },
+    {
+      "id": "early_status_failures",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_9",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_9_split_goal_spatial": "Use task_inv map lookup to expose the cached descriptor exstatus slot. Wand-intro the replacement slot, rewrite the same-key descriptor update and close os_inv with all non-exstatus fields preserved. Update KOK to -KERROR."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_8_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_8_nonnull_oc_split_goal_1": "Configured CriticalSTS makes Crtos_GTrans true; reduce its projections and close.",
+            "proof_of__MutexObtain_entail_wit_8_nonnull_oc_split_goal_2": "Use the saturated recursive normal step at held, instantiate original by lookup, consume assertS prefix and atomic bind, then ret -KERROR.",
+            "proof_of__MutexObtain_entail_wit_8_nonnull_oc_split_goal_spatial": "Rewrite -KERROR=-1 and eliminate status restore wand; keep InsideCritical."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_17",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_17_split_goal_spatial": "Apply the restore wand to the exact val resource and frame any unrelated memory to recover cleared os_inv on nonpositive path."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_18",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_18_split_goal_spatial": "Use task_inv map lookup to expose the cached descriptor exstatus slot. Wand-intro the replacement slot, rewrite the same-key descriptor update and close os_inv with all non-exstatus fields preserved. Update KOK to -KTIMEOUT."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_11_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_11_nonnull_oc_split_goal_1": "Configured CriticalSTS makes Crtos_GTrans true; reduce its projections and close.",
+            "proof_of__MutexObtain_entail_wit_11_nonnull_oc_split_goal_2": "Restore status-updated os_inv with its wand to obtain unsigned val>=0 through unchanged mutex metadata. Derive val=0, select timeout normal step at held by other holder and ticks=0; consume ret continuation.",
+            "proof_of__MutexObtain_entail_wit_11_nonnull_oc_split_goal_spatial": "Rewrite -KTIMEOUT=-2 and apply restore wand while framing InsideCritical."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pend_setup",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_entail_wit_12_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Select resource-carrying alternative. Use os_inv at cleared observation to extract val>=0, first lookup and pending metadata. Obtain entry predicate from safeExec of assertS at a valid locked observation; LastSeen is extensional Crtos_RTrans, which holds at the cleared snapshot as well. The cleared status update preserves assigned task, RUNNING and service role. The val=0/ticks\u22600 guards give cached current-task identity and nonservice fact; use linklist_suspend_lock_admissible. Choose mapped pending nodes and canonical pend head, preserving both original framed resources. Ignore stripped split goals lacking os_inv."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_13_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose suspended=after, derive initial cached RUNNING by pre current-task equality and current_task_running. Apply linklist_mutex_suspend_prio_running_post to get sd and suspended status and NULL/inactive delay disjunction. Choose appropriate post branch and frame both resources."
+        },
+        {
+          "name": "proof_of_LinklistSuspend_mutex_ic_entail_mutex_prio_ic",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Instantiate the generic function contract with the same ghosts and flag=1. Frame os_inv in pre/post. Preserve call admissibility for excluding bad flag and failure of ktask_suspend_step on the admitted descriptor. In post wand select same after and unfold linklist_mutex_suspend_prio after establishing retval=KOK."
+        }
+      ]
+    },
+    {
+      "id": "timed_delay_frame",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_entail_wit_14_1_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose delay_frame as residual os_inv after removing cached descriptor delay slot, delay_inv and tick_inv. Extract window and global context. Quantified reconstruction splits ktask_set_delay_step: on failure state and slot are unchanged; on success use ktask_set_delay_updated_state and same-key descriptor update, then fold os_inv with supplied delay/tick and unchanged other components. Retain non-None inactive alternative and lock."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_14_2_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Same residual frame and quantified restoration, with NULL old delay and branch-specific pure premise."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_15_1_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose delayed=st_after, dp=delay_after, rc=retval. Project stored pure context and apply frame entailment with actual step to the supplied delay/tick resources and delay slot; frame lock."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_15_2_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Apply the same quantified restoration to actual step and supplied frame in second delay observation alternative."
+        }
+      ]
+    },
+    {
+      "id": "rollback",
+      "estimated_difficulty": 5,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_entail_wit_16_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Exclude success of ktask_set_delay_step using rc\u2260KOK and substitute delayed=suspended; rollback_desc=sd. Expose task ID UShort from registered ID manager via pointer lookup. Extract range and get_task_with_idnode_success from ID/node consistency; retain unchanged inverse wand and lock."
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_19",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_19_split_goal_spatial": "Apply the restore wand to the exact unchanged task ID UShort resource and frame any unrelated memory to recover delayed os_inv."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_17_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose woken=after and wd=set_task_desc_woken rollback_desc. Use wakeup_task_map and update at same key for wd lookup, keep lock and os_inv after."
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_20",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_20_split_goal_spatial": "Use task_inv map lookup to expose the cached descriptor exstatus slot. Wand-intro the replacement slot, rewrite the same-key descriptor update and close os_inv with all non-exstatus fields preserved. Use woken lookup and replacement rc."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_18_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_18_nonnull_oc_split_goal_1": "Configured CriticalSTS makes Crtos_GTrans true; reduce its projections and close.",
+            "proof_of__MutexObtain_entail_wit_18_nonnull_oc_split_goal_2": "Select rollback normal step with observed suspend, positive delay, nonzero rc, rollback descriptor lookup, wakeup step and status write. Consume safeExec prefix at held and ret rc.",
+            "proof_of__MutexObtain_entail_wit_18_nonnull_oc_split_goal_spatial": "Apply rc status restore wand, keep lock."
+          }
+        }
+      ]
+    },
+    {
+      "id": "schedule_bind",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_entail_wit_19_1_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose prepared=delayed. Select timed MutexObtainWait normal step via positive ticks and rc=KOK. Consume assertS/atomic prefix then split wait branch bind to abs_ktask_assign and specialized schedule post. Frame delayed invariant and lock, GTrans by configuration."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_19_2_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose prepared=suspended. Guard gives negative ticks; choose untimed wait action using suspend relation. Expose schedule prefix with exact continuation and keep lock with suspended os_inv."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_19_3_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Same untimed wait and framed suspended snapshot under null delay alternative."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_20_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose scheduled=after; consume ret tt of specialized schedule continuation with ret WP/extensional predicate equalities. Frame OutsideCritical."
+        }
+      ]
+    },
+    {
+      "id": "status_reads",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_entail_wit_21_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose observed=current; expose mutex_status_entry via safeExec assertS at the fresh locked snapshot. Choose od from cached lookup. Take read_status normal step with unchanged observation and value od.tdExstatus, then after_observed bind continuation. Borrow cached exstatus and supply unchanged restore wand."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_22_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_22_nonnull_oc_split_goal_1": "Configured CriticalSTS makes Crtos_GTrans true; reduce its projections and close.",
+            "proof_of__MutexObtain_entail_wit_22_nonnull_oc_split_goal_spatial": "Restore os_inv with exact observed exstatus and its wand; frame lock."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_23_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Use IF guard observed_status<>KOK, then status-read assertS at current for rd lookup. Take second no-op read producing rd.tdExstatus without identifying it with old od value. Choose returned=current and expose exact exstatus slot and restore wand."
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_24_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_24_nonnull_oc_split_goal_1": "Configured CriticalSTS makes Crtos_GTrans true; reduce its projections and close.",
+            "proof_of__MutexObtain_entail_wit_24_nonnull_oc_split_goal_spatial": "Apply returned exstatus restore wand and frame lock."
+          }
+        }
+      ]
+    },
+    {
+      "id": "holder_recheck",
+      "estimated_difficulty": 4,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_entail_wit_25_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Reduce success IF, get cached and mutex registration from runtime entry at rechecked=current using RTrans and current_task_running. Witness rm and recheck_desc from those lookups; preserve scalar and held-frame equality."
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_21",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_21_split_goal_spatial": "Open first matched rm object in os_inv, borrow holder and construct unchanged restore wand."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_23",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_23_split_goal_spatial": "Apply the restore wand to the exact unchanged holder resource and frame any unrelated memory to recover rechecked os_inv."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_which_implies_wit_24",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_which_implies_wit_24_split_goal_spatial": "Use task_inv map lookup to expose the cached descriptor exstatus slot. Wand-intro the replacement slot, rewrite the same-key descriptor update and close os_inv with all non-exstatus fields preserved. Use recheck_desc lookup and replace status with -KERROR."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_26_nonnull_oc",
+          "proof_mode": "aggressive_pre_process",
+          "split_strategies": {
+            "proof_of__MutexObtain_entail_wit_26_nonnull_oc_split_goal_1": "Configured CriticalSTS makes Crtos_GTrans true; reduce its projections and close.",
+            "proof_of__MutexObtain_entail_wit_26_nonnull_oc_split_goal_2": "Normalize success IF and consume runtime entry, take recheck failure normal step by holder\u2260cached and rm lookup, then consume ret continuation.",
+            "proof_of__MutexObtain_entail_wit_26_nonnull_oc_split_goal_spatial": "Rewrite -KERROR=-1 and consume status restore wand; preserve lock."
+          }
+        },
+        {
+          "name": "proof_of__MutexObtain_entail_wit_27_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose prior=final=rechecked. Restore unchanged holder to os_inv, preserving the pointer equality. Normalize success IF, consume assertS and recheck normal step under holder=cached, deliver safeExec ret KOK and reflexive GTrans."
+        }
+      ]
+    },
+    {
+      "id": "return_results",
+      "estimated_difficulty": 2,
+      "witnesses": [
+        {
+          "name": "proof_of__MutexObtain_return_wit_1_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after at the state in OutsideCritical and normalize KOK=0 in the supplied ret safeExec; retain that same OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexObtain_return_wit_2_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after at the state in OutsideCritical and normalize KOK=0 in the supplied ret safeExec; retain that same OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexObtain_return_wit_3_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after at the state in OutsideCritical and normalize KOK=0 in the supplied ret safeExec; retain that same OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexObtain_return_wit_4_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after at the state in OutsideCritical and normalize -KERROR=-1 in the supplied ret safeExec; retain that same OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexObtain_return_wit_7_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after at the state in OutsideCritical and normalize -KTIMEOUT=-2 in the supplied ret safeExec; retain that same OutsideCritical."
+        },
+        {
+          "name": "proof_of__MutexObtain_return_wit_8_nonnull_oc",
+          "proof_mode": "LLM_pre_process",
+          "strategy": "Choose after at the state in OutsideCritical and normalize -KERROR=-1 in the supplied ret safeExec; retain that same OutsideCritical."
+        }
+      ]
+    }
+  ]
+}
