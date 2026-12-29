@@ -30,3 +30,5 @@ __pycache__/
 # Disposable controller build workspaces. Final VC proofs and reports stay tracked.
 **/verification_runs/**/_coq_builds/
 .external-inputs.lock
+
+/APP_Framework/Framework/security/mbedtls/key.pem
