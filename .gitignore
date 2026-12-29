@@ -45,3 +45,10 @@ annotated_C/dep/
 
 /change.md
 /.doc/.report/change.md
+
+# Local notes, QCP lock and obsolete coq_makefile outputs.
+/.doc/
+/.docs/论文创新点.md
+/.qcp-make.lock
+/Makefile.conf
+/Makefile.coq.conf
